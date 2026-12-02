@@ -19,6 +19,7 @@ import {
   ListMusic,
   Flame,
   Sun,
+  Tv,
   Activity,
   Check,
   MoreVertical,
@@ -72,6 +73,9 @@ export interface DJPageProps {
   isRepeat?: boolean;
   repeatMode?: RepeatMode;
   onToggleRepeat?: () => void;
+  // Stage mode (Visual canvas / Video YouTube) — mengikuti pola FullScreenPlayer
+  stageMode?: 'cover' | 'video';
+  onSwitchStageMode?: (mode: 'cover' | 'video') => void;
 }
 
 const EQ_BAND_LABELS = ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'];
@@ -950,6 +954,8 @@ export const DJPage: React.FC<DJPageProps> = ({
   isRepeat: propIsRepeat,
   repeatMode: propRepeatMode,
   onToggleRepeat: propOnToggleRepeat,
+  stageMode = 'cover',
+  onSwitchStageMode,
 }) => {
   // Auto-Save storage key & state initialization
   const [localShuffle, setLocalShuffle] = useState(false);
@@ -1203,15 +1209,68 @@ export const DJPage: React.FC<DJPageProps> = ({
           {/* Subtle Top Accent */}
           <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-fuchsia-400/50 to-transparent" />
 
-          {/* High-Performance Canvas Stage */}
-          <NeonDJCanvasStage
-            isPlaying={isPlaying}
-            playbackRate={playbackRate}
-            lightMode={lightMode}
-            lightSpeed={lightSpeed}
-            lightIntensity={lightIntensity}
-            isHoregBass={isHoregBass}
-          />
+          {/* v92 — Sakelar mode stage: Visual (canvas) / Video (YouTube).
+              Pill tepat di atas stage supaya mudah ketemu di HP. */}
+          <div className="flex justify-center">
+            <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1">
+              <button
+                type="button"
+                onClick={() => onSwitchStageMode?.('cover')}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  stageMode === 'cover'
+                    ? 'bg-white/20 text-white'
+                    : 'text-white/50 hover:text-white'
+                }`}
+                aria-label="Mode Visual"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Visual</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSwitchStageMode?.('video')}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  stageMode === 'video'
+                    ? 'bg-white/20 text-white'
+                    : 'text-white/50 hover:text-white'
+                }`}
+                aria-label="Mode Video YouTube"
+              >
+                <Tv className="w-3.5 h-3.5" />
+                <span>Video</span>
+              </button>
+            </div>
+          </div>
+
+          {/* v92 — Mode Video: target rect untuk IFrame YouTube persisten
+              (satu-satunya player; App memposisikan engine di atas rect ini).
+              Mode Visual: canvas stage seperti biasa. */}
+          {stageMode === 'video' ? (
+            <div className="relative w-full flex flex-col items-center justify-center select-none">
+              <div className="w-full max-w-4xl">
+                <div
+                  id="mallsound-dj-stage-target"
+                  className="relative w-full aspect-[16/9] min-h-[280px] max-h-[480px] rounded-3xl overflow-hidden border border-white/10 bg-black"
+                >
+                  {/* Placeholder di balik engine persisten — hanya terlihat
+                      sesaat sebelum engine berpindah, atau saat lagu tanpa video */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/40">
+                    <Tv className="w-10 h-10" />
+                    <span className="text-xs font-medium">Video YouTube</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <NeonDJCanvasStage
+              isPlaying={isPlaying}
+              playbackRate={playbackRate}
+              lightMode={lightMode}
+              lightSpeed={lightSpeed}
+              lightIntensity={lightIntensity}
+              isHoregBass={isHoregBass}
+            />
+          )}
 
           {/* Track Info & Like Action */}
           <div className="flex flex-col items-center text-center space-y-2.5 max-w-xl mx-auto pt-1">

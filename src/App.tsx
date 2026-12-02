@@ -531,10 +531,15 @@ export function App() {
       return;
     }
     const updateRect = () => {
+      // v92 — prioritas target: pemutar layar penuh > stage desktop >
+      // stage DJ (hanya saat tab DJ aktif dan mode video). Target tidak
+      // ketemu (mis. pindah tab dari DJ) → rect null, engine bersembunyi.
       const targetId = isFullScreenPlayerOpen
         ? 'mallsound-video-stage-target'
         : isDesktopNowPlayingExpanded
         ? 'mallsound-desktop-stage-target'
+        : activeTab === 'dj'
+        ? 'mallsound-dj-stage-target'
         : null;
       if (!targetId) {
         setVideoStageRect(null);
@@ -565,7 +570,7 @@ export function App() {
       window.removeEventListener('resize', updateRect);
       window.removeEventListener('scroll', updateRect);
     };
-  }, [stageMode, isFullScreenPlayerOpen, isDesktopNowPlayingExpanded]);
+  }, [stageMode, isFullScreenPlayerOpen, isDesktopNowPlayingExpanded, activeTab]);
 
   // Persistent Imported Tracks (Spotify & YouTube Music)
   const [importedTracks, setImportedTracks] = useState<Track[]>(() => {
@@ -2475,6 +2480,8 @@ export function App() {
             isRepeat={isRepeat}
             repeatMode={repeatMode}
             onToggleRepeat={handleToggleRepeat}
+            stageMode={stageMode}
+            onSwitchStageMode={(mode) => setStageMode(mode)}
           />
           </Suspense>
         )}
@@ -2876,7 +2883,10 @@ export function App() {
         const isVideoStageActive = Boolean(
           videoStageRect &&
           stageMode === 'video' &&
-          (isFullScreenPlayerOpen || isDesktopNowPlayingExpanded)
+          // v92 — DJ masuk sebagai tempat video tampil: tab DJ aktif dan
+          // halaman artis tidak sedang terbuka (halaman artis menggantikan
+          // konten tab, jadi target DJ memang tidak ada saat itu).
+          (isFullScreenPlayerOpen || isDesktopNowPlayingExpanded || (activeTab === 'dj' && !selectedArtist))
         );
         return (
           <div
