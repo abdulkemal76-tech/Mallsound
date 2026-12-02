@@ -23,6 +23,9 @@ import {
   db,
   signInWithGoogle,
   signOutUser,
+  signInWithEmail,
+  signUpWithEmail,
+  sendPasswordReset,
   handleFirestoreError,
   OperationType,
 } from './firebase';
@@ -80,10 +83,12 @@ const loadSearchPage = () => import('./pages/SearchPage');
 const loadDJPage = () => import('./pages/DJPage');
 const loadLibraryPage = () => import('./pages/LibraryPage');
 const loadProfilePage = () => import('./pages/ProfilePage');
+const loadArtistPage = () => import('./pages/ArtistPage');
 const SearchPage = lazy(() => loadSearchPage().then((m) => ({ default: m.SearchPage })));
 const DJPage = lazy(() => loadDJPage().then((m) => ({ default: m.DJPage })));
 const LibraryPage = lazy(() => loadLibraryPage().then((m) => ({ default: m.LibraryPage })));
 const ProfilePage = lazy(() => loadProfilePage().then((m) => ({ default: m.ProfilePage })));
+const ArtistPage = lazy(() => loadArtistPage().then((m) => ({ default: m.ArtistPage })));
 const SettingsModal = lazy(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
 );
@@ -153,6 +158,9 @@ export function App() {
     return 'home';
   });
   const [searchQueryFromExternal, setSearchQueryFromExternal] = useState<string>('');
+  // v90 — halaman artis: nama artis yang sedang dibuka (null = tidak ada).
+  // activeTab TIDAK diubah supaya bottom nav / sidebar tetap menunjuk tab benar.
+  const [selectedArtist, setSelectedArtist] = useState<string | null>(null);
 
   // Firebase Auth & Cloud Sync
   const [user, setUser] = useState<User | null>(null);
@@ -2221,12 +2229,87 @@ export function App() {
     }
   };
 
+  // v90 — login email. Masuk ke state `user` yang sama seperti Google,
+  // jadi sinkronisasi Firestore (playlist & favorit) langsung ikut jalan
+  // tanpa perubahan data layer. Provider Email/Password mungkin belum
+  // diaktifkan di Firebase console — kalau begitu Firebase mengembalikan
+  // auth/operation-not-allowed dan pesan di bawah yang tampil.
+  const mapEmailAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code ?? '';
+    switch (code) {
+      case 'auth/user-not-found':
+        return 'Email belum terdaftar — ketuk Daftar dulu';
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+        return 'Kata sandi salah';
+      case 'auth/invalid-email':
+        return 'Format email tidak valid';
+      case 'auth/email-already-in-use':
+        return 'Email ini sudah terdaftar — ketuk Masuk';
+      case 'auth/weak-password':
+        return 'Kata sandi minimal 6 karakter';
+      case 'auth/operation-not-allowed':
+        return 'Login email belum diaktifkan di server Firebase — beri tahu saya';
+      case 'auth/too-many-requests':
+        return 'Terlalu banyak percobaan, coba lagi nanti';
+      case 'auth/network-request-failed':
+        return 'Tidak ada koneksi internet';
+      default:
+        return err instanceof Error ? err.message : 'Gagal masuk';
+    }
+  };
+
+  const handleEmailSignIn = async (email: string, password: string) => {
+    setAuthBannerError(null);
+    try {
+      await signInWithEmail(email, password);
+    } catch (err: unknown) {
+      setAuthBannerError(mapEmailAuthError(err));
+    }
+  };
+
+  const handleEmailSignUp = async (email: string, password: string) => {
+    setAuthBannerError(null);
+    try {
+      await signUpWithEmail(email, password);
+    } catch (err: unknown) {
+      setAuthBannerError(mapEmailAuthError(err));
+    }
+  };
+
+  const handleEmailResetPassword = async (email: string) => {
+    setAuthBannerError(null);
+    try {
+      await sendPasswordReset(email);
+      showToast('Link reset kata sandi dikirim ke email');
+    } catch (err: unknown) {
+      setAuthBannerError(mapEmailAuthError(err));
+    }
+  };
+
   // Favorite tracks derived list
   const favoriteTracks = useMemo(() => {
     return allKnownTracks.filter((t) =>
       user ? Boolean(favoriteIds[t.id]) : localFavorites.includes(t.id)
     );
   }, [allKnownTracks, user, favoriteIds, localFavorites]);
+
+  // v90 — lagu-lagu satu artis: cocok persis, ATAU artis adalah salah satu
+  // bagian saat track.artist di-split ' x ' / ', ' / ' & ' / ' feat. '
+  // (kolaborasi "Tenxi x Jemsii", "Tenxi, Naykilla & Jemsii").
+  const artistTracks = useMemo(() => {
+    if (!selectedArtist) return [] as typeof allKnownTracks;
+    const target = selectedArtist.trim().toLowerCase();
+    const splitArtist = (raw: string): string[] =>
+      raw
+        .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.\s+/i)
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+    return allKnownTracks.filter((t) => {
+      if (t.artist.trim().toLowerCase() === target) return true;
+      return splitArtist(t.artist).includes(target);
+    });
+  }, [selectedArtist, allKnownTracks]);
 
   // Active lyric index calculation
   const activeLyricIndex = useMemo(() => {
@@ -2260,6 +2343,8 @@ export function App() {
         activeTab={activeTab}
         onTabChange={(tab) => {
           setIsDesktopNowPlayingExpanded(false);
+          // v90 — pindah tab keluar dari halaman artis.
+          setSelectedArtist(null);
           // v71 — ketuk Library harus kembali ke DAFTAR koleksi, bukan
           // nyangkut di detail playlist yang terakhir dibuka. Kalau
           // activePlaylistId tidak dibersihkan, LibraryPage tetap
@@ -2304,6 +2389,23 @@ export function App() {
 
         {/* Main Page Body (Scrollable container with bottom padding for mini player & nav) */}
         <main className="flex-1 pb-36 md:pb-24">
+        {/* v90 — halaman artis menggantikan cabang tab (activeTab tidak diubah,
+            supaya bottom nav / sidebar tetap menunjuk tab yang benar). */}
+        {selectedArtist ? (
+          <Suspense fallback={<TabLoading />}>
+            <ArtistPage
+              artist={selectedArtist}
+              tracks={artistTracks}
+              currentTrack={currentTrack}
+              isPlaying={isPlaying}
+              isTrackLiked={isTrackLiked}
+              onToggleLike={handleToggleLike}
+              onSelectTrack={(trk, ctx) => handleSelectTrack(trk, undefined, false, ctx)}
+              onBack={() => setSelectedArtist(null)}
+            />
+          </Suspense>
+        ) : (
+          <>
         {activeTab === 'home' && (
           <HomePage
             onSelectTrack={(trk, ctx) => handleSelectTrack(trk, undefined, false, ctx)}
@@ -2438,6 +2540,8 @@ export function App() {
           />
           </Suspense>
         )}
+          </>
+        )}
       </main>
       </div>
 
@@ -2560,6 +2664,8 @@ export function App() {
           activeTab={activeTab}
           accentColor={accentColor}
           onTabChange={(tab) => {
+            // v90 — pindah tab keluar dari halaman artis.
+            setSelectedArtist(null);
             // v71 — sama seperti sidebar desktop: ketuk Koleksi harus
             // kembali ke daftar koleksi (bersihkan detail playlist).
             if (tab === 'library') setActivePlaylistId(null);
@@ -2682,6 +2788,8 @@ export function App() {
         activeEqPreset={activeEqPreset}
         onEqBandChange={handleEqBandChange}
         onApplyEqPreset={handleApplyEqPreset}
+        // v90 — ketuk nama artis: tutup pemutar, buka halaman artis.
+        onSelectArtist={(a) => { setIsFullScreenPlayerOpen(false); setSelectedArtist(a); }}
       />
 
       {/* =====================================================================
@@ -2711,6 +2819,9 @@ export function App() {
         onGoogleSignIn={handleGoogleSignIn}
         onSignOut={() => signOutUser()}
         authBannerError={authBannerError}
+        onEmailSignIn={handleEmailSignIn}
+        onEmailSignUp={handleEmailSignUp}
+        onEmailResetPassword={handleEmailResetPassword}
         onOpenUploadModal={() => setIsAddTrackModalOpen(true)}
         onOpenCreatePlaylistModal={() => setIsPlaylistModalOpen(true)}
       />

@@ -72,6 +72,8 @@ interface FullScreenPlayerProps {
   activeEqPreset: string;
   onEqBandChange: (idx: number, val: number) => void;
   onApplyEqPreset: (presetId: string) => void;
+  // v90 — ketuk nama artis membuka halaman artis (semua lagunya).
+  onSelectArtist?: (artist: string) => void;
 }
 
 const EQ_BAND_SHORT = ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'];
@@ -131,6 +133,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   activeEqPreset,
   onEqBandChange,
   onApplyEqPreset,
+  onSelectArtist,
 }) => {
   const [disliked, setDisliked] = useState(false);
   const [overlayPanel, setOverlayPanel] = useState<'none' | 'lyrics' | 'queue' | 'eq' | 'save'>('none');
@@ -500,7 +503,15 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               </h1>
               <ChevronRight className="w-5 h-5 text-white/60 shrink-0" />
             </div>
-            <p className="text-base text-white/65 truncate">{currentTrack.artist}</p>
+            {/* v90 — nama artis bisa ditekan, buka halaman artis */}
+            <button
+              type="button"
+              onClick={() => onSelectArtist?.(currentTrack.artist)}
+              className="block text-base text-white/65 truncate cursor-pointer hover:text-white transition-colors text-left"
+              title={`Lihat semua lagu ${currentTrack.artist}`}
+            >
+              {currentTrack.artist}
+            </button>
           </div>
 
           {/* Horizontal Action Buttons Row (Like/Dislike | Lirik | EQ Studio | Simpan) */}
@@ -822,7 +833,13 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-white truncate">{t.title}</div>
-                            <div className="text-[11px] text-white/50 truncate">{t.artist}</div>
+                            <button
+                              type="button"
+                              onClick={() => onSelectArtist?.(t.artist)}
+                              className="block text-[11px] text-white/50 hover:text-white truncate cursor-pointer transition-colors text-left"
+                            >
+                              {t.artist}
+                            </button>
                           </div>
                         </div>
                         <button
@@ -850,7 +867,13 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                     <Activity className="w-3 h-3 animate-pulse" /> Sedang Diputar
                   </div>
                   <div className="text-sm font-bold text-white truncate">{currentTrack.title}</div>
-                  <div className="text-xs text-white/60 truncate">{currentTrack.artist}</div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectArtist?.(currentTrack.artist)}
+                    className="block text-xs text-white/60 hover:text-white truncate cursor-pointer transition-colors text-left"
+                  >
+                    {currentTrack.artist}
+                  </button>
                 </div>
               </div>
               <span className="font-mono text-xs text-white/50 shrink-0">
@@ -899,7 +922,16 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                         <div className="text-sm font-semibold text-white group-hover:text-violet-300 transition-colors truncate">
                           {trk.title}
                         </div>
-                        <div className="text-xs text-white/50 truncate">{trk.artist}</div>
+                        {/* v90 — span (bukan button) karena sudah di dalam button baris antrean */}
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => { e.stopPropagation(); onSelectArtist?.(trk.artist); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') onSelectArtist?.(trk.artist); }}
+                          className="block text-xs text-white/50 hover:text-white truncate cursor-pointer transition-colors"
+                        >
+                          {trk.artist}
+                        </span>
                       </div>
                     </button>
 
