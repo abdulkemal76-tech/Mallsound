@@ -2521,6 +2521,10 @@ export function App() {
             user={user}
             onSignIn={handleGoogleSignIn}
             onSignOut={() => signOutUser()}
+            authBannerError={authBannerError}
+            onEmailSignIn={handleEmailSignIn}
+            onEmailSignUp={handleEmailSignUp}
+            onPasswordReset={handleEmailResetPassword}
             isDark={isDark}
             onToggleTheme={() => handleThemeChange(isDark ? 'light' : 'dark')}
             currentTheme={appTheme}

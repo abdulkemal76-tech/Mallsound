@@ -15,15 +15,22 @@ import {
   Download,
   Plus,
   Puzzle,
+  User as UserIcon,
 } from 'lucide-react';
 import { EQUALIZER_PRESETS } from '../types/music';
 import { ThemeColorPicker } from '../components/ThemeColorPicker';
+import { AccountSection } from '../components/AccountSection';
 import { ThemeMode, getThemeConfig } from '../theme/themeConfig';
 
 export interface ProfilePageProps {
   user?: { displayName: string | null; email: string | null; photoURL: string | null } | null;
   onSignIn?: () => void;
   onSignOut?: () => void;
+  // v91 — login email + pesan error auth (diteruskan ke AccountSection).
+  authBannerError?: string | null;
+  onEmailSignIn?: (email: string, password: string) => Promise<void> | void;
+  onEmailSignUp?: (email: string, password: string) => Promise<void> | void;
+  onPasswordReset?: (email: string) => Promise<void> | void;
   isDark: boolean;
   onToggleTheme: () => void;
   currentTheme?: ThemeMode;
@@ -67,6 +74,13 @@ const SLEEP_TIMER_OPTIONS: { label: string; value: number | null }[] = [
 const CROSSFADE_STEPS = [0, 3, 5, 8, 12];
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
+  user,
+  onSignIn,
+  onSignOut,
+  authBannerError,
+  onEmailSignIn,
+  onEmailSignUp,
+  onPasswordReset,
   isDark,
   onToggleTheme,
   currentTheme,
@@ -96,6 +110,31 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           Sesuaikan tema visual antarmuka, kalibrasi equalizer 5-band studio, dan atur preferensi pemutaranmu.
         </p>
       </div>
+
+      {/* v91 — SECTION 0: Akun (paling atas, supaya gampang ditemukan) */}
+      <section className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            <UserIcon className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-white font-display">Akun</h2>
+            <p className="text-xs text-white/60">
+              Masuk untuk menyimpan playlist & favorit di awan.
+            </p>
+          </div>
+        </div>
+
+        <AccountSection
+          user={user}
+          authBannerError={authBannerError}
+          onGoogleSignIn={onSignIn || (() => {})}
+          onEmailSignIn={onEmailSignIn}
+          onEmailSignUp={onEmailSignUp}
+          onEmailResetPassword={onPasswordReset}
+          onSignOut={onSignOut || (() => {})}
+        />
+      </section>
 
       {/* SECTION 1: Theme & Appearance */}
       <section className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-5 sm:p-6 space-y-5">
