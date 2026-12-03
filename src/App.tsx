@@ -2759,6 +2759,10 @@ export function App() {
         isLoadingLyrics={isLoadingLyrics}
         accentColor={accentColor}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
+        // v99 — tombol "..." di pemutar layar penuh desktop: buka menu aksi
+        // lagu yang sama seperti di daftar lagu & pemutar mobile (Bagikan =
+        // link YouTube lagu ini). Handler sama dengan FullScreenPlayer (v98).
+        onOpenTrackActions={(trk) => setActionModalTrack(trk)}
       />
 
       {/* =====================================================================

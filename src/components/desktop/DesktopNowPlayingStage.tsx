@@ -7,6 +7,7 @@ import {
   Disc,
   Headphones,
   Sliders,
+  MoreVertical,
   Sparkles,
   Music2,
   ListMusic,
@@ -35,6 +36,9 @@ export interface DesktopNowPlayingStageProps {
   isLoadingLyrics: boolean;
   accentColor?: string;
   onOpenSettings: () => void;
+  // v99 — tombol "..." di header: buka menu aksi lagu yang sama seperti di
+  // daftar lagu & pemutar layar penuh mobile (Bagikan = link YouTube saja).
+  onOpenTrackActions?: (track: Track) => void;
 }
 
 type DesktopStageTab = 'up-next' | 'lyrics' | 'related';
@@ -61,6 +65,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
   isLoadingLyrics,
   accentColor = '#8b5cf6',
   onOpenSettings,
+  onOpenTrackActions,
 }) => {
   const [activeTab, setActiveTab] = useState<DesktopStageTab>('up-next');
 
@@ -118,14 +123,29 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="p-2 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors"
-          title="Equalizer & Efek Suara"
-        >
-          <Sliders className="w-4 h-4" />
-        </button>
+        {/* v99 — kanan header: "..." (menu aksi lagu, sama seperti di
+            pemutar layar penuh mobile) + EQ (tetap di ujung kanan, tidak
+            berubah). Panel EQ tetap bisa dibuka dari sini dan lewat
+            Pengaturan. */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onOpenTrackActions?.(currentTrack)}
+            className="p-2 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+            aria-label="Opsi lagu"
+            title="Opsi lagu"
+          >
+            <MoreVertical className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="p-2 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+            title="Equalizer & Efek Suara"
+          >
+            <Sliders className="w-4 h-4" />
+          </button>
+        </div>
       </header>
 
       {/* Main 2-Column Stage Body (Exactly like YouTube Music desktop screenshot!) */}
