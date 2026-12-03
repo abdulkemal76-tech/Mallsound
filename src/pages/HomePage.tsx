@@ -811,10 +811,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ===================== SLIDE 0: TENXI ===================== */}
         {activeSlide === 0 && (
           <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
-            {/* Ambient Lighting Orbs */}
-            <div className="absolute -top-24 -left-24 w-80 h-80 bg-violet-600/35 rounded-full blur-3xl pointer-events-none animate-pulse" />
-            <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-fuchsia-600/30 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
               {/* Left Column: Headline & Action */}
               <div className="max-w-2xl space-y-4">
@@ -870,10 +866,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
                     isPlaying ? 'animate-spin-slow' : ''
                   }`}
-                  style={{
-                    background: 'radial-gradient(circle, #1a1a1a 0%, #0d0d0d 60%, #000 100%)',
-                    boxShadow: '0 0 35px rgba(168, 85, 247, 0.45)',
-                  }}
                 >
                   <div className="absolute inset-3 rounded-full border border-white/10 pointer-events-none" />
                   <div className="absolute inset-7 rounded-full border border-white/5 pointer-events-none" />
@@ -902,9 +894,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ===================== SLIDE 1: DONGKER ===================== */}
         {activeSlide === 1 && (
           <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
-            <div className="absolute -top-24 -left-24 w-80 h-80 bg-red-600/35 rounded-full blur-3xl pointer-events-none animate-pulse" />
-            <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-orange-600/30 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
@@ -958,10 +947,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
                     isPlaying ? 'animate-spin-slow' : ''
                   }`}
-                  style={{
-                    background: 'radial-gradient(circle, #1a1a1a 0%, #0d0d0d 60%, #000 100%)',
-                    boxShadow: '0 0 35px rgba(239, 68, 68, 0.45)',
-                  }}
                 >
                   <div className="absolute inset-3 rounded-full border border-white/10 pointer-events-none" />
                   <div className="absolute inset-7 rounded-full border border-white/5 pointer-events-none" />
@@ -990,9 +975,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ===================== SLIDE 2: REX ORANGE COUNTY ===================== */}
         {activeSlide === 2 && (
           <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
-            <div className="absolute -top-24 -left-24 w-80 h-80 bg-amber-600/35 rounded-full blur-3xl pointer-events-none animate-pulse" />
-            <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-yellow-600/30 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
@@ -1046,10 +1028,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
                     isPlaying ? 'animate-spin-slow' : ''
                   }`}
-                  style={{
-                    background: 'radial-gradient(circle, #1a1a1a 0%, #0d0d0d 60%, #000 100%)',
-                    boxShadow: '0 0 35px rgba(245, 158, 11, 0.45)',
-                  }}
                 >
                   <div className="absolute inset-3 rounded-full border border-white/10 pointer-events-none" />
                   <div className="absolute inset-7 rounded-full border border-white/5 pointer-events-none" />

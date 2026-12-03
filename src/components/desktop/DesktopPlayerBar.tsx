@@ -136,10 +136,9 @@ export const DesktopPlayerBar: React.FC<DesktopPlayerBarProps> = ({
           <button
             type="button"
             onClick={onTogglePlay}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
             style={{
               backgroundColor: accentColor,
-              boxShadow: `0 0 16px ${accentColor}66`,
             }}
             title={isPlaying ? 'Jeda (K / Spasi)' : 'Putar (K / Spasi)'}
           >

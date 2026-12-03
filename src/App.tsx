@@ -2690,7 +2690,6 @@ export function App() {
                 className="w-10 h-10 rounded-full text-white flex items-center justify-center hover:brightness-110 active:scale-95 transition-all"
                 style={{
                   backgroundColor: accentColor || '#8b5cf6',
-                  boxShadow: `0 0 16px ${accentColor ? `${accentColor}66` : 'rgba(139, 92, 246, 0.4)'}`,
                 }}
                 title={isPlaying ? 'Jeda' : 'Putar'}
               >
