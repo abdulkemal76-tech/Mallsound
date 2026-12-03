@@ -102,7 +102,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
             onClick={() => onSwitchStageMode('cover')}
             className={`px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               stageMode === 'cover'
-                ? 'bg-white/20 text-white shadow-xs'
+                ? 'bg-white/20 text-white'
                 : 'text-white/50 hover:text-white'
             }`}
           >
@@ -114,7 +114,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
             onClick={() => onSwitchStageMode('video')}
             className={`px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
               stageMode === 'video'
-                ? 'bg-white/20 text-white shadow-xs'
+                ? 'bg-white/20 text-white'
                 : 'text-white/50 hover:text-white'
             }`}
           >
@@ -154,7 +154,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
         <div className="col-span-7 flex flex-col items-center justify-center min-h-0">
           <div
             id="mallsound-desktop-stage-target"
-            className="w-full max-w-[500px] aspect-square rounded-3xl overflow-hidden bg-neutral-900 border border-white/10 shadow-2xl relative group"
+            className="w-full max-w-[500px] aspect-square rounded-3xl overflow-hidden bg-neutral-900 border border-white/10 relative group"
           >
             {/* YouTube Video Slot */}
             <div
@@ -172,10 +172,10 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                   <img
                     src={currentTrack.coverUrl}
                     alt={currentTrack.title}
-                    className="w-full h-full object-cover shadow-inner"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-800 to-neutral-950">
+                  <div className="w-full h-full flex items-center justify-center bg-neutral-900">
                     <Disc className="w-24 h-24 text-white/20 animate-spin" />
                   </div>
                 )}
@@ -201,7 +201,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
         </div>
 
         {/* Right Column: Tabbed Panel (UP NEXT | LYRICS | RELATED) */}
-        <div className="col-span-5 flex flex-col min-h-0 bg-white/5 border border-white/10 rounded-3xl overflow-hidden backdrop-blur-md shadow-xl">
+        <div className="col-span-5 flex flex-col min-h-0 bg-white/5 border border-white/10 rounded-3xl overflow-hidden backdrop-blur-md">
           {/* Panel Tab Headers */}
           <div className="flex items-center border-b border-white/10 px-4 pt-2">
             {[
@@ -244,7 +244,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                       onClick={() => onSelectTrack(trk)}
                       className={`flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer group ${
                         isCurrent
-                          ? 'bg-white/15 text-white shadow-xs'
+                          ? 'bg-white/15 text-white'
                           : 'hover:bg-white/5 text-white/70 hover:text-white'
                       }`}
                     >
@@ -308,7 +308,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                         key={lIdx}
                         className={`text-sm sm:text-base transition-all duration-300 ${
                           isCurrentLine
-                            ? 'font-bold text-lg scale-105 filter drop-shadow-md'
+                            ? 'font-bold text-lg scale-105 '
                             : 'text-white/40 hover:text-white/70'
                         }`}
                         style={isCurrentLine ? { color: accentColor } : undefined}

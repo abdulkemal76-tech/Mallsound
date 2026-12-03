@@ -78,7 +78,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
         sizeConfig.card
       } ${
         isCurrentTrack
-          ? 'border-violet-500/80 shadow-[0_0_20px_rgba(168,85,247,0.35)] ring-1 ring-violet-500/50'
+          ? 'border-violet-500/80 ring-1 ring-violet-500/50'
           : 'border-white/10 hover:border-white/20'
       }`}
     >
@@ -94,7 +94,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-900 to-neutral-800 text-white/30">
+          <div className="w-full h-full flex items-center justify-center bg-neutral-900 text-white/30">
             <Disc3 className="w-10 h-10 opacity-60" />
           </div>
         )}
@@ -106,7 +106,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
           }`}
         >
           <div
-            className={`${sizeConfig.playButton} rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white shadow-lg shadow-violet-500/40 flex items-center justify-center transition-transform duration-200 transform group-hover:scale-110 active:scale-95`}
+            className={`${sizeConfig.playButton} rounded-full bg-violet-500 text-white flex items-center justify-center transition-transform duration-200 transform group-hover:scale-110 active:scale-95`}
           >
             {isPlayingCurrent ? (
               <Pause className={`${sizeConfig.playIcon} fill-white`} />

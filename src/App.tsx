@@ -2604,7 +2604,7 @@ export function App() {
       {activeTab !== 'dj' && currentTrack && (
         <aside
           aria-label="Pemutar Musik Cepat"
-          className="md:hidden fixed bottom-18 left-3 right-3 z-40 max-w-xl mx-auto bg-neutral-900/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:border-violet-500/40"
+          className="md:hidden fixed bottom-18 left-3 right-3 z-40 max-w-xl mx-auto bg-neutral-900/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:border-violet-500/40"
           onClick={() => setIsFullScreenPlayerOpen(true)}
         >
           {/* Top border progress bar */}
@@ -2622,7 +2622,7 @@ export function App() {
           <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
             {/* Left: Cover & Title */}
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-neutral-800 flex-shrink-0 shadow-md">
+              <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-neutral-800 flex-shrink-0">
                 {currentTrack.coverUrl ? (
                   <img
                     src={currentTrack.coverUrl}
@@ -2682,7 +2682,7 @@ export function App() {
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="w-10 h-10 rounded-full text-white flex items-center justify-center shadow-lg hover:brightness-110 active:scale-95 transition-all"
+                className="w-10 h-10 rounded-full text-white flex items-center justify-center hover:brightness-110 active:scale-95 transition-all"
                 style={{
                   backgroundColor: accentColor || '#8b5cf6',
                   boxShadow: `0 0 16px ${accentColor ? `${accentColor}66` : 'rgba(139, 92, 246, 0.4)'}`,
@@ -2967,7 +2967,7 @@ export function App() {
             }
             className={
               isVideoStageActive
-                ? "transition-all duration-300 rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+                ? "transition-all duration-300 rounded-3xl overflow-hidden border border-white/10"
                 : "pointer-events-none border-0 shadow-none"
             }
           >
@@ -3146,7 +3146,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full border border-white/20 shadow-2xl backdrop-blur-md flex items-center gap-2 pointer-events-none animate-fade-in"
+          className="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full border border-white/20 backdrop-blur-md flex items-center gap-2 pointer-events-none animate-fade-in"
         >
           <Sparkles className="w-4 h-4 text-violet-400 shrink-0" />
           <span>{toastMessage}</span>

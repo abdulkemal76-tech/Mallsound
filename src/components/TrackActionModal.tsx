@@ -148,7 +148,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`Menu aksi lagu ${track.title}`}
-        className="relative z-10 w-full max-w-lg bg-neutral-900 border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[85vh] overflow-y-auto select-none transition-transform duration-200"
+        className="relative z-10 w-full max-w-lg bg-neutral-900 border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[85vh] overflow-y-auto select-none transition-transform duration-200"
       >
         {/* Mobile Drag Indicator */}
         <div className="sm:hidden w-12 h-1 bg-white/20 rounded-full mx-auto mb-4" />
@@ -161,7 +161,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
             {/* Header: Track Info + Like & Close buttons */}
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-800 shrink-0 border border-white/10 shadow-sm flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-800 shrink-0 border border-white/10 flex items-center justify-center">
                   {track.coverUrl ? (
                     <img
                       src={track.coverUrl}
@@ -357,7 +357,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCreatingNewPlaylist(true)}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3 px-4 rounded-2xl bg-violet-600 text-white font-semibold text-sm flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
                 <span>+ Buat Playlist Baru</span>
@@ -403,7 +403,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
                   <button
                     type="submit"
                     disabled={!newPlaylistTitle.trim()}
-                    className="px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-black hover:bg-white/90 disabled:opacity-40 transition-all cursor-pointer shadow-sm"
+                    className="px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-black hover:bg-white/90 disabled:opacity-40 transition-all cursor-pointer"
                   >
                     Simpan & Tambahkan
                   </button>
@@ -440,7 +440,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
                       className="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-colors text-left cursor-pointer group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30 border border-white/10 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
                           <FolderPlus className="w-5 h-5 text-violet-300" />
                         </div>
                         <div className="min-w-0">
@@ -456,7 +456,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
                       <div
                         className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                           isTrackInPlaylist
-                            ? 'bg-emerald-500 text-neutral-950 shadow-sm'
+                            ? 'bg-emerald-500 text-neutral-950'
                             : 'border border-white/30 text-transparent group-hover:border-white/60'
                         }`}
                       >

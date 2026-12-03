@@ -99,52 +99,34 @@ const COVER_THEME_STYLES: Record<
   PlaylistCoverTheme,
   {
     border: string;
-    bgGradient: string;
     badge: string;
-    glow: string;
     accent: string;
-    heroGradient: string;
   }
 > = {
   amber: {
     border: 'border-l-amber-500',
-    bgGradient: 'from-amber-600/25 via-amber-950/20 to-neutral-950',
     badge: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-    glow: 'hover:shadow-amber-500/20',
     accent: 'text-amber-400',
-    heroGradient: 'from-amber-600/30 via-neutral-900/90 to-neutral-950',
   },
   emerald: {
     border: 'border-l-emerald-500',
-    bgGradient: 'from-emerald-600/25 via-emerald-950/20 to-neutral-950',
     badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-    glow: 'hover:shadow-emerald-500/20',
     accent: 'text-emerald-400',
-    heroGradient: 'from-emerald-600/30 via-neutral-900/90 to-neutral-950',
   },
   indigo: {
     border: 'border-l-indigo-500',
-    bgGradient: 'from-indigo-600/25 via-indigo-950/20 to-neutral-950',
     badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-    glow: 'hover:shadow-indigo-500/20',
     accent: 'text-indigo-400',
-    heroGradient: 'from-indigo-600/35 via-neutral-900/90 to-neutral-950',
   },
   rose: {
     border: 'border-l-rose-500',
-    bgGradient: 'from-rose-600/25 via-rose-950/20 to-neutral-950',
     badge: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-    glow: 'hover:shadow-rose-500/20',
     accent: 'text-rose-400',
-    heroGradient: 'from-rose-600/30 via-neutral-900/90 to-neutral-950',
   },
   slate: {
     border: 'border-l-slate-400',
-    bgGradient: 'from-slate-600/25 via-slate-950/20 to-neutral-950',
     badge: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
-    glow: 'hover:shadow-slate-500/20',
     accent: 'text-slate-300',
-    heroGradient: 'from-slate-600/30 via-neutral-900/90 to-neutral-950',
   },
 };
 
@@ -162,7 +144,7 @@ const ResilientCover: React.FC<{
   if (failed || !src) {
     return (
       <div
-        className={`bg-gradient-to-br from-violet-900/40 via-neutral-900 to-neutral-950 flex items-center justify-center text-violet-400 ${className}`}
+        className={`bg-white/5 flex items-center justify-center text-violet-400 ${className}`}
       >
         <Disc className="w-5 h-5 opacity-70" />
       </div>
@@ -192,7 +174,6 @@ const PlaylistCoverCollage: React.FC<{
     () => tracks.filter((t) => Boolean(t.coverUrl)),
     [tracks]
   );
-  const themeStyle = COVER_THEME_STYLES[theme] || COVER_THEME_STYLES.amber;
 
   if (tracksWithCovers.length >= 4) {
     return (
@@ -222,9 +203,9 @@ const PlaylistCoverCollage: React.FC<{
 
   return (
     <div
-      className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br ${themeStyle.bgGradient} text-white/50 p-4`}
+      className={`w-full h-full flex flex-col items-center justify-center bg-white/5 text-white/50 p-4`}
     >
-      <Disc className="w-14 h-14 text-white/60 drop-shadow" />
+      <Disc className="w-14 h-14 text-white/60" />
     </div>
   );
 };
@@ -403,7 +384,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         onClick={() => onSelectTrack(track, options?.contextTracks)}
         className={`group relative flex items-center justify-between p-2.5 sm:p-3.5 rounded-2xl cursor-pointer transition-all duration-200 border ${
           isCurrent
-            ? 'bg-violet-500/15 border-violet-500/40 shadow-lg shadow-violet-500/10'
+            ? 'bg-violet-500/15 border-violet-500/40'
             : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/5 hover:border-white/10'
         }`}
       >
@@ -425,7 +406,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           </div>
 
           {/* Cover */}
-          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 shadow-md bg-neutral-900 border border-white/10">
+          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10">
             <ResilientCover
               src={track.coverUrl}
               alt={track.title}
@@ -675,7 +656,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         <div className="space-y-3">
           {activePlaylistTracks.length === 0 ? (
             <div className="py-16 px-6 text-center rounded-3xl bg-white/[0.02] border border-white/10 space-y-4 max-w-lg mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mx-auto shadow-inner">
+              <div className="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mx-auto">
                 <Music className="w-8 h-8 opacity-70" />
               </div>
               <div className="space-y-1.5">
@@ -689,7 +670,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateToSearch?.()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-500 to-pink-500 text-white font-bold text-sm shadow-lg shadow-violet-500/25 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-violet-500 text-white font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
               >
                 <Search className="w-4 h-4" />
                 <span>Jelajahi & Tambah Lagu</span>
@@ -838,7 +819,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           <button
             type="button"
             onClick={onOpenCreatePlaylist}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
             style={{ backgroundColor: accentColor }}
           >
             <Plus className="w-4 h-4 stroke-[3]" />
@@ -873,7 +854,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               }}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 shrink-0 cursor-pointer ${
                 isActive
-                  ? 'text-white shadow-md'
+                  ? 'text-white'
                   : 'text-white/60 hover:text-white hover:bg-white/5'
               }`}
               style={
@@ -922,10 +903,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: importedTracks,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-gradient-to-br from-indigo-600/25 via-violet-900/20 to-neutral-950 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/10"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-violet-500/40"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-md group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition-transform">
                   <FolderDown className="w-6 h-6 text-indigo-300" />
                 </div>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
@@ -961,10 +942,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: favoriteTracks,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-gradient-to-br from-pink-600/20 via-rose-950/20 to-neutral-950 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-pink-500/40 hover:shadow-xl hover:shadow-pink-500/10"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-pink-500/40"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 shadow-md group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 group-hover:scale-105 transition-transform">
                   <FolderHeart className="w-6 h-6 text-pink-300" />
                 </div>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">
@@ -1000,10 +981,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: recentlyPlayed,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-gradient-to-br from-blue-600/20 via-indigo-950/20 to-neutral-950 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/10"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-md group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
                   <FolderClock className="w-6 h-6 text-blue-300" />
                 </div>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
@@ -1039,10 +1020,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                     setSelectedPlaylistId(pl.id);
                     onSelectPlaylist?.(pl.id);
                   }}
-                  className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-gradient-to-br ${theme.bgGradient} backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25 hover:shadow-xl ${theme.glow}`}
+                  className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-white shadow-md overflow-hidden">
+                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-white overflow-hidden">
                       <PlaylistCoverCollage
                         tracks={plTracks}
                         theme={pl.coverTheme}
@@ -1084,7 +1065,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         <div className="space-y-6">
           {userPlaylists.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500/20 via-fuchsia-500/20 to-pink-500/20 border border-white/10 flex items-center justify-center text-fuchsia-400 mb-4 shadow-inner">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-fuchsia-400 mb-4">
                 <FolderPlus className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-white font-display">Belum ada playlist</h3>
@@ -1096,7 +1077,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCreatePlaylist}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
                   style={{ backgroundColor: accentColor }}
                 >
                   <Plus className="w-4 h-4 stroke-[3]" />
@@ -1125,10 +1106,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                       setSelectedPlaylistId(playlist.id);
                       onSelectPlaylist?.(playlist.id);
                     }}
-                    className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-gradient-to-br ${theme.bgGradient} backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25 hover:shadow-xl ${theme.glow}`}
+                    className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="w-14 h-14 rounded-2xl overflow-hidden bg-neutral-900 border border-white/10 flex items-center justify-center text-white shadow-md shrink-0">
+                      <div className="w-14 h-14 rounded-2xl overflow-hidden bg-neutral-900 border border-white/10 flex items-center justify-center text-white shrink-0">
                         <PlaylistCoverCollage
                           tracks={plTracks}
                           theme={playlist.coverTheme}
@@ -1179,7 +1160,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         <div className="space-y-4">
           {favoriteTracks.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/20 via-rose-500/20 to-red-500/20 border border-white/10 flex items-center justify-center text-pink-400 mb-4 shadow-inner">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-pink-400 mb-4">
                 <Heart className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-white font-display">Belum ada lagu disukai</h3>
@@ -1200,7 +1181,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePlayAll(favoriteTracks)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-black hover:bg-white/90 transition-all cursor-pointer shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-black hover:bg-white/90 transition-all cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Putar Semua</span>
@@ -1233,7 +1214,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         <div className="space-y-4">
           {recentlyPlayed.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 via-indigo-500/20 to-violet-500/20 border border-white/10 flex items-center justify-center text-indigo-400 mb-4 shadow-inner">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-indigo-400 mb-4">
                 <Clock className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-white font-display">
@@ -1256,7 +1237,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePlayAll(recentlyPlayed)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-black hover:bg-white/90 transition-all cursor-pointer shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-black hover:bg-white/90 transition-all cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Putar Semua</span>
@@ -1287,7 +1268,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       ================================================================= */}
       {activeTab === 'upload' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-violet-500/15 via-fuchsia-500/15 to-pink-500/15 border border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl bg-white/5 border border-white/10">
             <div>
               <h3 className="text-base font-bold text-white font-display">
                 Studio Lagu Mandiri & Upload
@@ -1299,7 +1280,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
             <button
               type="button"
               onClick={onOpenAddCustomTrack}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white shadow-md hover:scale-[1.02] active:scale-95 transition-all shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white hover:scale-[1.02] active:scale-95 transition-all shrink-0 cursor-pointer"
               style={{ backgroundColor: accentColor }}
             >
               <Upload className="w-4 h-4" />
@@ -1309,7 +1290,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
           {resolvedCustomTracks.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 border border-white/10 flex items-center justify-center text-violet-400 mb-4 shadow-inner">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-violet-400 mb-4">
                 <Upload className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-white font-display">
@@ -1322,7 +1303,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               <button
                 type="button"
                 onClick={onOpenAddCustomTrack}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
                 style={{ backgroundColor: accentColor }}
               >
                 <Plus className="w-4 h-4 stroke-[3]" />

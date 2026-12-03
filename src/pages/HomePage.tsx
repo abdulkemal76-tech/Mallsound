@@ -66,7 +66,7 @@ const ResilientCoverImage: React.FC<{
   if (hasError || !src) {
     return (
       <div
-        className={`bg-gradient-to-br from-violet-900/60 via-fuchsia-950/50 to-neutral-900 flex items-center justify-center text-violet-400 ${className}`}
+        className={`bg-white/5 flex items-center justify-center text-violet-400 ${className}`}
       >
         <Music2 className="w-6 h-6 opacity-60" />
       </div>
@@ -469,7 +469,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       ===================================================================== */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-violet-600 via-fuchsia-600 to-pink-500 p-0.5 shadow-lg shadow-violet-500/20 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-white/10 p-0.5 shrink-0">
             <div className="w-full h-full bg-neutral-950 rounded-[14px] flex items-center justify-center text-xl">
               {greeting.icon}
             </div>
@@ -479,7 +479,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {greeting.text}, Pendengar
             </h1>
             <div className="flex items-center gap-2 text-xs text-white/50 pt-0.5 flex-wrap">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="font-semibold text-emerald-300">MallSound</span>
               <span className="text-white/30">•</span>
               <span className="text-white/70">{greeting.subtext}</span>
@@ -493,7 +493,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={onNavigateToDJ}
-              className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-2xl bg-gradient-to-r from-violet-600/30 to-fuchsia-600/30 hover:from-violet-600/50 hover:to-fuchsia-600/50 border border-violet-500/40 text-violet-200 text-xs sm:text-sm font-bold shadow-lg shadow-violet-500/10 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap leading-none shrink-0"
+              className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-xs sm:text-sm font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap leading-none shrink-0"
             >
               <Disc3 className="w-4 h-4 text-violet-400 animate-spin shrink-0" />
               <span>Buka Menu DJ 🎛️</span>
@@ -503,7 +503,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <button
             type="button"
             onClick={() => setShowGuideModal(true)}
-            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-2xl bg-gradient-to-r from-sky-600/30 to-teal-600/30 hover:from-sky-600/50 hover:to-teal-600/50 border border-sky-500/40 text-sky-200 text-xs sm:text-sm font-bold shadow-lg shadow-sky-500/10 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap leading-none shrink-0"
+            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-xs sm:text-sm font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap leading-none shrink-0"
           >
             <HelpCircle className="w-4 h-4 text-sky-400 shrink-0" />
             <span>Buka Menu Panduan 📖</span>
@@ -532,7 +532,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               }}
               className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? 'bg-white text-black shadow-lg shadow-white/10 scale-105'
+                  ? 'bg-white text-black scale-105'
                   : 'bg-white/[0.06] hover:bg-white/[0.12] text-white/70 hover:text-white border border-white/10'
               }`}
             >
@@ -559,10 +559,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onNavigateToSearch(item.actionQuery);
                 }
               }}
-              className={`group relative flex items-center justify-between rounded-2xl p-2 sm:p-2.5 bg-gradient-to-r ${item.gradient} border border-white/10 hover:border-white/30 backdrop-blur-md cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-xl overflow-hidden`}
+              className={`group relative flex items-center justify-between rounded-2xl p-2 sm:p-2.5 bg-white/5 border border-white/10 hover:border-white/30 backdrop-blur-md cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 shadow-md bg-neutral-900 border border-white/10 relative">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10 relative">
                   <img
                     src={item.coverUrl}
                     alt={item.title}
@@ -581,7 +581,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* Floating Instant Play Button */}
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-black flex items-center justify-center shrink-0 shadow-xl opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-2 transition-all duration-200 mr-1.5">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-black flex items-center justify-center shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-2 transition-all duration-200 mr-1.5">
                 <Play className="w-4 h-4 fill-current translate-x-0.5 text-black" />
               </div>
             </div>
@@ -595,11 +595,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl transition-all duration-500 bg-neutral-950"
+        className="relative overflow-hidden rounded-3xl border border-white/15 transition-all duration-500 bg-neutral-950"
       >
         {/* ===================== SLIDE 0: TENXI ===================== */}
         {activeSlide === 0 && (
-          <div className="relative p-6 sm:p-10 lg:p-12 bg-gradient-to-br from-violet-950/90 via-black to-fuchsia-950/80 animate-fade-in">
+          <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
             {/* Ambient Lighting Orbs */}
             <div className="absolute -top-24 -left-24 w-80 h-80 bg-violet-600/35 rounded-full blur-3xl pointer-events-none animate-pulse" />
             <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-fuchsia-600/30 rounded-full blur-3xl pointer-events-none" />
@@ -608,7 +608,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Left Column: Headline & Action */}
               <div className="max-w-2xl space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white shadow-md">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-violet-500 text-white">
                     <Flame className="w-3.5 h-3.5" /> SPOTLIGHT ARTIS #1
                   </span>
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
@@ -622,7 +622,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="space-y-2">
                   <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
                     Tenxi{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400">
+                    <span className="text-violet-300">
                       (Hipdut & Trap Koplo)
                     </span>
                   </h2>
@@ -636,7 +636,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => playArtistNow('Tenxi')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white font-bold text-sm sm:text-base shadow-xl shadow-violet-500/30 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-current" />
                     <span>Putar Lagu Tenxi</span>
@@ -656,7 +656,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Right Column: 3D Rotating Vinyl Artwork */}
               <div className="relative shrink-0 flex items-center justify-center mx-auto md:mx-0">
                 <div
-                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 shadow-2xl relative flex items-center justify-center ${
+                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
                     isPlaying ? 'animate-spin-slow' : ''
                   }`}
                   style={{
@@ -669,7 +669,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="absolute inset-11 rounded-full border border-white/10 pointer-events-none" />
 
                   {/* Center Label */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20 shadow-inner">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20">
                     <img
                       src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&h=300&fit=crop"
                       alt="Tenxi"
@@ -679,7 +679,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="w-3.5 h-3.5 rounded-full bg-neutral-900 border border-white/30 absolute z-10" />
                 </div>
 
-                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-cyan-300">
+                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-cyan-300">
                   <Activity className="w-3.5 h-3.5 animate-pulse" />
                   <span>320kbps Hipdut</span>
                 </div>
@@ -690,14 +690,14 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* ===================== SLIDE 1: DONGKER ===================== */}
         {activeSlide === 1 && (
-          <div className="relative p-6 sm:p-10 lg:p-12 bg-gradient-to-br from-red-950/90 via-black to-zinc-950/80 animate-fade-in">
+          <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
             <div className="absolute -top-24 -left-24 w-80 h-80 bg-red-600/35 rounded-full blur-3xl pointer-events-none animate-pulse" />
             <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-orange-600/30 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 text-white shadow-md">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-red-500 text-white">
                     <Zap className="w-3.5 h-3.5" /> SPOTLIGHT BAND #2
                   </span>
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">
@@ -711,7 +711,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="space-y-2">
                   <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
                     Dongker{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-rose-300 to-amber-300">
+                    <span className="text-red-300">
                       (Balada Api & Distorsi Mentah)
                     </span>
                   </h2>
@@ -724,7 +724,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToSearch('Dongker')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white font-bold text-sm sm:text-base shadow-xl shadow-red-500/30 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-current" />
                     <span>Putar Lagu Dongker</span>
@@ -744,7 +744,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Right Column: 3D Rotating Vinyl Artwork */}
               <div className="relative shrink-0 flex items-center justify-center mx-auto md:mx-0">
                 <div
-                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 shadow-2xl relative flex items-center justify-center ${
+                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
                     isPlaying ? 'animate-spin-slow' : ''
                   }`}
                   style={{
@@ -757,7 +757,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="absolute inset-11 rounded-full border border-white/10 pointer-events-none" />
 
                   {/* Center Label */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20 shadow-inner">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20">
                     <img
                       src="https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?w=300&h=300&fit=crop"
                       alt="Dongker"
@@ -767,7 +767,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="w-3.5 h-3.5 rounded-full bg-neutral-900 border border-white/30 absolute z-10" />
                 </div>
 
-                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-red-400">
+                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-red-400">
                   <Activity className="w-3.5 h-3.5 animate-pulse" />
                   <span>Raw Punk 24-bit</span>
                 </div>
@@ -778,14 +778,14 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* ===================== SLIDE 2: REX ORANGE COUNTY ===================== */}
         {activeSlide === 2 && (
-          <div className="relative p-6 sm:p-10 lg:p-12 bg-gradient-to-br from-amber-950/90 via-black to-yellow-950/80 animate-fade-in">
+          <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
             <div className="absolute -top-24 -left-24 w-80 h-80 bg-amber-600/35 rounded-full blur-3xl pointer-events-none animate-pulse" />
             <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-yellow-600/30 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 text-white shadow-md">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-white">
                     <Sparkles className="w-3.5 h-3.5" /> SPOTLIGHT GLOBAL #3
                   </span>
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -799,7 +799,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="space-y-2">
                   <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
                     Rex Orange County{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400">
+                    <span className="text-amber-300">
                       (Harmoni Manis & Romansa Hangat)
                     </span>
                   </h2>
@@ -812,7 +812,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToSearch('Rex Orange County')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm sm:text-base shadow-xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-current" />
                     <span>Putar Rex Orange County</span>
@@ -832,7 +832,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Right Column: 3D Rotating Vinyl Artwork */}
               <div className="relative shrink-0 flex items-center justify-center mx-auto md:mx-0">
                 <div
-                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 shadow-2xl relative flex items-center justify-center ${
+                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
                     isPlaying ? 'animate-spin-slow' : ''
                   }`}
                   style={{
@@ -845,7 +845,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="absolute inset-11 rounded-full border border-white/10 pointer-events-none" />
 
                   {/* Center Label */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20 shadow-inner">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20">
                     <img
                       src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=300&fit=crop"
                       alt="Rex Orange County"
@@ -855,7 +855,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="w-3.5 h-3.5 rounded-full bg-neutral-900 border border-white/30 absolute z-10" />
                 </div>
 
-                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-amber-300">
+                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-amber-300">
                   <Activity className="w-3.5 h-3.5 animate-pulse" />
                   <span>Bedroom Pop 24-bit</span>
                 </div>
@@ -873,7 +873,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setActiveSlide(0)}
               className={`flex-1 min-w-0 flex items-center justify-center px-2 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeSlide === 0
-                  ? 'bg-violet-500 text-white shadow-md shadow-violet-500/30'
+                  ? 'bg-violet-500 text-white'
                   : 'bg-white/5 hover:bg-white/10 text-white/50'
               }`}
             >
@@ -885,7 +885,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setActiveSlide(1)}
               className={`flex-1 min-w-0 flex items-center justify-center px-2 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeSlide === 1
-                  ? 'bg-red-500 text-white shadow-md shadow-red-500/30'
+                  ? 'bg-red-500 text-white'
                   : 'bg-white/5 hover:bg-white/10 text-white/50'
               }`}
             >
@@ -897,7 +897,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setActiveSlide(2)}
               className={`flex-1 min-w-0 flex items-center justify-center px-2 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeSlide === 2
-                  ? 'bg-amber-500 text-white shadow-md shadow-amber-500/30'
+                  ? 'bg-amber-500 text-white'
                   : 'bg-white/5 hover:bg-white/10 text-white/50'
               }`}
             >
@@ -953,20 +953,20 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div
               key={section.id}
               onClick={() => onNavigateToSearch(section.query)}
-              className={`group relative snap-start shrink-0 w-64 sm:w-72 p-5 rounded-3xl bg-gradient-to-br ${section.gradient} cursor-pointer border border-white/15 shadow-xl hover:shadow-2xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 overflow-hidden`}
+              className={`group relative snap-start shrink-0 w-64 sm:w-72 p-5 rounded-3xl bg-white/5 cursor-pointer border border-white/15 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 overflow-hidden`}
             >
               <div className="absolute inset-0 bg-black/15 group-hover:bg-transparent transition-colors" />
 
               <div className="relative z-10 flex flex-col justify-between h-34">
                 <div className="flex items-start justify-between">
-                  <span className="text-3xl filter drop-shadow-md">{section.icon}</span>
+                  <span className="text-3xl ">{section.icon}</span>
                   <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200">
                     <Play className="w-4 h-4 text-white fill-current translate-x-0.5" />
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="font-display font-bold text-lg text-white group-hover:text-amber-200 transition-colors drop-shadow-sm">
+                  <h3 className="font-display font-bold text-lg text-white group-hover:text-amber-200 transition-colors ">
                     {section.title}
                   </h3>
                   <p className="text-xs text-white/80 line-clamp-1 mt-0.5">
@@ -1044,13 +1044,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onSelectTrack(track, recommendedTracks)}
                   className={`group relative bg-white/[0.04] hover:bg-white/[0.09] backdrop-blur-md border rounded-2xl p-3 sm:p-3.5 transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                     isCurrent
-                      ? 'border-violet-500/60 shadow-lg shadow-violet-500/20 ring-1 ring-violet-500/30'
+                      ? 'border-violet-500/60 ring-1 ring-violet-500/30'
                       : 'border-white/10 hover:border-white/20 hover:scale-[1.02]'
                   }`}
                 >
                   <div>
                     {/* Cover Art with Overlay Actions */}
-                    <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-neutral-900 shadow-md">
+                    <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-neutral-900">
                       <ResilientCoverImage
                         src={track.coverUrl}
                         alt={track.title}
@@ -1063,7 +1063,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           isCurrentlyPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                         }`}
                       >
-                        <div className="w-11 h-11 rounded-full bg-gradient-to-r from-violet-500 to-pink-500 text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 active:scale-95 transition-transform">
+                        <div className="w-11 h-11 rounded-full bg-violet-500 text-white flex items-center justify-center transform group-hover:scale-110 active:scale-95 transition-transform">
                           {isCurrentlyPlaying ? (
                             <Pause className="w-5 h-5 fill-current" />
                           ) : (
@@ -1077,7 +1077,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onClick={(e) => onToggleLike(track, e)}
                         className={`absolute top-2 right-2 p-1.5 rounded-full backdrop-blur-md transition-all ${
                           liked
-                            ? 'bg-rose-500 text-white shadow-md'
+                            ? 'bg-rose-500 text-white'
                             : 'bg-black/50 text-white/80 opacity-0 group-hover:opacity-100 hover:text-rose-400 hover:bg-black/70'
                         }`}
                         title={liked ? 'Hapus dari Favorit' : 'Sukai lagu ini'}
@@ -1184,7 +1184,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onSelectTrack(track, recommendedListTracks)}
                 className={`group relative flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-2xl cursor-pointer transition-all duration-200 border ${
                   isCurrent
-                    ? 'bg-violet-500/15 border-violet-500/40 shadow-lg shadow-violet-500/10'
+                    ? 'bg-violet-500/15 border-violet-500/40'
                     : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/5 hover:border-white/10'
                 }`}
               >
@@ -1206,7 +1206,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
 
                   {/* Sampul */}
-                  <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 shadow-md bg-neutral-900 border border-white/10">
+                  <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10">
                     <ResilientCoverImage
                       src={track.coverUrl}
                       alt={track.title}
@@ -1304,14 +1304,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onNavigateToSearch(card.query);
                 }
               }}
-              className={`group relative p-4 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 shadow-md hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
+              className={`group relative p-4 rounded-2xl bg-white/5 cursor-pointer border border-white/10 hover:border-white/30 hover:scale-105 active:scale-95 transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
             >
               <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
-              <div className="relative z-10 text-2xl sm:text-3xl filter drop-shadow">
+              <div className="relative z-10 text-2xl sm:text-3xl ">
                 {card.icon}
               </div>
               <div className="relative z-10">
-                <span className="font-display font-bold text-xs sm:text-sm text-white leading-tight line-clamp-2 drop-shadow-sm group-hover:text-amber-200 transition-colors">
+                <span className="font-display font-bold text-xs sm:text-sm text-white leading-tight line-clamp-2  group-hover:text-amber-200 transition-colors">
                   {card.label}
                 </span>
               </div>
@@ -1345,9 +1345,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div
               key={artist.id}
               onClick={() => onNavigateToSearch(artist.query || artist.name)}
-              className="group snap-start shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200 shadow-md min-w-[200px]"
+              className="group snap-start shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200 min-w-[200px]"
             >
-              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-violet-600 via-fuchsia-600 to-pink-500 p-0.5 shrink-0 shadow-sm">
+              <div className="w-11 h-11 rounded-full bg-white/10 p-0.5 shrink-0">
                 <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-sm uppercase">
                   {artist.name.slice(0, 2)}
                 </div>
@@ -1370,7 +1370,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       ===================================================================== */}
       {showGuideModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-lg rounded-3xl bg-neutral-900/95 border border-sky-500/30 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
+          <div className="relative w-full max-w-lg rounded-3xl bg-neutral-900/95 border border-sky-500/30 p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2.5">
@@ -1425,7 +1425,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 href="https://play.google.com/store/search?q=lemur+browser&c=apps"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 hover:opacity-95 transition-all"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xs hover:opacity-95 transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <Download className="w-4 h-4" />
@@ -1439,7 +1439,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 href="https://chromewebstore.google.com/detail/always-active-window-alwa/ehllkhjndgnlokhomdlhgbineffifcbj"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600/30 via-purple-600/30 to-violet-700/30 border border-violet-500/50 text-white font-bold text-xs shadow-lg shadow-violet-950/20 hover:opacity-95 transition-all"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xs hover:opacity-95 transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <Download className="w-4 h-4 text-violet-400" />

@@ -248,7 +248,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               }}
               className={`px-4 py-1.5 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 stageMode === 'cover'
-                  ? 'bg-white/20 text-white shadow-xs'
+                  ? 'bg-white/20 text-white'
                   : 'text-white/50 hover:text-white/80'
               }`}
               aria-label="Mode Sampul Album"
@@ -264,7 +264,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               }}
               className={`px-4 py-1.5 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 stageMode === 'video'
-                  ? 'bg-white/20 text-white shadow-xs'
+                  ? 'bg-white/20 text-white'
                   : 'text-white/50 hover:text-white/80'
               }`}
               aria-label="Mode Video Musik"
@@ -297,7 +297,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
         <div className="my-auto py-3 flex flex-col items-center justify-center w-full">
           <div
             id="mallsound-video-stage-target"
-            className="w-full aspect-square rounded-3xl overflow-hidden bg-neutral-900 border border-white/10 shadow-2xl relative"
+            className="w-full aspect-square rounded-3xl overflow-hidden bg-neutral-900 border border-white/10 relative"
           >
             {/* Underlying persistent YouTube Full-Track Audio/Video Engine */}
             <div
@@ -322,7 +322,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-800 to-neutral-950 text-amber-400">
+                  <div className="w-full h-full flex items-center justify-center bg-neutral-900 text-amber-400">
                     <Disc className="w-20 h-20 opacity-60" />
                   </div>
                 )}
@@ -639,7 +639,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               onClick={onToggleShuffle}
               className={`relative p-3 rounded-2xl transition-all duration-200 cursor-pointer ${
                 isShuffle
-                  ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40 shadow-lg shadow-emerald-500/30 scale-105'
+                  ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40 scale-105'
                   : 'text-white/60 hover:text-white bg-white/5 hover:bg-white/10 border border-transparent'
               }`}
               title={isShuffle ? 'Mode Acak: AKTIF' : 'Mode Acak: NONAKTIF'}
@@ -647,7 +647,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             >
               <Shuffle className="w-6 h-6" />
               {isShuffle && (
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
+                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400" />
               )}
             </button>
 
@@ -663,7 +663,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             <button
               type="button"
               onClick={onTogglePlay}
-              className="w-20 h-20 rounded-full bg-white text-neutral-950 flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+              className="w-20 h-20 rounded-full bg-white text-neutral-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer"
               aria-label={isPlaying ? 'Jeda' : 'Putar'}
             >
               {isPlaying ? (
@@ -688,9 +688,9 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               onClick={onToggleRepeat}
               className={`relative p-3 rounded-2xl transition-all duration-200 cursor-pointer ${
                 repeatMode === 'one'
-                  ? 'text-pink-400 bg-pink-500/20 border border-pink-500/40 shadow-lg shadow-pink-500/30 scale-105'
+                  ? 'text-pink-400 bg-pink-500/20 border border-pink-500/40 scale-105'
                   : (isRepeat || repeatMode === 'all')
-                  ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40 shadow-lg shadow-emerald-500/30 scale-105'
+                  ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40 scale-105'
                   : 'text-white/60 hover:text-white bg-white/5 hover:bg-white/10 border border-transparent'
               }`}
               title={
@@ -709,7 +709,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                 </span>
               )}
               {repeatMode === 'all' && (
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
+                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400" />
               )}
             </button>
           </div>
@@ -864,9 +864,9 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             )}
 
             {/* ── Now Playing Card ── */}
-            <div className="mb-4 p-3 rounded-2xl bg-gradient-to-r from-violet-950/70 via-black/60 to-fuchsia-950/50 border border-violet-500/30 flex items-center justify-between gap-3 shrink-0">
+            <div className="mb-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-white/15 shadow-md">
+                <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-white/15">
                   <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
                 </div>
                 <div className="min-w-0">
