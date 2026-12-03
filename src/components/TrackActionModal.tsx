@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
+import { resolveYouTubeVideoId } from '../services/musicApi';
 
 export interface TrackActionModalProps {
   isOpen: boolean;
@@ -64,24 +65,52 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
   const [newCoverTheme, setNewCoverTheme] = useState<PlaylistCoverTheme>('amber');
   const [pinned, setPinned] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
 
   if (!isOpen || !track) return null;
 
+  // v96: "Bagikan" membagikan LINK YOUTUBE lagu yang menunya dibuka
+  // (https://www.youtube.com/watch?v=<videoId>), bukan link MallSound.
   const handleShare = async () => {
+    if (isSharing) return;
+    let videoId = track.youtubeVideoId || null;
+    if (!videoId) {
+      // Lagu hasil pencarian / tanpa id instan: resolve dulu, beri kabar
+      // supaya tombol tidak terasa mati selama pencarian berjalan.
+      setIsSharing(true);
+      onShowToast('🔍 Mencari link YouTube…');
+      try {
+        const resolved = await resolveYouTubeVideoId(track.title, track.artist, track.id);
+        videoId = resolved.videoId;
+      } catch {
+        videoId = null;
+      } finally {
+        setIsSharing(false);
+      }
+    }
+    if (!videoId) {
+      onShowToast('Link YouTube tidak ditemukan untuk lagu ini');
+      return;
+    }
+    const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
     const shareData = {
-      title: `${track.title} — MallSound`,
-      text: `Dengarkan lagu "${track.title}" oleh ${track.artist} di MallSound Studio!`,
-      url: window.location.href,
+      title: `${track.title} — ${track.artist}`,
+      text: `Dengarkan "${track.title}" oleh ${track.artist} di YouTube`,
+      url: ytUrl,
     };
     try {
       if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare(shareData)) {
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(`${track.title} - ${track.artist} | https://mallz12.my.id`);
-        onShowToast('✓ Tautan lagu berhasil disalin!');
+        try {
+          await navigator.clipboard.writeText(ytUrl);
+          onShowToast('Link YouTube disalin');
+        } catch {
+          onShowToast('Gagal menyalin link — coba lagi');
+        }
       }
     } catch {
-      // User dismissed share dialog or copy fallback
+      // Pengguna menutup sheet share bawaan — bukan galat.
     }
     onClose();
   };
@@ -219,7 +248,8 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-center cursor-pointer group active:scale-95"
+                disabled={isSharing}
+                className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-center cursor-pointer group active:scale-95 disabled:opacity-50"
               >
                 <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white group-hover:scale-110 group-hover:bg-pink-600 transition-all">
                   <Share2 className="w-5 h-5" />
