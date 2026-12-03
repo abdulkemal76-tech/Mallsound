@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Heart, Pause, Play } from 'lucide-react';
 import { Track } from '../types/music';
 
@@ -33,6 +33,16 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
   onSelectTrack,
   onBack,
 }) => {
+  // v100 — foto artis: pakai sampul lagu teratas artis itu dari katalog
+  // (artwork iTunes / thumbnail YouTube — sumber yang sama dengan sampul
+  // lagu di daftar bawah, jadi sudah terbukti dimuat). Kalau tidak ada
+  // sampul atau gambar gagal dimuat, kembali ke huruf inisial.
+  const artistPhotoUrl = tracks.find((tr) => tr.coverUrl)?.coverUrl ?? '';
+  const [photoFailed, setPhotoFailed] = useState(false);
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [artist]);
+  const showPhoto = artistPhotoUrl !== '' && !photoFailed;
   return (
     <div className="px-4 sm:px-6 pt-5 pb-8 max-w-3xl mx-auto">
       {/* Header */}
@@ -46,10 +56,19 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
       </button>
 
       <div className="flex items-center gap-4 mb-6">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-          <span className="text-2xl sm:text-3xl font-bold text-white/80">
-            {artist.trim().charAt(0).toUpperCase()}
-          </span>
+        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+          {showPhoto ? (
+            <img
+              src={artistPhotoUrl}
+              alt={artist}
+              className="w-full h-full object-cover"
+              onError={() => setPhotoFailed(true)}
+            />
+          ) : (
+            <span className="text-2xl sm:text-3xl font-bold text-white/80">
+              {artist.trim().charAt(0).toUpperCase()}
+            </span>
+          )}
         </div>
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold text-white truncate">{artist}</h1>

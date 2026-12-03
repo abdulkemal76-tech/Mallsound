@@ -2115,10 +2115,40 @@ export function App() {
     showToast('✓ Antrean dibersihkan');
   };
 
+  // v100 — radio yang mirip beneran: antrean diurutkan berlapis, bukan
+  // acak dari seluruh katalog: (1) lagu dari artis yang sama (pencocokan
+  // seperti halaman artis v90: persis, atau salah satu pihak saat artis
+  // di-split ' x ' / ', ' / ' & ' / ' feat. '), (2) lagu se-genre yang
+  // sama, (3) baru sisanya dari katalog lain. Tiap lapis diacak di dalam
+  // lapisnya sendiri supaya urutan tetap segar.
   const handleStartRadio = (track: Track) => {
     handleSelectTrack(track);
     const others = allKnownTracks.filter((t) => t.id !== track.id);
-    const shuffled = [...others].sort(() => Math.random() - 0.5).slice(0, 15);
+    const splitArtist = (raw: string): string[] =>
+      raw
+        .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.\s+/i)
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+    const seedArtists = splitArtist(track.artist);
+    const isSameArtist = (candidate: Track): boolean => {
+      const cand = candidate.artist.trim().toLowerCase();
+      if (cand === track.artist.trim().toLowerCase()) return true;
+      const parts = splitArtist(candidate.artist);
+      return seedArtists.some((a) => parts.includes(a));
+    };
+    const shuffle = (arr: Track[]): Track[] => [...arr].sort(() => Math.random() - 0.5);
+    const sameArtist = others.filter(isSameArtist);
+    const sameArtistIds = new Set(sameArtist.map((t) => t.id));
+    const seedGenre = (track.genre || '').trim().toLowerCase();
+    const sameGenre = others.filter(
+      (t) =>
+        !sameArtistIds.has(t.id) &&
+        seedGenre !== '' &&
+        (t.genre || '').trim().toLowerCase() === seedGenre,
+    );
+    const sameGenreIds = new Set(sameGenre.map((t) => t.id));
+    const rest = others.filter((t) => !sameArtistIds.has(t.id) && !sameGenreIds.has(t.id));
+    const shuffled = [...shuffle(sameArtist), ...shuffle(sameGenre), ...shuffle(rest)].slice(0, 15);
     setPlaybackQueue(shuffled);
     try {
       localStorage.setItem('mallsound_playback_queue', JSON.stringify(shuffled));

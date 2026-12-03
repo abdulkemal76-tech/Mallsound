@@ -156,6 +156,18 @@ const MOOD_FILTERS = [
   { id: 'santai', label: '🏖️ Santai Sore', query: 'Lagu Santai Indonesia' },
 ];
 
+// v100 — pill mood yang punya playlist kurasi beneran dibuka sebagai
+// playlist, bukan pencarian. Pill tanpa padanan playlist kurasi ('semua',
+// 'global', 'hits', 'tiktok') tetap membuka pencarian seperti biasa.
+// (Ke-12 kartu genre/mood di seksi "Jelajahi Genre" sudah terpetakan
+// semua ke playlist sejak v67/v82 — diverifikasi, tidak ada yang diubah.)
+const MOOD_PILL_TO_PLAYLIST: Record<string, string> = {
+  galau: MOOD_CARD_TO_PLAYLIST['mood-galau'],
+  santai: MOOD_CARD_TO_PLAYLIST['mood-santai'],
+  rock: GENRE_CARD_TO_PLAYLIST['genre-rock'],
+  shoegaze: SHOEGAZE_INDO_PLAYLIST_ID,
+};
+
 // Spotify-Style 6 Quick-Picks Curated Mixes
 interface QuickPickItem {
   id: string;
@@ -215,7 +227,8 @@ const QUICK_PICKS: QuickPickItem[] = [
     subtitle: 'Renungan Larut Malam',
     coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&h=300&fit=crop',
     gradient: 'from-indigo-600/40 via-slate-900/30 to-black',
-    actionQuery: 'Lagu Galau Indonesia',
+    // v100 — buka playlist kurasi Galau, bukan pencarian.
+    playlistId: MOOD_CARD_TO_PLAYLIST['mood-galau'],
   },
 ];
 
@@ -510,7 +523,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               type="button"
               onClick={() => {
                 setActiveMood(m.id);
-                if (m.query) {
+                const pillPlaylistId = MOOD_PILL_TO_PLAYLIST[m.id];
+                if (pillPlaylistId && onOpenPlaylist) {
+                  onOpenPlaylist(pillPlaylistId);
+                } else if (m.query) {
                   onNavigateToSearch(m.query);
                 }
               }}
