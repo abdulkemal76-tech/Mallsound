@@ -27,7 +27,7 @@ import {
   Download,
   X,
 } from 'lucide-react';
-import { Track } from '../types/music';
+import { Track, BUILT_IN_TRACKS } from '../types/music';
 import { TRENDING_SECTIONS, TrendingSection } from '../data/trending';
 import { GENRE_MOOD_CARDS, GenreMoodCard } from '../data/genres';
 import { GLOBAL_ARTISTS, ArtistItem } from '../data/artists';
@@ -49,6 +49,11 @@ export interface HomePageProps {
   onNavigateToDJ?: () => void;
   onNavigateToGuide?: () => void;
   onOpenPlaylist?: (playlistId: string) => void;
+  // v102 — mulai radio artis (handleStartRadio v100), buka halaman artis
+  // (selectedArtist v90), dan katalog lagu untuk foto/kesamaan artis.
+  onStartRadio?: (track: Track) => void;
+  onOpenArtist?: (artistName: string) => void;
+  allTracks?: Track[];
 }
 
 // Fallback image component with graceful degradation
@@ -144,28 +149,69 @@ function getGreeting(): { text: string; icon: string; subtext: string } {
   };
 }
 
-// Quick mood chips for 1-tap filtering
-const MOOD_FILTERS = [
-  { id: 'semua', label: 'Semua Hits', query: '' },
-  { id: 'global', label: '🌐 Top Global', query: 'Top Global Hits' },
-  { id: 'hits', label: '✨ Top Hits 2026', query: 'Top Hits Indonesia' },
-  { id: 'shoegaze', label: '🎸 Shoegaze', query: 'Shoegaze' },
-  { id: 'tiktok', label: '⚡ Viral TikTok', query: 'Viral TikTok Indonesia' },
-  { id: 'galau', label: '🌧️ Galau Brutal', query: 'Lagu Galau Indonesia' },
-  { id: 'rock', label: '🎸 Band 2000-an', query: 'Pop Rock 2000 Indonesia' },
-  { id: 'santai', label: '🏖️ Santai Sore', query: 'Lagu Santai Indonesia' },
+// v102 — pill filter pola Spotify (bukan mereknya: tidak ada logo, kata
+// "Spotify", atau "Premium" di mana pun). Pill aktif hijau #1DB954,
+// sisanya gelap. Pill memfilter seksi Beranda yang tampil — bukan pill
+// mati: 'musik' = Trending + Rekomendasi, 'playlist' = Dengar Cepat +
+// Jelajahi Genre, 'artis' = Hero + Untuk penggemar + Artis Populer,
+// 'radio' = Lainnya seperti. (Pill mood lama — Galau, Santai, Band
+// 2000-an, Shoegaze — tetap bisa dibuka lewat kartu genre di seksi
+// "Jelajahi Genre" dan Quick Pick, jadi tidak ada jalan pintas yang hilang.)
+type HomeFilter = 'semua' | 'musik' | 'playlist' | 'artis' | 'radio';
+const HOME_FILTERS: { id: HomeFilter; label: string }[] = [
+  { id: 'semua', label: 'Semua' },
+  { id: 'musik', label: 'Musik' },
+  { id: 'playlist', label: 'Playlist' },
+  { id: 'artis', label: 'Artis' },
+  { id: 'radio', label: 'Radio' },
 ];
 
-// v100 — pill mood yang punya playlist kurasi beneran dibuka sebagai
-// playlist, bukan pencarian. Pill tanpa padanan playlist kurasi ('semua',
-// 'global', 'hits', 'tiktok') tetap membuka pencarian seperti biasa.
-// (Ke-12 kartu genre/mood di seksi "Jelajahi Genre" sudah terpetakan
-// semua ke playlist sejak v67/v82 — diverifikasi, tidak ada yang diubah.)
-const MOOD_PILL_TO_PLAYLIST: Record<string, string> = {
-  galau: MOOD_CARD_TO_PLAYLIST['mood-galau'],
-  santai: MOOD_CARD_TO_PLAYLIST['mood-santai'],
-  rock: GENRE_CARD_TO_PLAYLIST['genre-rock'],
-  shoegaze: SHOEGAZE_INDO_PLAYLIST_ID,
+// v102 — pencocokan artis yang sama seperti halaman artis (v90):
+// cocok persis, ATAU nama artis adalah salah satu bagian saat
+// track.artist di-split ' x ' / ', ' / ' & ' / ' feat. '.
+const splitArtistParts = (raw: string): string[] =>
+  raw
+    .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.\s+/i)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+const artistTracksOf = (all: Track[], name: string): Track[] => {
+  const target = name.trim().toLowerCase();
+  return all.filter((t) => {
+    if ((t.artist || '').trim().toLowerCase() === target) return true;
+    return splitArtistParts(t.artist || '').includes(target);
+  });
+};
+
+const artistPhotoOf = (all: Track[], name: string): string =>
+  artistTracksOf(all, name).find((t) => t.coverUrl)?.coverUrl ?? '';
+
+// v102 — artis yang mirip dengan anchor: berbagi genre dengan lagu-lagu
+// anchor, diurutkan dari yang paling banyak lagu se-genrenya.
+// Nama tampil memakai kapitalisasi asli dari katalog.
+const similarArtistsOf = (all: Track[], anchor: string, limit: number): string[] => {
+  const anchorGenres = new Set(
+    artistTracksOf(all, anchor).map((t) => (t.genre || '').toLowerCase())
+  );
+  const anchorKey = anchor.trim().toLowerCase();
+  const score = new Map<string, { display: string; n: number }>();
+  for (const t of all) {
+    const parts = splitArtistParts(t.artist || '');
+    if (parts.length === 0) continue;
+    const key = parts[0];
+    if (key === anchorKey) continue;
+    if (!anchorGenres.has((t.genre || '').toLowerCase())) continue;
+    const display = (t.artist || '')
+      .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.\s+/i)[0]
+      .trim();
+    const cur = score.get(key) || { display, n: 0 };
+    cur.n += 1;
+    score.set(key, cur);
+  }
+  return [...score.values()]
+    .sort((a, b) => b.n - a.n)
+    .slice(0, limit)
+    .map((s) => s.display);
 };
 
 // Spotify-Style 6 Quick-Picks Curated Mixes
@@ -248,6 +294,125 @@ const RECOMMENDATION_QUERIES = [
   'Shoegaze',
 ];
 
+// v102 — kartu RADIO pola Spotify: permukaan gelap rata (konsisten
+// dengan v101: tanpa gradasi/shadow), foto besar, label "RADIO" di atas
+// foto, nama artis tebal di bawah, tombol putar hijau #1DB954.
+// Ketuk kartu = mulai radio artis itu (handleStartRadio v100).
+const ArtistRadioCard: React.FC<{
+  artist: string;
+  photoUrl: string;
+  subtitle: string;
+  onPlay: () => void;
+}> = ({ artist, photoUrl, subtitle, onPlay }) => (
+  <button
+    type="button"
+    onClick={onPlay}
+    className="group snap-start shrink-0 w-40 sm:w-44 text-left rounded-2xl bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/[0.08] active:scale-[0.98] transition-all cursor-pointer overflow-hidden"
+  >
+    <div className="relative aspect-square w-full overflow-hidden bg-neutral-900">
+      {photoUrl ? (
+        <img
+          src={photoUrl}
+          alt={artist}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-4xl font-black text-white/40">
+          {artist.trim().charAt(0).toUpperCase()}
+        </div>
+      )}
+      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[10px] font-black tracking-widest text-white">
+        RADIO
+      </span>
+      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center transition-transform group-hover:scale-110">
+        <Play className="w-5 h-5 fill-current translate-x-0.5" />
+      </span>
+    </div>
+    <div className="p-3">
+      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">
+        {artist}
+      </h4>
+      <p className="text-xs text-white/50 truncate mt-0.5">{subtitle}</p>
+    </div>
+  </button>
+);
+
+// v102 — kartu "THIS IS [Artis]": label THIS IS tebal di atas foto,
+// nama artis besar di bawah. Ketuk = buka halaman artis (ArtistPage).
+const ThisIsCard: React.FC<{
+  artist: string;
+  photoUrl: string;
+  onOpen: () => void;
+}> = ({ artist, photoUrl, onOpen }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className="group snap-start shrink-0 w-40 sm:w-44 text-left rounded-2xl bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/[0.08] active:scale-[0.98] transition-all cursor-pointer overflow-hidden"
+  >
+    <div className="relative aspect-square w-full overflow-hidden bg-neutral-900">
+      {photoUrl ? (
+        <img
+          src={photoUrl}
+          alt={artist}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-4xl font-black text-white/40">
+          {artist.trim().charAt(0).toUpperCase()}
+        </div>
+      )}
+      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[10px] font-black tracking-widest text-white">
+        THIS IS
+      </span>
+      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center transition-transform group-hover:scale-110">
+        <Play className="w-5 h-5 fill-current translate-x-0.5" />
+      </span>
+    </div>
+    <div className="p-3">
+      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">
+        {artist}
+      </h4>
+      <p className="text-xs text-white/50 line-clamp-2 mt-0.5">
+        Lagu-lagu esensial, semuanya dalam satu tempat.
+      </p>
+    </div>
+  </button>
+);
+
+// v102 — kepala seksi pola Spotify: lingkaran foto artis + baris kecil
+// ("Lainnya seperti" / "Untuk penggemar") + nama artis besar.
+// Ketuk kepala = buka halaman artis.
+const SpotifyArtistSectionHeader: React.FC<{
+  eyebrow: string;
+  artist: string;
+  photoUrl: string;
+  onOpen: () => void;
+}> = ({ eyebrow, artist, photoUrl, onOpen }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className="flex items-center gap-3 text-left cursor-pointer group"
+  >
+    <div className="w-12 h-12 rounded-full overflow-hidden bg-white/10 shrink-0">
+      {photoUrl ? (
+        <img src={photoUrl} alt={artist} className="w-full h-full object-cover" loading="lazy" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-white font-bold text-base uppercase">
+          {artist.trim().charAt(0).toUpperCase()}
+        </div>
+      )}
+    </div>
+    <div className="min-w-0">
+      <p className="text-sm text-white/60">{eyebrow}</p>
+      <h3 className="font-display text-2xl font-black text-white truncate group-hover:underline">
+        {artist}
+      </h3>
+    </div>
+  </button>
+);
+
 export const HomePage: React.FC<HomePageProps> = ({
   onSelectTrack,
   currentTrack,
@@ -259,6 +424,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigateToDJ,
   onNavigateToGuide,
   onOpenPlaylist,
+  onStartRadio,
+  onOpenArtist,
+  allTracks,
 }) => {
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [recommendedTracks, setRecommendedTracks] = useState<Track[]>([]);
@@ -293,7 +461,54 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
     return arr.slice(0, RECOMMENDED_SHOW_COUNT);
   }, [recListSeed]);
-  const [activeMood, setActiveMood] = useState('semua');
+  // v102 — filter pill ala Spotify + katalog untuk seksi artis.
+  const [homeFilter, setHomeFilter] = useState<HomeFilter>('semua');
+  const catalog = useMemo(
+    () => (allTracks && allTracks.length > 0 ? allTracks : BUILT_IN_TRACKS),
+    [allTracks]
+  );
+  const showSection = (tag: HomeFilter) => homeFilter === 'semua' || homeFilter === tag;
+
+  // v102 — data seksi artis: anchor + foto + artis mirip (dihitung dari
+  // katalog, bukan hardcode — kecuali nama anchor-nya).
+  const spotifySections = useMemo(() => {
+    const build = (anchor: string, similarCount: number) => {
+      const tracks = artistTracksOf(catalog, anchor);
+      return {
+        anchor,
+        tracks,
+        photo: tracks.find((t) => t.coverUrl)?.coverUrl ?? '',
+        similar: similarArtistsOf(catalog, anchor, similarCount),
+      };
+    };
+    return {
+      dongker: build('Dongker', 4),
+      tenxi: build('Tenxi', 4),
+      sheila: build('Sheila On 7', 4),
+      milo: build('The Milo', 4),
+    };
+  }, [catalog]);
+
+  // v102 — mulai radio artis: pakai lagu teratas artis itu sebagai seed
+  // handleStartRadio (v100: antrean se-artis dulu, lalu se-genre).
+  const startArtistRadio = (artistName: string) => {
+    const tracks = artistTracksOf(catalog, artistName);
+    const seed = tracks[0];
+    if (!seed) return;
+    if (onStartRadio) onStartRadio(seed);
+    else onSelectTrack(seed, tracks);
+  };
+
+  // v102 — buka halaman artis kalau artis itu punya lagu di katalog;
+  // kalau tidak ada (mis. Perunggu — 0 lagu katalog), jatuh ke pencarian
+  // seperti perilaku lama, supaya halamannya tidak kosong.
+  const openArtistPage = (artistName: string, fallbackQuery?: string) => {
+    if (artistTracksOf(catalog, artistName).length > 0 && onOpenArtist) {
+      onOpenArtist(artistName);
+    } else {
+      onNavigateToSearch(fallbackQuery ?? artistName);
+    }
+  };
 
   // Hero Spotlight Slider State
   const [activeSlide, setActiveSlide] = useState(0);
@@ -512,31 +727,25 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* =====================================================================
-          2. QUICK MOOD FILTER PILLS BAR
+          2. PILL FILTER ALA SPOTIFY (v102) — Semua / Musik / Playlist /
+          Artis / Radio. Pill aktif hijau #1DB954; ketuk pill memfilter
+          seksi Beranda yang tampil (bukan pill mati).
       ===================================================================== */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {MOOD_FILTERS.map((m) => {
-          const isActive = activeMood === m.id;
+        {HOME_FILTERS.map((f) => {
+          const isActive = homeFilter === f.id;
           return (
             <button
-              key={m.id}
+              key={f.id}
               type="button"
-              onClick={() => {
-                setActiveMood(m.id);
-                const pillPlaylistId = MOOD_PILL_TO_PLAYLIST[m.id];
-                if (pillPlaylistId && onOpenPlaylist) {
-                  onOpenPlaylist(pillPlaylistId);
-                } else if (m.query) {
-                  onNavigateToSearch(m.query);
-                }
-              }}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+              onClick={() => setHomeFilter(f.id)}
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? 'bg-white text-black scale-105'
+                  ? 'bg-[#1DB954] text-black scale-105'
                   : 'bg-white/[0.06] hover:bg-white/[0.12] text-white/70 hover:text-white border border-white/10'
               }`}
             >
-              {m.label}
+              {f.label}
             </button>
           );
         })}
@@ -545,7 +754,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* =====================================================================
           3. SPOTIFY-STYLE "DENGAR CEPAT" (6-Item Quick-Picks Grid)
       ===================================================================== */}
-      <section className="space-y-3">
+      <section className={`space-y-3 ${showSection('playlist') ? '' : 'hidden'}`}>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
           {QUICK_PICKS.map((item) => (
             <div
@@ -595,7 +804,9 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="relative overflow-hidden rounded-3xl border border-white/15 transition-all duration-500 bg-neutral-950"
+        className={`relative overflow-hidden rounded-3xl border border-white/15 transition-all duration-500 bg-neutral-950 ${
+          showSection('artis') ? '' : 'hidden'
+        }`}
       >
         {/* ===================== SLIDE 0: TENXI ===================== */}
         {activeSlide === 0 && (
@@ -928,9 +1139,139 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
+          4b. 🎧 LAINNYA SEPERTI DONGKER — v102, pola Spotify
+          Baris kartu RADIO horizontal (foto + label RADIO + nama artis).
+          Ketuk kartu = mulai radio artis itu (handleStartRadio v100).
+          Kepala seksi ketuk = buka halaman artis.
+      ===================================================================== */}
+      <section className={`space-y-4 ${showSection('radio') ? '' : 'hidden'}`}>
+        <SpotifyArtistSectionHeader
+          eyebrow="Lainnya seperti"
+          artist="Dongker"
+          photoUrl={spotifySections.dongker.photo}
+          onOpen={() => openArtistPage('Dongker')}
+        />
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+          <ArtistRadioCard
+            artist="Dongker"
+            photoUrl={spotifySections.dongker.photo}
+            subtitle="Radio Dongker"
+            onPlay={() => startArtistRadio('Dongker')}
+          />
+          {spotifySections.dongker.similar.map((name) => (
+            <ArtistRadioCard
+              key={name}
+              artist={name}
+              photoUrl={artistPhotoOf(catalog, name)}
+              subtitle={`Radio ${name}`}
+              onPlay={() => startArtistRadio(name)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4c. 🎧 LAINNYA SEPERTI TENXI — v102, pola Spotify
+      ===================================================================== */}
+      <section className={`space-y-4 ${showSection('radio') ? '' : 'hidden'}`}>
+        <SpotifyArtistSectionHeader
+          eyebrow="Lainnya seperti"
+          artist="Tenxi"
+          photoUrl={spotifySections.tenxi.photo}
+          onOpen={() => openArtistPage('Tenxi')}
+        />
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+          <ArtistRadioCard
+            artist="Tenxi"
+            photoUrl={spotifySections.tenxi.photo}
+            subtitle="Radio Tenxi"
+            onPlay={() => startArtistRadio('Tenxi')}
+          />
+          {spotifySections.tenxi.similar.map((name) => (
+            <ArtistRadioCard
+              key={name}
+              artist={name}
+              photoUrl={artistPhotoOf(catalog, name)}
+              subtitle={`Radio ${name}`}
+              onPlay={() => startArtistRadio(name)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4d. ❤️ UNTUK PENGGEMAR SHEILA ON 7 — v102, pola Spotify
+          Kartu "THIS IS" (ketuk = buka halaman artis) + kartu RADIO.
+      ===================================================================== */}
+      <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
+        <SpotifyArtistSectionHeader
+          eyebrow="Untuk penggemar"
+          artist="Sheila On 7"
+          photoUrl={spotifySections.sheila.photo}
+          onOpen={() => openArtistPage('Sheila On 7')}
+        />
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+          <ThisIsCard
+            artist="Sheila On 7"
+            photoUrl={spotifySections.sheila.photo}
+            onOpen={() => openArtistPage('Sheila On 7')}
+          />
+          <ArtistRadioCard
+            artist="Sheila On 7"
+            photoUrl={spotifySections.sheila.photo}
+            subtitle="Radio Sheila On 7"
+            onPlay={() => startArtistRadio('Sheila On 7')}
+          />
+          {spotifySections.sheila.similar.map((name) => (
+            <ArtistRadioCard
+              key={name}
+              artist={name}
+              photoUrl={artistPhotoOf(catalog, name)}
+              subtitle={`Radio ${name}`}
+              onPlay={() => startArtistRadio(name)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4e. ❤️ UNTUK PENGGEMAR THE MILO — v102, pola Spotify
+      ===================================================================== */}
+      <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
+        <SpotifyArtistSectionHeader
+          eyebrow="Untuk penggemar"
+          artist="The Milo"
+          photoUrl={spotifySections.milo.photo}
+          onOpen={() => openArtistPage('The Milo')}
+        />
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+          <ThisIsCard
+            artist="The Milo"
+            photoUrl={spotifySections.milo.photo}
+            onOpen={() => openArtistPage('The Milo')}
+          />
+          <ArtistRadioCard
+            artist="The Milo"
+            photoUrl={spotifySections.milo.photo}
+            subtitle="Radio The Milo"
+            onPlay={() => startArtistRadio('The Milo')}
+          />
+          {spotifySections.milo.similar.map((name) => (
+            <ArtistRadioCard
+              key={name}
+              artist={name}
+              photoUrl={artistPhotoOf(catalog, name)}
+              subtitle={`Radio ${name}`}
+              onPlay={() => startArtistRadio(name)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
           5. 🔥 TRENDING / VIRAL (Enhanced Interactive Cards)
       ===================================================================== */}
-      <section className="space-y-4">
+      <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🔥</span>
@@ -982,7 +1323,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* =====================================================================
           6. ✨ REKOMENDASI UNTUKMU
       ===================================================================== */}
-      <section className="space-y-4">
+      <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -1139,7 +1480,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           terverifikasi; berganti tiap hari + bisa diacak ulang. Kartu besar
           "Rekomendasi Untukmu" di atas tetap ada (tidak dihapus).
       ===================================================================== */}
-      <section className="space-y-4">
+      <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -1271,7 +1612,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* =====================================================================
           7. 🌍 JELAJAHI GENRE
       ===================================================================== */}
-      <section className="space-y-4">
+      <section className={`space-y-4 ${showSection('playlist') ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🌍</span>
@@ -1323,7 +1664,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* =====================================================================
           8. 🇮🇩 ARTIS POPULER INDONESIA
       ===================================================================== */}
-      <section className="space-y-4">
+      <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🇮🇩</span>
@@ -1344,12 +1685,21 @@ export const HomePage: React.FC<HomePageProps> = ({
           {indonesianArtists.map((artist: ArtistItem) => (
             <div
               key={artist.id}
-              onClick={() => onNavigateToSearch(artist.query || artist.name)}
+              onClick={() => openArtistPage(artist.name, artist.query || artist.name)}
               className="group snap-start shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200 min-w-[200px]"
             >
               <div className="w-11 h-11 rounded-full bg-white/10 p-0.5 shrink-0">
-                <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-sm uppercase">
-                  {artist.name.slice(0, 2)}
+                <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-sm uppercase overflow-hidden">
+                  {artistPhotoOf(catalog, artist.name) ? (
+                    <img
+                      src={artistPhotoOf(catalog, artist.name)}
+                      alt={artist.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    artist.name.slice(0, 2)
+                  )}
                 </div>
               </div>
               <div className="overflow-hidden">

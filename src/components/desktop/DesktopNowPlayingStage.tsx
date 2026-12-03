@@ -39,6 +39,8 @@ export interface DesktopNowPlayingStageProps {
   // v99 — tombol "..." di header: buka menu aksi lagu yang sama seperti di
   // daftar lagu & pemutar layar penuh mobile (Bagikan = link YouTube saja).
   onOpenTrackActions?: (track: Track) => void;
+  // v102 — ketuk nama artis: buka halaman artis (ArtistPage v90).
+  onSelectArtist?: (artistName: string) => void;
 }
 
 type DesktopStageTab = 'up-next' | 'lyrics' | 'related';
@@ -66,6 +68,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
   accentColor = '#8b5cf6',
   onOpenSettings,
   onOpenTrackActions,
+  onSelectArtist,
 }) => {
   const [activeTab, setActiveTab] = useState<DesktopStageTab>('up-next');
 
@@ -189,7 +192,18 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
               {currentTrack.title}
             </h2>
             <p className="text-sm text-white/60 mt-1 truncate">
-              {currentTrack.artist}
+              {onSelectArtist ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectArtist(currentTrack.artist)}
+                  className="hover:text-white hover:underline transition-colors cursor-pointer"
+                  title={`Lihat semua lagu ${currentTrack.artist}`}
+                >
+                  {currentTrack.artist}
+                </button>
+              ) : (
+                currentTrack.artist
+              )}
               {currentTrack.album && (
                 <>
                   <span className="mx-2 opacity-40">•</span>

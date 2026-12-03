@@ -2471,6 +2471,11 @@ export function App() {
               setActivePlaylistId(plId);
               setActiveTab('library');
             }}
+            // v102 — seksi ala Spotify di Beranda: mulai radio artis,
+            // buka halaman artis, + katalog untuk foto/kesamaan artis.
+            allTracks={allKnownTracks}
+            onStartRadio={handleStartRadio}
+            onOpenArtist={(name) => setSelectedArtist(name)}
           />
         )}
 
@@ -2793,6 +2798,9 @@ export function App() {
         // lagu yang sama seperti di daftar lagu & pemutar mobile (Bagikan =
         // link YouTube lagu ini). Handler sama dengan FullScreenPlayer (v98).
         onOpenTrackActions={(trk) => setActionModalTrack(trk)}
+        // v102 — ketuk nama artis: tutup stage desktop, buka halaman
+        // artis (pola yang sama dengan FullScreenPlayer v90).
+        onSelectArtist={(a) => { setIsDesktopNowPlayingExpanded(false); setSelectedArtist(a); }}
       />
 
       {/* =====================================================================
