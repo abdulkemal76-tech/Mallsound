@@ -1210,8 +1210,14 @@ export const DJPage: React.FC<DJPageProps> = ({
           <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-fuchsia-400/50 to-transparent" />
 
           {/* v92 — Sakelar mode stage: Visual (canvas) / Video (YouTube).
-              Pill tepat di atas stage supaya mudah ketemu di HP. */}
-          <div className="flex justify-center">
+              Pill tepat di atas stage supaya mudah ketemu di HP.
+              v93 — BUG: di mode Video, pill tidak bisa ditekan — klik ditolak
+              "covered" karena ada lapisan tak terlihat di atasnya (lapisan
+              engine video global, fixed z-75). Pill harus naik di atas
+              SEMUA overlay halaman (z-80 > engine z-75, modal z-50) supaya
+              selalu bisa ditekan di kedua mode. Hanya di mode Video supaya
+              di mode Visual pill tetap di bawah modal. */}
+          <div className={`flex justify-center ${stageMode === 'video' ? 'relative z-[80]' : ''}`}>
             <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1">
               <button
                 type="button"
