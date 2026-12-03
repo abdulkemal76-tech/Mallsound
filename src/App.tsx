@@ -1047,6 +1047,22 @@ export function App() {
   // Combined Track Dictionary
   const allKnownTracks = useMemo(() => {
     const map = new Map<string, Track>();
+    // v104 — dedupe lintas sumber berdasarkan judul + artis yang
+    // dinormalisasi, bukan hanya id: lagu yang sama ada dua kali dengan
+    // id berbeda — mis. "Sephia" sebagai itunes_472229095 (katalog
+    // iTunes) DAN mood_sheila_sephia (playlist mood) — sehingga halaman
+    // artis menampilkannya dua kali. Aturan yang sama seperti dedupe
+    // server v79 di /api/music/search. Entri pertama dipertahankan
+    // (katalog iTunes dulu, jadi sampul album + preview tetap dipakai);
+    // kalau duplikatnya membawa youtubeVideoId yang belum dimiliki
+    // entri pertama, videoId itu digabungkan supaya putar YouTube
+    // tetap bisa jalan tanpa resolve ulang.
+    const normKey = (t: Track) =>
+      `${t.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}|${t.artist
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()}`;
+    const seenKeys = new Map<string, string>();
     [
       ...localSessionTracks,
       ...cloudCustomTracks,
@@ -1060,17 +1076,27 @@ export function App() {
       ...BUILT_IN_TRACKS,
     ].forEach((t) => {
       const existing = map.get(t.id);
-      if (!existing) {
-        map.set(t.id, t);
+      if (existing) {
+        // Prefer the entry that already has a resolved YouTube videoId
+        // (e.g. from the pre-fetch into resolvedSavedTracks), so sequential
+        // playback can load the next track synchronously instead of
+        // re-resolving it at track-change time in a background tab.
+        if (!existing.youtubeVideoId && t.youtubeVideoId) {
+          map.set(t.id, t);
+        }
         return;
       }
-      // Prefer the entry that already has a resolved YouTube videoId
-      // (e.g. from the pre-fetch into resolvedSavedTracks), so sequential
-      // playback can load the next track synchronously instead of
-      // re-resolving it at track-change time in a background tab.
-      if (!existing.youtubeVideoId && t.youtubeVideoId) {
-        map.set(t.id, t);
+      const key = normKey(t);
+      const keptId = seenKeys.get(key);
+      if (keptId) {
+        const kept = map.get(keptId);
+        if (kept && !kept.youtubeVideoId && t.youtubeVideoId) {
+          map.set(keptId, { ...kept, youtubeVideoId: t.youtubeVideoId });
+        }
+        return;
       }
+      seenKeys.set(key, t.id);
+      map.set(t.id, t);
     });
     return Array.from(map.values());
   }, [localSessionTracks, cloudCustomTracks, catalogTracks, recentlyPlayed, resolvedSavedTracks]);

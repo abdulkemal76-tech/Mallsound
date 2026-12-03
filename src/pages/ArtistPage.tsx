@@ -124,19 +124,25 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
 
                 {/* Sampul + judul + artis */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0">
+                  {/* v104 — huruf inisial selalu di belakang sampul: kalau
+                      gambar gagal dimuat (pernah terjadi pada "Dan..." dan
+                      "Sephia" di uji v102 — ikon gambar rusak), img
+                      disembunyikan dan inisial yang tampil, bukan ikon rusak. */}
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0 relative">
+                    <div className="absolute inset-0 flex items-center justify-center text-white/40 text-lg font-bold">
+                      {track.title.charAt(0).toUpperCase()}
+                    </div>
                     {track.coverUrl ? (
                       <img
                         src={track.coverUrl}
                         alt={track.title}
-                        className="w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover"
                         loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-white/40 text-lg font-bold">
-                        {track.title.charAt(0).toUpperCase()}
-                      </div>
-                    )}
+                    ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
                     <h4
