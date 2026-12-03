@@ -18,6 +18,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { Track } from '../../types/music';
+import { SpectrumVisualizer } from '../SpectrumVisualizer';
 
 export interface DesktopNowPlayingStageProps {
   isOpen: boolean;
@@ -211,6 +212,14 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                 </>
               )}
             </p>
+          </div>
+
+          {/* v103 — Visualizer dekoratif (sama seperti pemutar layar penuh
+              mobile): batang bergerak halus saat putar, mereda saat jeda.
+              Dulu komponen ini tidak me-render SpectrumVisualizer sama
+              sekali, jadi area di bawah judul lagu tampak hitam kosong. */}
+          <div className="w-full max-w-[500px] mt-5">
+            <SpectrumVisualizer isPlaying={isPlaying} height={36} barCount={24} />
           </div>
         </div>
 
