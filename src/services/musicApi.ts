@@ -412,7 +412,12 @@ export async function fetchTrackLyrics(
 }
 
 export const POPULAR_YT_MAP: Record<string, string> = {
-  // Verified Official IDs
+  // Verified Official IDs — keys are EXACT titles (or "artist - title").
+  // Lookup MUST be exact (see lookupVerifiedVideoId below): substring
+  // matching used to live here and it swapped songs — e.g. any title
+  // containing "dan" matched key 'dan' and played Sheila On 7 "Dan",
+  // "Dia" matched 'cikini ke gondangdia', "Sial" matched 'dj sial'.
+  // With exact lookup the order of the keys no longer matters.
   'dan': 'dGcGbF4ex5o',
   'dan...': 'dGcGbF4ex5o',
   'satu bulan': 'yjnSX_iUFVo',
@@ -433,8 +438,7 @@ export const POPULAR_YT_MAP: Record<string, string> = {
   'perunggu - berhasil': '9FL5BfV3zVk',
   '33x': 'hbL5jQCw3As',
   'perunggu - 33x': 'hbL5jQCw3As',
-  // Dongker (verified via oEmbed — must sit BEFORE 'taruh' below, because
-  // "bertaruh" contains "taruh" and the map is matched first-wins).
+  // Dongker (verified via oEmbed)
   'bertaruh pada api': 'fjAFcewRl64',
   'dongker - bertaruh pada api': 'fjAFcewRl64',
   'tuhan di reruntuh kota': 'hzu_5lUQFk8',
@@ -468,6 +472,34 @@ export const POPULAR_YT_MAP: Record<string, string> = {
   'stecu stecu': '9CjG0SHQAfs',
 };
 
+/**
+ * Verified-video lookup for POPULAR_YT_MAP — EXACT match only (v95).
+ * Tries "artist - title" first (keys like 'dongker - bertaruh pada api'),
+ * then the bare title. Never substring: a short key must not match
+ * inside a longer title ("dan" inside "Padang", "Berdansa", "Slow Dancing
+ * in the Dark") and a short title must not match inside a longer key
+ * ("dia" inside "cikini ke gondangdia", "taruh" inside "bertaruh pada
+ * api", "sial" inside "dj sial"). A miss returns null and the caller
+ * falls through to the live /api/music/yt search, which is the correct
+ * behaviour for an unknown title.
+ */
+export function lookupVerifiedVideoId(title: string, artist: string): string | null {
+  const norm = (s: string) => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const t = norm(title);
+  if (!t) return null;
+  const a = norm(artist);
+  if (a) {
+    const artistKey = `${a} - ${t}`;
+    if (Object.prototype.hasOwnProperty.call(POPULAR_YT_MAP, artistKey)) {
+      return POPULAR_YT_MAP[artistKey];
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(POPULAR_YT_MAP, t)) {
+    return POPULAR_YT_MAP[t];
+  }
+  return null;
+}
+
 export async function resolveYouTubeVideoId(
   title: string,
   artist: string,
@@ -480,15 +512,10 @@ export async function resolveYouTubeVideoId(
     }
   }
 
-  // Fast check in verified map
-  const cleanTitle = (title || '').toLowerCase().trim();
-  let verifiedId: string | null = null;
-  for (const [key, id] of Object.entries(POPULAR_YT_MAP)) {
-    if (cleanTitle === key || cleanTitle.includes(key) || key.includes(cleanTitle)) {
-      verifiedId = id;
-      break;
-    }
-  }
+  // Fast check in verified map — exact match only (v95). The old
+  // substring loop swapped songs (see lookupVerifiedVideoId), and a wrong
+  // verified hit used to take priority over the live search result below.
+  const verifiedId = lookupVerifiedVideoId(title, artist);
 
   try {
     const q = `${artist} - ${title}`;

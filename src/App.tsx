@@ -47,7 +47,7 @@ import {
   lookupCatalogTracksByIds,
   fetchTrackLyrics,
   resolveYouTubeVideoId,
-  POPULAR_YT_MAP,
+  lookupVerifiedVideoId,
 } from './services/musicApi';
 
 // Component imports
@@ -398,10 +398,8 @@ export function App() {
         const parsed = JSON.parse(saved);
         if (parsed && !parsed.id?.startsWith('trk-') && !parsed.audioUrl?.startsWith('synth://')) {
           if (parsed.youtubeVideoId) return parsed.youtubeVideoId;
-          const cleanTitle = (parsed.title || '').toLowerCase().trim();
-          for (const [key, id] of Object.entries(POPULAR_YT_MAP)) {
-            if (cleanTitle.includes(key) || key.includes(cleanTitle)) return id;
-          }
+          const savedId = lookupVerifiedVideoId(parsed.title || '', parsed.artist || '');
+          if (savedId) return savedId;
         }
       }
     } catch {
@@ -428,6 +426,10 @@ export function App() {
   const [standbyCandidates, setStandbyCandidates] = useState<string[]>([]);
   const [standbySeekRequest, setStandbySeekRequest] = useState<{ sec: number; nonce: number } | null>(null);
   const [standbyIsPlaying, setStandbyIsPlaying] = useState(false);
+  // v95 — generation counter for the pre-roll effect: an async resolve
+  // started by an older effect run must not arm the standby with the
+  // old next track after the user has moved on.
+  const preloadGenRef = useRef(0);
   // Once the user has pressed play at least once, the standby must follow
   // the app's play/pause state. Before the first play it pre-rolls so the
   // next track is ready. Without this, the standby keeps playing (muted)
@@ -619,6 +621,15 @@ export function App() {
       }
     }
   }, [currentTrack]);
+
+  // v95 — live id of the track actually playing. Async resolve callbacks
+  // check it before applying a videoId, so a slow resolve for a previous
+  // track can never overwrite the video of the track playing now. Kept in
+  // sync by this effect AND set synchronously in handleSelectTrack.
+  const currentTrackIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    currentTrackIdRef.current = currentTrack.id;
+  }, [currentTrack.id]);
 
   // ── Auto-Save Playback Position to localStorage ──
   useEffect(() => {
@@ -879,13 +890,7 @@ export function App() {
     if (!skipVideoResolve) {
     let instantId = track.youtubeVideoId || null;
     if (!instantId) {
-      const cleanTitle = (track.title || '').toLowerCase().trim();
-      for (const [key, id] of Object.entries(POPULAR_YT_MAP)) {
-        if (cleanTitle.includes(key) || key.includes(cleanTitle)) {
-          instantId = id;
-          break;
-        }
-      }
+      instantId = lookupVerifiedVideoId(track.title, track.artist);
     }
     if (instantId) {
       setCurrentYtVideoId(instantId);
@@ -902,6 +907,15 @@ export function App() {
       const tryResolve = (attempt: number) => {
         resolveYouTubeVideoId(track.title, track.artist, track.id)
           .then((ytData) => {
+            // v95 — STALE RESOLVE GUARD: a slow resolve for the previous
+            // track must never overwrite the video of the track playing
+            // now (tap A, tap B quickly, A's resolve lands last -> the UI
+            // showed B while A played). The track-state update below
+            // already had this guard; the videoId setters did not.
+            if (currentTrackIdRef.current !== track.id) {
+              dbg(`resolve stale: "${track.title}" ignored, now on ${currentTrackIdRef.current}`);
+              return;
+            }
             if (ytData.videoId || (ytData.candidates && ytData.candidates.length > 0)) {
               const candidateList =
                 ytData.candidates && ytData.candidates.length > 0
@@ -945,6 +959,10 @@ export function App() {
       // video still plays first — these are only backups.
       resolveYouTubeVideoId(track.title, track.artist, track.id)
         .then((ytData) => {
+          // v95 — stale-resolve guard (see tryResolve above): backups for
+          // a track the user already left must not touch the candidates
+          // of the track playing now.
+          if (currentTrackIdRef.current !== track.id) return;
           const extra = (ytData.candidates && ytData.candidates.length > 0
             ? ytData.candidates
             : ytData.videoId
@@ -1001,6 +1019,9 @@ export function App() {
     };
     resolveYouTubeVideoId(track.title, track.artist, track.id)
       .then((ytData) => {
+        // v95 — stale-resolve guard: if the user already moved on, a
+        // re-resolve for this track must not steal the new track's video.
+        if (currentTrackIdRef.current !== track.id) return;
         const list =
           ytData.candidates && ytData.candidates.length > 0
             ? ytData.candidates
@@ -1232,8 +1253,11 @@ export function App() {
       studioAudioEngine.pause();
       setDurationSec(currentTrack.durationSec);
       if (!currentYtVideoId) {
+        const switchedTrackId = currentTrack.id;
         resolveYouTubeVideoId(currentTrack.title, currentTrack.artist, currentTrack.id).then(
           (ytData) => {
+            // v95 — stale-resolve guard (see enrichTrackMetadata).
+            if (currentTrackIdRef.current !== switchedTrackId) return;
             setCurrentYtVideoId(ytData.videoId);
             setCurrentYtCandidates(ytData.candidates);
           }
@@ -1363,19 +1387,14 @@ export function App() {
 
     setResolvedSavedTracks((prev) => ({ ...prev, [track.id]: track }));
     setCurrentTrack(track);
+    currentTrackIdRef.current = track.id;
     setCurrentTimeSec(0);
     setDurationSec(track.durationSec);
 
     // Synchronous immediate video ID resolution for seamless playback
     let immediateYtId: string | null = track.youtubeVideoId || null;
     if (!immediateYtId) {
-      const cleanTitle = (track.title || '').toLowerCase().trim();
-      for (const [key, id] of Object.entries(POPULAR_YT_MAP)) {
-        if (cleanTitle.includes(key) || key.includes(cleanTitle)) {
-          immediateYtId = id;
-          break;
-        }
-      }
+      immediateYtId = lookupVerifiedVideoId(track.title, track.artist);
     }
     // Two-player flip: if the standby player already holds this track AND
     // is actually playing (muted), switch the audible role to it instead of
@@ -1468,13 +1487,7 @@ export function App() {
         if (!currentYtVideoId) {
           let fallbackId = currentTrack.youtubeVideoId || null;
           if (!fallbackId) {
-            const cleanTitle = (currentTrack.title || '').toLowerCase().trim();
-            for (const [key, id] of Object.entries(POPULAR_YT_MAP)) {
-              if (cleanTitle.includes(key) || key.includes(cleanTitle)) {
-                fallbackId = id;
-                break;
-              }
-            }
+            fallbackId = lookupVerifiedVideoId(currentTrack.title, currentTrack.artist);
           }
           if (!fallbackId) fallbackId = 'Ch3l_Q9PxpQ';
           loadYouTubeTrack({
@@ -1505,6 +1518,8 @@ export function App() {
   // (muted) before the tab is hidden.
   // MUST be placed AFTER displayedTracks & allKnownTracks declarations to avoid TDZ error
   useEffect(() => {
+    // v95 — generation for the stale pre-roll guard below.
+    const gen = ++preloadGenRef.current;
     let nextTrackToPreload: Track | null = null;
     if (playbackQueue.length > 0) {
       nextTrackToPreload = playbackQueue[0];
@@ -1534,14 +1549,7 @@ export function App() {
       return;
     }
 
-    const cleanTitle = (nextTrackToPreload.title || '').toLowerCase().trim();
-    let immediateId: string | null = null;
-    for (const [key, id] of Object.entries(POPULAR_YT_MAP)) {
-      if (cleanTitle.includes(key) || key.includes(cleanTitle)) {
-        immediateId = id;
-        break;
-      }
-    }
+    const immediateId = lookupVerifiedVideoId(nextTrackToPreload.title, nextTrackToPreload.artist);
     if (immediateId) {
       armStandby(immediateId, [immediateId]);
       return;
@@ -1550,6 +1558,10 @@ export function App() {
     const targetId = nextTrackToPreload.id;
     resolveYouTubeVideoId(nextTrackToPreload.title, nextTrackToPreload.artist, nextTrackToPreload.id)
       .then((yt) => {
+        // v95 — STALE PRE-ROLL GUARD: if the user changed track while this
+        // resolve was in flight, the effect re-ran with a new generation;
+        // an old resolve must not arm the standby with the old next track.
+        if (gen !== preloadGenRef.current) return;
         if (yt.videoId) {
           setPlaybackQueue((prev) =>
             prev.map((t) => (t.id === targetId ? { ...t, youtubeVideoId: yt.videoId! } : t))
