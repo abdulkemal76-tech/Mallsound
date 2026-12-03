@@ -93,11 +93,8 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
       return;
     }
     const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
-    const shareData = {
-      title: `${track.title} — ${track.artist}`,
-      text: `Dengarkan "${track.title}" oleh ${track.artist} di YouTube`,
-      url: ytUrl,
-    };
+    // v97: share HANYA link — tanpa kalimat pembuka (tanpa title/text).
+    const shareData = { url: ytUrl };
     try {
       if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare(shareData)) {
         await navigator.share(shareData);
