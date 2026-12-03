@@ -74,6 +74,9 @@ interface FullScreenPlayerProps {
   onApplyEqPreset: (presetId: string) => void;
   // v90 — ketuk nama artis membuka halaman artis (semua lagunya).
   onSelectArtist?: (artist: string) => void;
+  // v98 — tombol "..." kanan atas membuka menu aksi lagu yang sama seperti
+  // di daftar lagu (TrackActionModal: Bagikan = link YouTube, dll).
+  onOpenTrackActions?: (track: Track) => void;
 }
 
 const EQ_BAND_SHORT = ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'];
@@ -134,6 +137,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   onEqBandChange,
   onApplyEqPreset,
   onSelectArtist,
+  onOpenTrackActions,
 }) => {
   const [disliked, setDisliked] = useState(false);
   const [overlayPanel, setOverlayPanel] = useState<'none' | 'lyrics' | 'queue' | 'eq' | 'save'>('none');
@@ -270,15 +274,18 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             </button>
           </div>
 
+          {/* v98 — tombol "..." membuka menu aksi lagu yang sama seperti di
+              daftar lagu (TrackActionModal). Panel EQ tetap bisa dibuka lewat
+              tombol pill "EQ" di bawah (dan lewat Pengaturan). */}
           <button
             type="button"
-            onClick={() => togglePanel('eq')}
-            className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              overlayPanel === 'eq'
-                ? 'bg-white/20 text-amber-400'
-                : 'text-white/90 hover:bg-white/10'
-            }`}
-            aria-label="Pengaturan Studio & Equalizer"
+            onClick={() => {
+              setOverlayPanel('none');
+              onOpenTrackActions?.(currentTrack);
+            }}
+            className="w-11 h-11 rounded-full flex items-center justify-center text-white/90 hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Opsi lagu"
+            title="Opsi lagu"
           >
             <MoreVertical className="w-6 h-6" />
           </button>

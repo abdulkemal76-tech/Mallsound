@@ -2813,6 +2813,9 @@ export function App() {
         onApplyEqPreset={handleApplyEqPreset}
         // v90 — ketuk nama artis: tutup pemutar, buka halaman artis.
         onSelectArtist={(a) => { setIsFullScreenPlayerOpen(false); setSelectedArtist(a); }}
+        // v98 — tombol "..." pemutar layar penuh: buka menu aksi lagu yang
+        // sama seperti di daftar lagu (Bagikan = link YouTube lagu ini).
+        onOpenTrackActions={(trk) => setActionModalTrack(trk)}
       />
 
       {/* =====================================================================
