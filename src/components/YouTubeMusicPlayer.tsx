@@ -108,6 +108,9 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   const ignoreEndUntilRef = useRef<number>(0);
   const lastLoadedAtRef = useRef<number>(Date.now());
   const lastWatchdogLogRef = useRef<number>(0);
+  // v130 — deteksi macet: posisi terakhir yang benar-benar maju.
+  const lastProgressCurRef = useRef<number>(0);
+  const lastProgressAtRef = useRef<number>(Date.now());
 
   // Mute state probe (for the debug log) and a "make sure this play
   // attempt is muted" helper. Chrome's autoplay check treats a video as
@@ -516,6 +519,43 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
             triggerEndedOnce(`background watchdog reached end (cur=${cur.toFixed(1)}, dur=${dur.toFixed(1)}, st=${st})`);
             return;
           }
+        }
+
+        // 2b. STALL SKIP (v130): lagu macet tanpa error — buffering/
+        // unstarted berkepanjangan atau posisi tidak maju-maju padahal
+        // seharusnya jalan. Lewati ke kandidat video berikutnya; kalau
+        // kandidat habis, serahkan ke fallback (lanjut antrean).
+        if (st === 1 && cur > lastProgressCurRef.current + 0.5) {
+          lastProgressCurRef.current = cur;
+          lastProgressAtRef.current = Date.now();
+        }
+        const stalledMs = Date.now() - lastProgressAtRef.current;
+        const notStarted = cur < 2 && timeSinceLoad > 15000 && st !== 1;
+        const midStall = st === 3 && stalledMs > 15000 && timeSinceLoad > 15000;
+        if (notStarted || midStall) {
+          const list = candidatesRef.current;
+          const nextIdx = candidateIndexRef.current + 1;
+          dbg(
+            `${logTag}stall skip: st=${st} cur=${cur.toFixed(1)} stalled=${Math.round(stalledMs / 1000)}s -> candidate ${nextIdx}/${list.length}`
+          );
+          lastProgressAtRef.current = Date.now();
+          lastProgressCurRef.current = 0;
+          lastLoadedAtRef.current = Date.now();
+          ignoreEndUntilRef.current = Date.now() + 3500;
+          if (nextIdx < list.length) {
+            candidateIndexRef.current = nextIdx;
+            const nextVid = list[nextIdx];
+            currentVideoIdRef.current = nextVid;
+            if (document.hidden) muteForBackground(playerRef.current);
+            const cueNext = (playerRef.current as unknown as { cueVideoById?: (id: string) => void }).cueVideoById;
+            if (typeof cueNext === 'function') cueNext.call(playerRef.current, nextVid);
+            else playerRef.current.loadVideoById(nextVid);
+            if (document.hidden) muteForBackground(playerRef.current);
+            playerRef.current.playVideo();
+          } else {
+            onFallbackToPreviewRef.current?.();
+          }
+          return;
         }
 
         // 3. MID-TRACK PAUSE REVIVAL: If unexpectedly paused/cued while document is hidden and NOT at track end
