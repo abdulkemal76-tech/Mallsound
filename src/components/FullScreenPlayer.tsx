@@ -147,12 +147,13 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
     userScrolledAtRef.current = Date.now();
   };
 
-  // Gulir lirik ke baris yang sedang dinyanyikan.
+  // Gulir lirik ke baris yang sedang dinyanyikan (mode imersif v107).
   // Hanya menggulir kalau baris aktif sudah keluar dari "zona nyaman"
-  // (25%–65% tinggi area lirik). Kalau barisnya masih nyaman terlihat,
+  // (18%–52% tinggi area lirik). Kalau barisnya masih nyaman terlihat,
   // diam saja — menengahkan ulang di tiap baris yang bikin gulirannya
   // terasa goyang / tidak pas. Saat menggulir, baris aktif mendarat di
-  // ~40% dari atas supaya lirik berikutnya tetap terlihat di bawahnya.
+  // ~30% dari atas (sepertiga atas, seperti aplikasi musik arus utama)
+  // supaya lirik berikutnya tetap terlihat di bawahnya.
   // Jeda saat pengguna baru saja menggulir sendiri (4 detik).
   useEffect(() => {
     if (overlayPanel !== 'lyrics' || activeLyricIndex < 0) return;
@@ -165,8 +166,8 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
     const h = container.clientHeight;
     const relTop = lineRect.top - containerRect.top;
     const relBottom = lineRect.bottom - containerRect.top;
-    if (relTop >= h * 0.25 && relBottom <= h * 0.65) return;
-    const targetScrollTop = container.scrollTop + (relTop - h * 0.4);
+    if (relTop >= h * 0.18 && relBottom <= h * 0.52) return;
+    const targetScrollTop = container.scrollTop + (relTop - h * 0.3);
     isAutoScrollingRef.current = true;
     container.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'smooth' });
     window.setTimeout(() => {
@@ -391,44 +392,8 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               </div>
             )}
 
-            {/* Overlay Panels (Lyrics, Queue, EQ, Save) */}
-            {overlayPanel === 'lyrics' && (
-              <div className="absolute inset-0 z-20 bg-neutral-950/90 backdrop-blur-md p-5 flex flex-col">
-                <div className="flex items-center justify-between pb-3 mb-2 border-b border-white/10">
-                  <span className="text-xs font-semibold text-white/70 truncate pr-2">
-                    Lirik Tersinkronisasi · {currentTrack.title}
-                  </span>
-                  {isLoadingLyrics && <Loader2 className="w-4 h-4 animate-spin text-amber-400 shrink-0" />}
-                </div>
-                <div
-                  ref={lyricsContainerRef}
-                  onScroll={handleLyricsScroll}
-                  className="flex-1 overflow-y-auto space-y-3 pr-1"
-                >
-                  {(currentTrack.lyrics || []).map((line, i) => {
-                    const isCurrentLine = i === activeLyricIndex;
-                    return (
-                      <button
-                        key={`${line.timeSec}-${i}`}
-                        ref={(el) => {
-                          if (el) lyricLineRefs.current.set(i, el);
-                          else lyricLineRefs.current.delete(i);
-                        }}
-                        type="button"
-                        onClick={() => onSeek(line.timeSec)}
-                        className={`w-full text-left py-1.5 px-2.5 rounded-lg transition-colors cursor-pointer ${
-                          isCurrentLine
-                            ? 'text-white font-bold text-lg bg-white/10'
-                            : 'text-white/45 hover:text-white/80 text-sm'
-                        }`}
-                      >
-                        {line.text}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            {/* Overlay Panels (EQ, Save) — lirik (v107) dan antrean kini
+                overlay layar penuh di bawah, bukan di kotak sampul. */}
 
 
 
@@ -706,6 +671,177 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
           </button>
         </div>
       </div>
+
+      {/* ================================================================
+          LYRICS FULL-SCREEN OVERLAY (v107) — mode lirik imersif:
+          latar sampul blur berwarna album, tipografi besar tebal,
+          baris aktif putih penuh, baris lain memudar menurut jarak.
+          Ketuk baris = lompat ke detik itu. Pegangan / X = tutup.
+      ================================================================ */}
+      {overlayPanel === 'lyrics' && (
+        <div className="absolute inset-0 z-20 flex flex-col bg-neutral-950 animate-fade-in overflow-hidden">
+          {currentTrack.coverUrl && !imgFailed && (
+            <img
+              src={currentTrack.coverUrl}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-70 pointer-events-none"
+            />
+          )}
+          <div className="absolute inset-0 bg-black/45 pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col h-full max-w-md mx-auto w-full px-6 pt-4 pb-6">
+            {/* Pegangan tutup */}
+            <button
+              type="button"
+              onClick={() => setOverlayPanel('none')}
+              className="mx-auto mb-4 py-1 px-6 cursor-pointer shrink-0"
+              aria-label="Tutup lirik"
+            >
+              <span className="block w-10 h-1 rounded-full bg-white/40" />
+            </button>
+
+            {/* Kepala: sampul kecil + judul/artis + tutup */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/15">
+                {currentTrack.coverUrl && !imgFailed ? (
+                  <img
+                    src={currentTrack.coverUrl}
+                    alt={currentTrack.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-white/60">
+                    <Disc className="w-6 h-6" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-display font-bold text-white truncate leading-tight">
+                  {currentTrack.title}
+                </div>
+                <div className="text-sm text-white/65 truncate">{currentTrack.artist}</div>
+              </div>
+              {isLoadingLyrics && (
+                <Loader2 className="w-5 h-5 animate-spin text-white/70 shrink-0" />
+              )}
+              <button
+                type="button"
+                onClick={() => setOverlayPanel('none')}
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+                aria-label="Tutup lirik"
+                title="Tutup lirik"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Area lirik */}
+            {(currentTrack.lyrics || []).length > 0 ? (
+              <div
+                ref={lyricsContainerRef}
+                onScroll={handleLyricsScroll}
+                className="flex-1 overflow-y-auto no-scrollbar mt-2"
+              >
+                <div className="pt-[16vh] pb-[38vh]">
+                  {(currentTrack.lyrics || []).map((line, i) => {
+                    const distance = Math.abs(i - activeLyricIndex);
+                    const opacity =
+                      activeLyricIndex < 0
+                        ? 0.55
+                        : distance === 0
+                          ? 1
+                          : distance === 1
+                            ? 0.55
+                            : distance === 2
+                              ? 0.38
+                              : 0.25;
+                    return (
+                      <button
+                        key={`${line.timeSec}-${i}`}
+                        ref={(el) => {
+                          if (el) lyricLineRefs.current.set(i, el);
+                          else lyricLineRefs.current.delete(i);
+                        }}
+                        type="button"
+                        onClick={() => onSeek(line.timeSec)}
+                        style={{ opacity }}
+                        className="block w-full text-left font-display font-black text-[26px] sm:text-3xl leading-[1.3] text-white py-2.5 transition-opacity duration-300 cursor-pointer"
+                      >
+                        {line.text.trim() ? line.text : '♪'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
+                {isLoadingLyrics ? (
+                  <>
+                    <Loader2 className="w-8 h-8 animate-spin text-white/70" />
+                    <p className="font-display font-bold text-xl text-white/80">Memuat lirik…</p>
+                  </>
+                ) : (
+                  <p className="font-display font-bold text-2xl text-white/70 leading-snug">
+                    Lirik belum tersedia
+                    <br />
+                    untuk lagu ini.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Kontrol bawah: garis waktu + transport */}
+            <div className="shrink-0 pt-3 space-y-1.5">
+              <input
+                type="range"
+                min={0}
+                max={Math.max(1, durationSec)}
+                value={Math.min(currentTimeSec, Math.max(1, durationSec))}
+                onChange={(e) => onSeek(Number(e.target.value))}
+                className="w-full h-1 bg-white/25 rounded-lg accent-white cursor-pointer"
+                aria-label="Garis waktu pemutaran"
+              />
+              <div className="flex items-center justify-between text-xs font-mono text-white/70 tabular-nums">
+                <span>{formatTimeShort(currentTimeSec)}</span>
+                <span>-{formatTimeShort(Math.max(0, durationSec - currentTimeSec))}</span>
+              </div>
+              <div className="flex items-center justify-center gap-10 pt-2">
+                <button
+                  type="button"
+                  onClick={onPrevTrack}
+                  className="p-2 text-white hover:scale-105 transition-transform cursor-pointer"
+                  aria-label="Lagu sebelumnya"
+                >
+                  <SkipBack className="w-8 h-8 fill-white" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onTogglePlay}
+                  className="w-16 h-16 rounded-full bg-white text-neutral-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                  aria-label={isPlaying ? 'Jeda' : 'Putar'}
+                >
+                  {isPlaying ? (
+                    <Pause className="w-7 h-7 fill-neutral-950" />
+                  ) : (
+                    <Play className="w-7 h-7 fill-neutral-950 ml-0.5" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNextTrack(false)}
+                  className="p-2 text-white hover:scale-105 transition-transform cursor-pointer"
+                  aria-label="Lagu berikutnya"
+                >
+                  <SkipForward className="w-8 h-8 fill-white" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ================================================================
           QUEUE FULL-SCREEN OVERLAY — lives OUTSIDE the album art square

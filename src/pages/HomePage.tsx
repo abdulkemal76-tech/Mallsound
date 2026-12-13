@@ -764,7 +764,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           2. PILL FILTER — Semua / Musik / Playlist / Artis / Radio.
           Pill aktif putih; ketuk pill menyaring seksi yang tampil.
       ===================================================================== */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mt-4">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mt-4">
         {HOME_FILTERS.map((f) => {
           const isActive = homeFilter === f.id;
           return (
@@ -831,7 +831,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           4. PILL MOOD — ketuk = buka playlist mood kurasi.
       ===================================================================== */}
       <section className={showSection('playlist') ? '-mt-6' : 'hidden'}>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           {MOOD_PILLS.map((mood) => (
             <button
               key={mood.id}
@@ -857,7 +857,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           title="Dengar lagi"
           subtitle={recentTracks.length > 0 ? 'Terakhir kamu putar' : 'Pilihan buat mulai dengar'}
         />
-        <div className="flex items-start gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar snap-x">
           {listenAgainTracks.map((track) => {
             const isCurrent = currentTrack?.id === track.id;
             const isCurrentlyPlaying = isCurrent && isPlaying;
@@ -981,7 +981,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           photoUrl={spotifySections.dongker.photo}
           onOpen={() => openArtistPage('Dongker')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x">
           <ArtistRadioCard
             artist="Dongker"
             photoUrl={spotifySections.dongker.photo}
@@ -1010,7 +1010,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           photoUrl={spotifySections.tenxi.photo}
           onOpen={() => openArtistPage('Tenxi')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x">
           <ArtistRadioCard
             artist="Tenxi"
             photoUrl={spotifySections.tenxi.photo}
@@ -1039,7 +1039,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           photoUrl={spotifySections.sheila.photo}
           onOpen={() => openArtistPage('Sheila On 7')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x">
           <ThisIsCard
             artist="Sheila On 7"
             photoUrl={spotifySections.sheila.photo}
@@ -1073,7 +1073,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           photoUrl={spotifySections.milo.photo}
           onOpen={() => openArtistPage('The Milo')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x">
           <ThisIsCard
             artist="The Milo"
             photoUrl={spotifySections.milo.photo}
@@ -1105,7 +1105,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           title="Trending & Viral"
           onSeeAll={() => onNavigateToSearch('Top Hits Indonesia')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x">
           {TRENDING_SECTIONS.map((section, idx) => {
             const cover =
               artistPhotoOf(catalog, TRENDING_COVER_ARTIST[section.id] ?? '') ||
@@ -1412,7 +1412,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           title="Artis populer Indonesia"
           onSeeAll={() => onNavigateToSearch('Artis Indonesia')}
         />
-        <div className="flex items-start gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
+        <div className="flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar snap-x">
           {indonesianArtists.map((artist: ArtistItem) => {
             const photo = artistPhotoOf(catalog, artist.name);
             return (
