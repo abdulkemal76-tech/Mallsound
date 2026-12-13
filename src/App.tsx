@@ -12,6 +12,7 @@ import {
   collection,
   doc,
   setDoc,
+  updateDoc,
   deleteDoc,
   onSnapshot,
   query,
@@ -170,6 +171,18 @@ export function App() {
 
   // Cloud collections
   const [cloudPlaylists, setCloudPlaylists] = useState<Playlist[]>([]);
+  // v118 — sinkron akun: playlist lokal yang dibuat SEBELUM login
+  // diunggah ke Firestore saat login (migrasi), dan histori putar
+  // disimpan sebagai dokumen playlist khusus `history_<uid>` (tidak
+  // ditampilkan sebagai playlist). cloudPlaylistsLoaded menandai
+  // snapshot pertama sudah datang, supaya migrasi tidak menimpa
+  // versi cloud yang lebih baru.
+  const [cloudPlaylistsLoaded, setCloudPlaylistsLoaded] = useState(false);
+  const [cloudHistoryIds, setCloudHistoryIds] = useState<string[]>([]);
+  const migratedUidRef = useRef('');
+  const historyLoadedUidRef = useRef('');
+  const historyDocExistsRef = useRef(false);
+  const lastSyncedHistoryRef = useRef('');
   const [favoriteIds, setFavoriteIds] = useState<Record<string, string>>({}); // trackId -> docId
   const [cloudCustomTracks, setCloudCustomTracks] = useState<Track[]>([]);
 
@@ -1191,6 +1204,12 @@ export function App() {
   useEffect(() => {
     if (!isAuthReady || !user) {
       setCloudPlaylists([]);
+      setCloudPlaylistsLoaded(false);
+      setCloudHistoryIds([]);
+      migratedUidRef.current = '';
+      historyLoadedUidRef.current = '';
+      historyDocExistsRef.current = false;
+      lastSyncedHistoryRef.current = '';
       setFavoriteIds({});
       setCloudCustomTracks([]);
       return;
@@ -1218,7 +1237,14 @@ export function App() {
             updatedAt: data.updatedAt,
           };
         });
-        setCloudPlaylists(list);
+        // v118: dokumen histori bukan playlist — pisahkan.
+        const hist = list.find((pl) => pl.id === `history_${user.uid}`);
+        if (hist) {
+          historyDocExistsRef.current = true;
+          setCloudHistoryIds(hist.trackIds);
+        }
+        setCloudPlaylists(list.filter((pl) => !pl.id.startsWith('history_')));
+        setCloudPlaylistsLoaded(true);
       },
       (error) => {
         handleFirestoreError(error, OperationType.LIST, 'playlists');
@@ -1288,6 +1314,135 @@ export function App() {
       unsubCustomTracks();
     };
   }, [isAuthReady, user]);
+
+  // v118 — MIGRASI PLAYLIST LOKAL KE AKUN. Playlist yang dibuat/diimpor
+  // sebelum login hanya ada di localStorage perangkat ini; saat login,
+  // yang belum ada di cloud diunggah ke Firestore supaya aman dan bisa
+  // dibuka di perangkat lain dengan akun yang sama. Playlist lokal
+  // TIDAK pernah hilang saat login (allPlaylists menggabungkan lokal +
+  // cloud), migrasi ini membuatnya ikut tersimpan di akun.
+  useEffect(() => {
+    if (!user || !cloudPlaylistsLoaded) return;
+    if (migratedUidRef.current === user.uid) return;
+    migratedUidRef.current = user.uid;
+    const cloudIds = new Set(cloudPlaylists.map((pl) => pl.id));
+    const missing = localPlaylists.filter(
+      (pl) => !cloudIds.has(pl.id) && !pl.id.startsWith('history_'),
+    );
+    if (missing.length === 0) return;
+    (async () => {
+      let ok = 0;
+      for (const pl of missing) {
+        try {
+          await setDoc(doc(db, 'playlists', pl.id), {
+            title: (pl.title || 'Playlist').slice(0, 80),
+            description: (pl.description || '').slice(0, 300),
+            coverTheme: ['amber', 'emerald', 'indigo', 'rose', 'slate'].includes(
+              pl.coverTheme,
+            )
+              ? pl.coverTheme
+              : 'slate',
+            trackIds: pl.trackIds.slice(0, 50),
+            ownerId: user.uid,
+            ownerName: (user.displayName || user.email || 'Pengguna').slice(0, 80),
+            isPublic: false,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          ok += 1;
+        } catch (err) {
+          console.warn('Migrasi playlist lokal ke akun gagal:', pl.id, err);
+        }
+      }
+      if (ok > 0) {
+        showToast(
+          `✓ ${ok} playlist kamu tersimpan ke akun — aman dibuka di perangkat lain`,
+        );
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, cloudPlaylistsLoaded]);
+
+  // v118 — HISTORI PUTAR DARI AKUN: gabungkan histori cloud ke
+  // "Dengar lagi" perangkat ini (histori lokal tetap di depan).
+  useEffect(() => {
+    if (!user || !cloudPlaylistsLoaded) return;
+    if (historyLoadedUidRef.current === user.uid) return;
+    historyLoadedUidRef.current = user.uid;
+    const ids = cloudHistoryIds.filter((id) => id.startsWith('itunes_'));
+    lastSyncedHistoryRef.current = ids.join(',');
+    if (ids.length === 0) return;
+    lookupCatalogTracksByIds(ids)
+      .then((tracks) => {
+        if (tracks.length === 0) return;
+        const byId = new Map(tracks.map((t) => [t.id, t]));
+        const ordered = ids
+          .map((id) => byId.get(id))
+          .filter((t): t is Track => Boolean(t));
+        if (ordered.length === 0) return;
+        setRecentlyPlayed((prev) => {
+          const seen = new Set(prev.map((t) => t.id));
+          const merged = [
+            ...prev,
+            ...ordered.filter((t) => !seen.has(t.id)),
+          ].slice(0, 30);
+          try {
+            localStorage.setItem(
+              'mallsound_recently_played',
+              JSON.stringify(merged),
+            );
+          } catch {
+            // ignore
+          }
+          return merged;
+        });
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, cloudPlaylistsLoaded, cloudHistoryIds]);
+
+  // v118 — HISTORI PUTAR KE AKUN: simpan id lagu terakhir (yang bisa
+  // dicari ulang di perangkat lain) ke dokumen history_<uid>, jeda
+  // 4 detik supaya tidak menulis tiap ganti lagu beruntun.
+  useEffect(() => {
+    if (!user || !cloudPlaylistsLoaded) return;
+    if (historyLoadedUidRef.current !== user.uid) return;
+    const ids = recentlyPlayed
+      .map((t) => t.id)
+      .filter((id) => id.startsWith('itunes_'))
+      .slice(0, 30);
+    const key = ids.join(',');
+    if (!key || lastSyncedHistoryRef.current === key) return;
+    const timer = setTimeout(async () => {
+      lastSyncedHistoryRef.current = key;
+      const ref = doc(db, 'playlists', `history_${user.uid}`);
+      try {
+        if (historyDocExistsRef.current) {
+          await updateDoc(ref, {
+            trackIds: ids,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(ref, {
+            title: 'Riwayat Putar',
+            description: 'Histori lagu terakhir yang kamu putar',
+            coverTheme: 'slate',
+            trackIds: ids,
+            ownerId: user.uid,
+            ownerName: (user.displayName || user.email || 'Pengguna').slice(0, 80),
+            isPublic: false,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          historyDocExistsRef.current = true;
+        }
+      } catch (err) {
+        console.warn('Sinkron histori ke akun gagal:', err);
+        lastSyncedHistoryRef.current = '';
+      }
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [user, cloudPlaylistsLoaded, recentlyPlayed]);
 
   // Wire Web Audio Engine Callbacks
   useEffect(() => {
