@@ -5,10 +5,8 @@ import {
   Headphones,
   Tv,
   MoreVertical,
-  ThumbsUp,
-  ThumbsDown,
+  MoreHorizontal,
   Quote,
-  MessageSquare,
   ListPlus,
   Shuffle,
   SkipBack,
@@ -51,8 +49,6 @@ interface FullScreenPlayerProps {
   isRepeat: boolean;
   repeatMode?: RepeatMode;
   onToggleRepeat: () => void;
-  isLiked: boolean;
-  onToggleLike: (track: Track, e?: React.MouseEvent) => void;
   volume: number;
   isMuted: boolean;
   onVolumeChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -88,14 +84,6 @@ function formatTimeShort(seconds: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-function formatLikesCount(plays: number, liked: boolean): string {
-  const base = Math.max(120, Math.floor((plays || 125000) / 95) + (liked ? 1 : 0));
-  if (base >= 1000) {
-    return `${(base / 1000).toFixed(1).replace('.', ',')} rb`;
-  }
-  return String(base);
-}
-
 export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   isOpen,
   onClose,
@@ -115,8 +103,6 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   isRepeat,
   repeatMode,
   onToggleRepeat,
-  isLiked,
-  onToggleLike,
   volume,
   isMuted,
   onVolumeChange,
@@ -139,7 +125,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   onSelectArtist,
   onOpenTrackActions,
 }) => {
-  const [disliked, setDisliked] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [overlayPanel, setOverlayPanel] = useState<'none' | 'lyrics' | 'queue' | 'eq' | 'save'>('none');
   const [imgFailed, setImgFailed] = useState(false);
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -198,10 +184,17 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
 
   useEffect(() => {
     setImgFailed(false);
-  }, [currentTrack.coverUrl]);
+    setMenuOpen(false);
+  }, [currentTrack.coverUrl, isOpen]);
 
   const togglePanel = (panel: 'lyrics' | 'queue' | 'eq' | 'save') => {
     setOverlayPanel((prev) => (prev === panel ? 'none' : panel));
+  };
+
+  // v105 — buka panel dari menu titik tiga (Lirik/Simpan/Antrean/EQ).
+  const openPanelFromMenu = (panel: 'lyrics' | 'queue' | 'eq' | 'save') => {
+    setMenuOpen(false);
+    setOverlayPanel(panel);
   };
 
   return (
@@ -274,21 +267,90 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             </button>
           </div>
 
-          {/* v98 — tombol "..." membuka menu aksi lagu yang sama seperti di
-              daftar lagu (TrackActionModal). Panel EQ tetap bisa dibuka lewat
-              tombol pill "EQ" di bawah (dan lewat Pengaturan). */}
-          <button
-            type="button"
-            onClick={() => {
-              setOverlayPanel('none');
-              onOpenTrackActions?.(currentTrack);
-            }}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white/90 hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Opsi lagu"
-            title="Opsi lagu"
-          >
-            <MoreVertical className="w-6 h-6" />
-          </button>
+          {/* v105 — tombol "..." membuka menu: Lirik, Simpan, Antrean, EQ
+              (pindahan dari baris pill yang dihapus), plus opsi lagu
+              lainnya (TrackActionModal yang sama seperti di daftar lagu). */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="w-11 h-11 rounded-full flex items-center justify-center text-white/90 hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Opsi lagu"
+              title="Opsi lagu"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+            >
+              <MoreVertical className="w-6 h-6" />
+            </button>
+            {menuOpen && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Tutup menu"
+                  onClick={() => setMenuOpen(false)}
+                  className="fixed inset-0 z-30 cursor-default"
+                />
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full mt-2 z-40 w-60 rounded-2xl bg-neutral-900 border border-white/10 py-2 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openPanelFromMenu('lyrics')}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                  >
+                    <Quote className="w-4 h-4 text-white/60" />
+                    <span>Lirik</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openPanelFromMenu('save')}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                  >
+                    <ListPlus className="w-4 h-4 text-white/60" />
+                    <span>Simpan ke Playlist</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openPanelFromMenu('queue')}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                  >
+                    <ListMusic className="w-4 h-4 text-white/60" />
+                    <span>Antrean Putar</span>
+                    <span className="ml-auto px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-white/60 font-mono tabular-nums">
+                      {queueTracks.length}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openPanelFromMenu('eq')}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                  >
+                    <Sliders className="w-4 h-4 text-white/60" />
+                    <span>Equalizer (EQ)</span>
+                  </button>
+                  <div className="my-2 border-t border-white/10" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setOverlayPanel('none');
+                      onOpenTrackActions?.(currentTrack);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                  >
+                    <MoreHorizontal className="w-4 h-4 text-white/60" />
+                    <span>Opsi lagu lainnya</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
         {/* =================================================================
@@ -518,95 +580,6 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               title={`Lihat semua lagu ${currentTrack.artist}`}
             >
               {currentTrack.artist}
-            </button>
-          </div>
-
-          {/* Horizontal Action Buttons Row (Like/Dislike | Lirik | EQ Studio | Simpan) */}
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
-            {/* Compound ThumbsUp + Count | ThumbsDown Button */}
-            <div className="inline-flex items-center bg-white/10 hover:bg-white/15 rounded-full px-3.5 py-2 shrink-0 transition-colors">
-              <button
-                type="button"
-                onClick={(e) => {
-                  setDisliked(false);
-                  onToggleLike(currentTrack, e);
-                }}
-                className="inline-flex items-center gap-2 pr-3 text-xs font-semibold text-white cursor-pointer"
-                aria-label="Sukai lagu"
-              >
-                <ThumbsUp
-                  className={`w-4 h-4 ${isLiked ? 'fill-white text-white' : 'text-white/90'}`}
-                />
-                <span className="tabular-nums">
-                  {formatLikesCount(currentTrack.playsCount, isLiked)}
-                </span>
-              </button>
-              <span className="w-px h-4 bg-white/20" />
-              <button
-                type="button"
-                onClick={() => setDisliked(!disliked)}
-                className="pl-3 text-white/80 hover:text-white cursor-pointer"
-                aria-label="Tidak suka"
-              >
-                <ThumbsDown className={`w-4 h-4 ${disliked ? 'fill-white text-white' : ''}`} />
-              </button>
-            </div>
-
-            {/* Lirik Button */}
-            <button
-              type="button"
-              onClick={() => togglePanel('lyrics')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
-                overlayPanel === 'lyrics'
-                  ? 'bg-white text-neutral-950'
-                  : 'bg-white/10 hover:bg-white/15 text-white'
-              }`}
-            >
-              <Quote className="w-4 h-4" />
-              <span>Lirik</span>
-            </button>
-
-            {/* Queue Count Button */}
-            <button
-              type="button"
-              onClick={() => togglePanel('queue')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
-                overlayPanel === 'queue'
-                  ? 'bg-white text-neutral-950'
-                  : 'bg-white/10 hover:bg-white/15 text-white'
-              }`}
-            >
-              <MessageSquare className="w-4 h-4" />
-              <span className="tabular-nums">{queueTracks.length}</span>
-            </button>
-
-            {/* Save to Playlist Button */}
-            <button
-              type="button"
-              onClick={() => togglePanel('save')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
-                overlayPanel === 'save'
-                  ? 'bg-white text-neutral-950'
-                  : 'bg-white/10 hover:bg-white/15 text-white'
-              }`}
-              aria-label="Simpan ke playlist"
-            >
-              <ListPlus className="w-4 h-4" />
-              <span>Simpan</span>
-            </button>
-
-            {/* Equalizer Button */}
-            <button
-              type="button"
-              onClick={() => togglePanel('eq')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
-                overlayPanel === 'eq'
-                  ? 'bg-white text-neutral-950'
-                  : 'bg-white/10 hover:bg-white/15 text-white'
-              }`}
-            >
-              <Sliders className="w-4 h-4" />
-              <span>EQ</span>
             </button>
           </div>
 

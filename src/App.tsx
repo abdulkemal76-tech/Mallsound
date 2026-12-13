@@ -2857,8 +2857,6 @@ export function App() {
         isRepeat={isRepeat}
         repeatMode={repeatMode}
         onToggleRepeat={handleToggleRepeat}
-        isLiked={isTrackLiked(currentTrack.id)}
-        onToggleLike={handleToggleLike}
         volume={volume}
         isMuted={isMuted}
         onVolumeChange={handleVolumeChange}
