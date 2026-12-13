@@ -2326,7 +2326,7 @@ export function App() {
       id: playlistId,
       title: playlistTitle.slice(0, 80),
       description: `Diimpor dari Spotify / YouTube (${tracks.length} lagu)`,
-      coverTheme: 'indigo',
+      coverTheme: 'slate',
       trackIds: tracks.map((t) => t.id).slice(0, 50),
       ownerId: user?.uid || 'local',
       ownerName: user?.displayName || 'Kurator',
@@ -2359,7 +2359,7 @@ export function App() {
         await setDoc(doc(db, 'playlists', playlistId), {
           title: playlistTitle.slice(0, 80),
           description: `Diimpor dari Spotify / YouTube (${tracks.length} lagu)`,
-          coverTheme: 'indigo',
+          coverTheme: 'slate',
           trackIds: tracks.map((t) => t.id).slice(0, 50),
           ownerId: user.uid,
           ownerName: user.displayName || 'Kurator',
@@ -2730,7 +2730,6 @@ export function App() {
               style={{
                 width: `${progressPercent}%`,
                 backgroundColor: accentColor || '#8b5cf6',
-                boxShadow: `0 0 8px ${accentColor || '#8b5cf6'}`,
               }}
             />
           </div>

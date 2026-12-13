@@ -259,7 +259,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
 
         {/* Autocorrect / Typo Correction Hint Display */}
         {correctedQuery && correctedQuery.toLowerCase() !== debouncedQuery.toLowerCase() && (
-          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-950/60 border border-violet-500/30 text-xs sm:text-sm text-white/90 shadow-md">
+          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-950/60 border border-violet-500/30 text-xs sm:text-sm text-white/90">
             <Sparkles className="w-4 h-4 text-violet-400 shrink-0" />
             <span>
               Menampilkan hasil untuk{' '}
@@ -314,7 +314,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                       handleQuickSelect(card.query);
                     }
                   }}
-                  className={`group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 shadow-md hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
+                  className={`group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
                 >
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
                   <div className="relative z-10 text-3xl filter drop-shadow">
@@ -363,7 +363,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                       handleQuickSelect(card.query);
                     }
                   }}
-                  className={`group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 shadow-md hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
+                  className={`group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
                 >
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
                   <div className="relative z-10 text-3xl filter drop-shadow">
@@ -402,7 +402,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                   onClick={() => setSelectedCategory(category)}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                     selectedCategory === category
-                      ? 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white shadow-md shadow-violet-500/20'
+                      ? 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10'
                   }`}
                 >
@@ -417,7 +417,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                 <div
                   key={artist.id}
                   onClick={() => handleQuickSelect(artist.query || artist.name)}
-                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-sm"
+                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                 >
                   <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-600 to-pink-500 p-0.5 shrink-0">
                     <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-xs uppercase">
@@ -528,7 +528,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                     onClick={() => onSelectTrack(track, searchResults)}
                     className={`group flex sm:grid sm:grid-cols-[40px_1fr_160px_80px_40px_40px] items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl transition-all duration-200 cursor-pointer ${
                       isCurrent
-                        ? 'bg-violet-950/40 border border-violet-500/40 shadow-md'
+                        ? 'bg-violet-950/40 border border-violet-500/40'
                         : 'bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/10'
                     }`}
                   >
@@ -552,7 +552,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
 
                     {/* Cover Art + Title + Artist */}
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0 shadow-sm relative group/cover">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0 relative group/cover">
                         <ResilientCoverImage
                           src={track.coverUrl}
                           alt={track.title}

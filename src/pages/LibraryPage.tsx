@@ -144,7 +144,7 @@ const ResilientCover: React.FC<{
   if (failed || !src) {
     return (
       <div
-        className={`bg-white/5 flex items-center justify-center text-violet-400 ${className}`}
+        className={`bg-white/5 flex items-center justify-center text-white/50 ${className}`}
       >
         <Disc className="w-5 h-5 opacity-70" />
       </div>
@@ -386,7 +386,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         onClick={() => onSelectTrack(track, options?.contextTracks)}
         className={`group relative flex items-center justify-between p-2.5 sm:p-3.5 rounded-2xl cursor-pointer transition-all duration-200 border ${
           isCurrent
-            ? 'bg-violet-500/15 border-violet-500/40'
+            ? 'bg-white/10 border-white/25'
             : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/5 hover:border-white/10'
         }`}
       >
@@ -394,10 +394,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           {/* Index or Wave */}
           <div className="w-5 sm:w-6 text-center font-mono text-xs text-white/40 shrink-0">
             {isCurrent && isPlaying ? (
-              <div className="flex items-end gap-0.5 justify-center h-4 text-violet-400">
-                <span className="w-0.5 bg-violet-400 rounded-full animate-bounce h-3" />
-                <span className="w-0.5 bg-violet-400 rounded-full animate-bounce h-4 [animation-delay:0.15s]" />
-                <span className="w-0.5 bg-violet-400 rounded-full animate-bounce h-2 [animation-delay:0.3s]" />
+              <div className="flex items-end gap-0.5 justify-center h-4 text-white">
+                <span className="w-0.5 bg-white rounded-full animate-bounce h-3" />
+                <span className="w-0.5 bg-white rounded-full animate-bounce h-4 [animation-delay:0.15s]" />
+                <span className="w-0.5 bg-white rounded-full animate-bounce h-2 [animation-delay:0.3s]" />
               </div>
             ) : (
               <span className="group-hover:hidden">{index + 1}</span>
@@ -429,7 +429,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           <div className="min-w-0 flex-1">
             <h4
               className={`text-sm font-semibold truncate transition-colors ${
-                isCurrent ? 'text-violet-400 font-display' : 'text-white group-hover:text-violet-300'
+                isCurrent ? 'text-white font-display' : 'text-white'
               }`}
             >
               {track.title}
@@ -606,7 +606,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               {/* Creator & Statistics */}
               <div className="flex items-center justify-center md:justify-start gap-2 text-xs sm:text-sm text-white/80 pt-1 font-medium">
                 <span className="text-white font-semibold flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-violet-400" />
+                  <User className="w-3.5 h-3.5 text-white/50" />
                   {activePlaylist.ownerName || 'Saya'}
                 </span>
                 <span className="text-white/30">•</span>
@@ -644,7 +644,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateToSearch?.()}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-semibold text-sm text-violet-300 bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/30 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/15 active:scale-95 transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Lagu</span>
@@ -658,7 +658,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         <div className="space-y-3">
           {activePlaylistTracks.length === 0 ? (
             <div className="py-16 px-6 text-center rounded-3xl bg-white/[0.02] border border-white/10 space-y-4 max-w-lg mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mx-auto">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/50 mx-auto">
                 <Music className="w-8 h-8 opacity-70" />
               </div>
               <div className="space-y-1.5">
@@ -672,7 +672,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateToSearch?.()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-violet-500 text-white font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-black font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
               >
                 <Search className="w-4 h-4" />
                 <span>Jelajahi & Tambah Lagu</span>
@@ -809,7 +809,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-white flex items-center gap-2.5">
-            <Sparkles className="w-6 h-6 text-fuchsia-400" />
+            <Sparkles className="w-6 h-6 text-white/60" />
             Koleksi Musik & Folder
           </h1>
           <p className="text-xs sm:text-sm text-white/60 mt-1">
@@ -833,7 +833,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
             onClick={onOpenImportPlaylist}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-all cursor-pointer"
           >
-            <ArrowDownToLine className="w-4 h-4 text-fuchsia-400" />
+            <ArrowDownToLine className="w-4 h-4 text-white/60" />
             <span className="hidden sm:inline">Impor Playlist dari Link</span>
           </button>
         </div>
@@ -863,7 +863,6 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 isActive
                   ? {
                       backgroundColor: accentColor,
-                      boxShadow: `0 0 14px ${accentColor}55`,
                     }
                   : undefined
               }
@@ -905,7 +904,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: importedTracks,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-violet-500/40"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition-transform">
@@ -1038,7 +1037,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-white font-display truncate group-hover:text-violet-300 transition-colors">
+                  <h3 className="text-base font-bold text-white font-display truncate transition-colors">
                     📁 {pl.title}
                   </h3>
                   <p className="text-xs text-white/60 line-clamp-2 mt-1 min-h-[32px]">
@@ -1067,7 +1066,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         <div className="space-y-6">
           {userPlaylists.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center">
-              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-fuchsia-400 mb-4">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60 mb-4">
                 <FolderPlus className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-white font-display">Belum ada playlist</h3>
@@ -1090,7 +1089,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   onClick={onOpenImportPlaylist}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-all cursor-pointer"
                 >
-                  <ArrowDownToLine className="w-4 h-4 text-fuchsia-400" />
+                  <ArrowDownToLine className="w-4 h-4 text-white/60" />
                   <span>📥 Import dari Spotify/YT</span>
                 </button>
               </div>
@@ -1132,7 +1131,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                       </button>
                     </div>
 
-                    <h3 className="text-base font-bold text-white font-display truncate group-hover:text-violet-300 transition-colors">
+                    <h3 className="text-base font-bold text-white font-display truncate transition-colors">
                       {playlist.title}
                     </h3>
                     <p className="text-xs text-white/60 line-clamp-2 mt-1 min-h-[32px]">
@@ -1292,7 +1291,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
           {resolvedCustomTracks.length === 0 ? (
             <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center">
-              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-violet-400 mb-4">
+              <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/50 mb-4">
                 <Upload className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-white font-display">

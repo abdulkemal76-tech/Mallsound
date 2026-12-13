@@ -84,7 +84,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
                 >
                   {/* Subtle top gradient swatch */}
                   <div
-                    className={`h-8 w-full rounded-lg bg-gradient-to-r ${preset.previewGradient} border border-white/10 flex items-center justify-between px-2.5 shadow-inner`}
+                    className={`h-8 w-full rounded-lg bg-gradient-to-r ${preset.previewGradient} border border-white/10 flex items-center justify-between px-2.5`}
                   >
                     <div className="flex items-center gap-1.5">
                       {preset.isLight ? (
@@ -132,7 +132,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-white shadow-sm"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
               style={{
                 backgroundColor: currentAccent,
               }}
@@ -143,7 +143,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
               <div className="text-xs font-bold text-white flex items-center gap-2">
                 <span>Warna Aksen & Garis Lagu</span>
                 <span
-                  className="text-[10px] px-1.5 py-0.5 rounded-full font-mono font-medium text-white shadow-xs"
+                  className="text-[10px] px-1.5 py-0.5 rounded-full font-mono font-medium text-white"
                   style={{ backgroundColor: currentAccent }}
                 >
                   {currentAccent.toUpperCase()}
@@ -186,7 +186,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
                 title={preset.name}
               >
                 <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shadow-sm"
+                  className="w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"
                   style={{
                     backgroundColor: preset.hex,
                   }}

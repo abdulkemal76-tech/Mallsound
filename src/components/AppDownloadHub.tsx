@@ -29,7 +29,7 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-amber-500 text-slate-950 px-4 py-2 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold animate-bounce">
+    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-amber-500 text-slate-950 px-4 py-2 rounded-full flex items-center gap-2 text-xs font-semibold animate-bounce">
       <WifiOff className="w-4 h-4 shrink-0" />
       <span>Mode Offline Aktif — Memutar dari Cache Lokal MallSound</span>
     </div>
@@ -181,7 +181,7 @@ cd android && ./gradlew assembleDebug
       </div>
 
       {/* Hero Banner — Gaya dengr.lentera.fun */}
-      <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 p-6 sm:p-8 shadow-xl">
+      <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 p-6 sm:p-8">
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-500/15 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-amber-600/10 blur-3xl pointer-events-none" />
 
@@ -220,7 +220,7 @@ cd android && ./gradlew assembleDebug
                 <button
                   type="button"
                   onClick={handleInstantInstall}
-                  className="inline-flex items-center gap-2.5 px-5 py-3 text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition-colors cursor-pointer shadow-md"
+                  className="inline-flex items-center gap-2.5 px-5 py-3 text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition-colors cursor-pointer"
                 >
                   <Smartphone className="w-4 h-4" />
                   <span>
@@ -255,7 +255,7 @@ cd android && ./gradlew assembleDebug
 
           {/* Right QR Code Card */}
           <div className="lg:col-span-4 flex flex-col items-center justify-center">
-            <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col items-center text-center space-y-3 shadow-lg max-w-xs w-full">
+            <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col items-center text-center space-y-3 max-w-xs w-full">
               <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
                 <QrCode className="w-4 h-4" />
                 <span>Scan QR untuk Buka di HP</span>
@@ -427,7 +427,7 @@ cd android && ./gradlew assembleDebug
           onClick={() => setShowManualInstallModal(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5 text-white shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5 text-white"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -513,7 +513,7 @@ cd android && ./gradlew assembleDebug
           onClick={() => setShowApkBuilderModal(false)}
         >
           <div
-            className="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5 text-white shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5 text-white max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

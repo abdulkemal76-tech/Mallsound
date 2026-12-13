@@ -1348,14 +1348,14 @@ export const DJPage: React.FC<DJPageProps> = ({
               onClick={handleToggleShuffle}
               className={`relative p-3.5 rounded-2xl transition-all duration-200 cursor-pointer ${
                 isShuffle
-                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-500/40 border border-violet-400/50 scale-105'
+                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border border-violet-400/50 scale-105'
                   : 'bg-white/10 hover:bg-white/20 text-white/70 hover:text-white border border-white/10'
               }`}
               title={isShuffle ? 'Mode Acak: AKTIF' : 'Mode Acak: NONAKTIF'}
             >
               <Shuffle className="w-5 h-5" />
               {isShuffle && (
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white" />
               )}
             </button>
 
@@ -1396,9 +1396,9 @@ export const DJPage: React.FC<DJPageProps> = ({
               onClick={handleToggleRepeat}
               className={`relative p-3.5 rounded-2xl transition-all duration-200 cursor-pointer ${
                 repeatMode === 'one'
-                  ? 'bg-gradient-to-r from-pink-600 to-rose-600 text-white shadow-lg shadow-pink-500/40 border border-pink-400/50 scale-105'
+                  ? 'bg-gradient-to-r from-pink-600 to-rose-600 text-white border border-pink-400/50 scale-105'
                   : (isRepeat || repeatMode === 'all')
-                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-500/40 border border-violet-400/50 scale-105'
+                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border border-violet-400/50 scale-105'
                   : 'bg-white/10 hover:bg-white/20 text-white/70 hover:text-white border border-white/10'
               }`}
               title={
@@ -1416,7 +1416,7 @@ export const DJPage: React.FC<DJPageProps> = ({
                 </span>
               )}
               {repeatMode === 'all' && (
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white" />
               )}
             </button>
           </div>
@@ -1457,7 +1457,7 @@ export const DJPage: React.FC<DJPageProps> = ({
                       onClick={() => setLightSpeed(sp.id as DiscoSpeed)}
                       className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                         lightSpeed === sp.id
-                          ? 'bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white shadow-sm'
+                          ? 'bg-gradient-to-r from-amber-500 to-fuchsia-600 text-white'
                           : 'text-white/60 hover:text-white'
                       }`}
                     >
@@ -1482,7 +1482,7 @@ export const DJPage: React.FC<DJPageProps> = ({
                       onClick={() => setLightIntensity(int.id as LightIntensity)}
                       className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                         lightIntensity === int.id
-                          ? 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-neutral-950 shadow-sm'
+                          ? 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-neutral-950'
                           : 'text-white/60 hover:text-white'
                       }`}
                     >
@@ -1516,7 +1516,7 @@ export const DJPage: React.FC<DJPageProps> = ({
                   onClick={() => setLightMode(mode.id as DiscoLightMode)}
                   className={`py-2.5 px-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                     isActive
-                      ? 'bg-gradient-to-br from-violet-600 via-fuchsia-600 to-pink-600 border-violet-400 text-white shadow-lg shadow-fuchsia-500/25 scale-[1.02]'
+                      ? 'bg-gradient-to-br from-violet-600 via-fuchsia-600 to-pink-600 border-violet-400 text-white scale-[1.02]'
                       : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/80 hover:text-white'
                   }`}
                 >
@@ -1748,7 +1748,7 @@ export const DJPage: React.FC<DJPageProps> = ({
               onClick={handleSetMegaBassHoreg}
               className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
                 isHoregBass
-                  ? 'bg-gradient-to-r from-amber-600 via-pink-600 to-fuchsia-600 text-white border-amber-300 shadow-sm'
+                  ? 'bg-gradient-to-r from-amber-600 via-pink-600 to-fuchsia-600 text-white border-amber-300'
                   : 'bg-white/10 hover:bg-white/20 text-white/90 border-white/10'
               }`}
             >
@@ -1763,7 +1763,7 @@ export const DJPage: React.FC<DJPageProps> = ({
               onClick={handleSetSubBassClub}
               className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
                 isSubBassClub
-                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-violet-400 shadow-sm'
+                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-violet-400'
                   : 'bg-white/10 hover:bg-white/20 text-white/90 border-white/10'
               }`}
             >
@@ -1778,7 +1778,7 @@ export const DJPage: React.FC<DJPageProps> = ({
               onClick={handleToggleVocalBoost}
               className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
                 isVocalBoostActive
-                  ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white border-fuchsia-400 shadow-sm'
+                  ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white border-fuchsia-400'
                   : 'bg-white/10 hover:bg-white/20 text-white/90 border-white/10'
               }`}
             >

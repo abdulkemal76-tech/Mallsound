@@ -160,7 +160,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             title="Ganti Tema Terang/Gelap"
           >
             <span
-              className={`pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out flex items-center justify-center ${
+              className={`pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out flex items-center justify-center ${
                 isDark ? 'translate-x-6' : 'translate-x-0'
               }`}
             >
@@ -224,7 +224,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 onClick={() => onApplyEqPreset(preset.id)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-500/25 scale-[1.02]'
+                    ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white scale-[1.02]'
                     : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10'
                 }`}
               >
@@ -324,7 +324,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onClick={() => onPlaybackRateChange(speed)}
                   className={`flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-500/25'
+                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5'
                   }`}
                 >
@@ -357,7 +357,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onClick={() => onSetSleepTimer(opt.value)}
                   className={`flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white shadow-md shadow-fuchsia-500/25'
+                      ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5'
                   }`}
                 >
@@ -393,7 +393,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onClick={() => onCrossfadeChange(step)}
                   className={`flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white shadow-md shadow-pink-500/25'
+                      ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5'
                   }`}
                 >
@@ -482,7 +482,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 href={browser.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-gradient-to-r ${browser.color} ${browser.shadow} shadow-md text-white hover:opacity-90 active:opacity-80 transition-all`}
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-gradient-to-r ${browser.color} ${browser.shadow} text-white hover:opacity-90 active:opacity-80 transition-all`}
               >
                 <Download className="w-4 h-4 flex-shrink-0" />
                 <div className="min-w-0">
@@ -527,7 +527,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             href="https://chromewebstore.google.com/detail/always-active-window-alwa/ehllkhjndgnlokhomdlhgbineffifcbj"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600/30 via-purple-600/30 to-violet-700/30 hover:from-violet-600/40 hover:to-purple-600/40 border border-violet-500/50 text-white transition-all group shadow-lg shadow-violet-950/20"
+            className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600/30 via-purple-600/30 to-violet-700/30 hover:from-violet-600/40 hover:to-purple-600/40 border border-violet-500/50 text-white transition-all group"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div className="p-2.5 rounded-xl bg-violet-500/20 text-violet-300 border border-violet-500/30 flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -547,7 +547,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-violet-500 text-white font-bold text-xs flex-shrink-0 group-hover:bg-violet-400 transition-colors shadow-md">
+            <div className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-violet-500 text-white font-bold text-xs flex-shrink-0 group-hover:bg-violet-400 transition-colors">
               <Download className="w-3.5 h-3.5" />
               <span>Pasang Ekstensi</span>
             </div>

@@ -53,10 +53,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       {/* Brand Logo Header */}
       <div className="flex items-center gap-3 px-6 h-16 border-b border-white/5">
         <div
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-md"
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
           style={{
             backgroundColor: accentColor,
-            boxShadow: `0 0 16px ${accentColor}66`,
           }}
         >
           <Music2 className="w-5 h-5 fill-white" />
@@ -95,7 +94,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               }}
               className={`w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? 'bg-white/10 text-white shadow-xs'
+                  ? 'bg-white/10 text-white'
                   : 'text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
@@ -106,10 +105,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               <span>{item.label}</span>
               {isActive && (
                 <span
-                  className="w-1.5 h-1.5 rounded-full ml-auto shadow-sm"
+                  className="w-1.5 h-1.5 rounded-full ml-auto"
                   style={{
                     backgroundColor: accentColor,
-                    boxShadow: `0 0 8px ${accentColor}`,
                   }}
                 />
               )}

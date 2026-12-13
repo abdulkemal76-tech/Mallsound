@@ -109,13 +109,11 @@ export const DesktopPlayerBar: React.FC<DesktopPlayerBarProps> = ({
           style={{
             width: `${progressPercent}%`,
             backgroundColor: accentColor,
-            boxShadow: `0 0 10px ${accentColor}`,
           }}
         >
           {/* Scrubber thumb handle */}
           <div
-            className="absolute right-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity shadow-md pointer-events-none"
-            style={{ boxShadow: `0 0 8px ${accentColor}` }}
+            className="absolute right-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
           />
         </div>
       </div>
@@ -170,7 +168,7 @@ export const DesktopPlayerBar: React.FC<DesktopPlayerBarProps> = ({
         <div className="flex items-center gap-3.5 min-w-0 max-w-md flex-1 justify-center">
           <div
             onClick={onToggleNowPlaying}
-            className="relative w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 border border-white/10 shrink-0 cursor-pointer shadow-md group"
+            className="relative w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 border border-white/10 shrink-0 cursor-pointer group"
             title="Buka Layar Pemutar Lengkap"
           >
             {currentTrack.coverUrl ? (
@@ -272,9 +270,9 @@ export const DesktopPlayerBar: React.FC<DesktopPlayerBarProps> = ({
             onClick={onToggleRepeat}
             className={`relative p-2 rounded-full transition-all cursor-pointer ${
               repeatMode === 'one'
-                ? 'text-pink-400 bg-pink-500/20 border border-pink-500/40 shadow-sm'
+                ? 'text-pink-400 bg-pink-500/20 border border-pink-500/40'
                 : (isRepeat || repeatMode === 'all')
-                ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40 shadow-sm'
+                ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40'
                 : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
             }`}
             style={isRepeat ? { color: accentColor } : undefined}
@@ -303,7 +301,7 @@ export const DesktopPlayerBar: React.FC<DesktopPlayerBarProps> = ({
             onClick={onToggleShuffle}
             className={`relative p-2 rounded-full transition-all cursor-pointer ${
               isShuffle
-                ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40 shadow-sm'
+                ? 'text-emerald-400 bg-emerald-500/20 border border-emerald-500/40'
                 : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
             }`}
             style={isShuffle ? { color: accentColor } : undefined}

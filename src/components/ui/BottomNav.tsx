@@ -101,10 +101,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 {isActive ? (
                   <span
                     aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full shadow-sm"
+                    className="w-1.5 h-1.5 rounded-full"
                     style={{
                       backgroundColor: accentColor || 'var(--accent-color, #8b5cf6)',
-                      boxShadow: `0 0 8px ${accentColor || 'rgba(139, 92, 246, 0.8)'}`,
                     }}
                   />
                 ) : (
