@@ -3,24 +3,10 @@ import {
   Play,
   Pause,
   Heart,
-  Search,
-  Sparkles,
-  Flame,
   ArrowRight,
   Music2,
-  Headphones,
-  Sliders,
-  MoreVertical,
-  Disc,
   Disc3,
-  Radio,
-  Coffee,
-  Zap,
-  Activity,
-  ChevronRight,
-  ChevronLeft,
-  Volume2,
-  Music,
+  MoreVertical,
   RefreshCw,
   HelpCircle,
   ExternalLink,
@@ -28,13 +14,16 @@ import {
   X,
 } from 'lucide-react';
 import { Track, BUILT_IN_TRACKS } from '../types/music';
-import { TRENDING_SECTIONS, TrendingSection } from '../data/trending';
-import { GENRE_MOOD_CARDS, GenreMoodCard } from '../data/genres';
+import { TRENDING_SECTIONS } from '../data/trending';
+import { GENRE_MOOD_CARDS } from '../data/genres';
 import { GLOBAL_ARTISTS, ArtistItem } from '../data/artists';
-import { DJ_INDO_TRACKS } from '../data/djIndoTracks';
-import { SHOEGAZE_INDO_PLAYLIST_ID } from '../data/shoegazeIndoTracks';
-import { MOOD_CARD_TO_PLAYLIST } from '../data/moodPlaylists';
-import { GENRE_CARD_TO_PLAYLIST } from '../data/genrePlaylists';
+import {
+  SHOEGAZE_INDO_PLAYLIST,
+  SHOEGAZE_INDO_PLAYLIST_ID,
+  SHOEGAZE_INDO_TRACKS,
+} from '../data/shoegazeIndoTracks';
+import { MOOD_CARD_TO_PLAYLIST, MOOD_PLAYLISTS, MOOD_TRACKS } from '../data/moodPlaylists';
+import { GENRE_CARD_TO_PLAYLIST, GENRE_PLAYLISTS, GENRE_TRACKS } from '../data/genrePlaylists';
 import { RECOMMENDED_POOL, RECOMMENDED_SHOW_COUNT } from '../data/recommendedTracks';
 import { searchCatalogWithMeta } from '../services/musicApi';
 
@@ -56,6 +45,16 @@ export interface HomePageProps {
   allTracks?: Track[];
 }
 
+// v106 — rombak Beranda: bahasa desain rata & tenang (tanpa gradasi,
+// tanpa glow/shadow, tanpa emoji di kepala seksi), semua foto sampul
+// asli dari thumbnail lagu/artis di katalog — tidak ada lagi foto stok
+// generik yang sama untuk banyak kartu. Pola tata letak mengikuti
+// aplikasi musik arus utama: sapaan besar, pill filter, dengar cepat
+// dua kolom, pill mood, dengar lagi, spotlight artis, lalu seksi-seksi
+// horizontal. Semua perilaku lama dipertahankan: kartu playlist/genre
+// membuka daftar lagunya, kartu lagu memutar, filter pill menyaring
+// seksi yang tampil.
+
 // Fallback image component with graceful degradation
 const ResilientCoverImage: React.FC<{
   src: string;
@@ -70,9 +69,7 @@ const ResilientCoverImage: React.FC<{
 
   if (hasError || !src) {
     return (
-      <div
-        className={`bg-white/5 flex items-center justify-center text-violet-400 ${className}`}
-      >
+      <div className={`bg-white/5 flex items-center justify-center text-white/40 ${className}`}>
         <Music2 className="w-6 h-6 opacity-60" />
       </div>
     );
@@ -98,65 +95,21 @@ function formatDuration(seconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-// Dynamic smart greeting based on current hour
-function getGreeting(): { text: string; icon: string; subtext: string } {
+// Sapaan dinamis berdasarkan jam lokal.
+function getGreeting(): string {
   const hour = new Date().getHours();
-  // 00:00 - 00:59: Tengah Malam
-  if (hour === 0) {
-    return {
-      text: 'Selamat Tengah Malam',
-      icon: '🌙',
-      subtext: 'Lagu tenang pengantar waktu istirahatmu',
-    };
-  }
-  // 01:00 - 04:59: Dini Hari / Pagi buta (termasuk jam 2 pagi)
-  if (hour >= 1 && hour < 5) {
-    return {
-      text: 'Selamat Pagi',
-      icon: '🌌',
-      subtext: `Jam ${hour} pagi • Lagu santai peneman istirahat & begadang`,
-    };
-  }
-  // 05:00 - 10:59: Pagi hari
-  if (hour >= 5 && hour < 11) {
-    return {
-      text: 'Selamat Pagi',
-      icon: '🌅',
-      subtext: 'Awali harimu dengan alunan musik berenergi',
-    };
-  }
-  // 11:00 - 14:59: Siang hari
-  if (hour >= 11 && hour < 15) {
-    return {
-      text: 'Selamat Siang',
-      icon: '☀️',
-      subtext: 'Temani kesibukan dan rehat siangmu',
-    };
-  }
-  // 15:00 - 17:59: Sore hari
-  if (hour >= 15 && hour < 18) {
-    return {
-      text: 'Selamat Sore',
-      icon: '☕',
-      subtext: 'Lepas penat sore dengan melodi favoritmu',
-    };
-  }
-  // 18:00 - 23:59: Malam hari
-  return {
-    text: 'Selamat Malam',
-    icon: '🌙',
-    subtext: 'Waktunya bersantai dan menikmati malam',
-  };
+  if (hour === 0) return 'Selamat tengah malam';
+  if (hour < 5) return 'Masih terjaga';
+  if (hour < 11) return 'Selamat pagi';
+  if (hour < 15) return 'Selamat siang';
+  if (hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
 }
 
-// v102 — pill filter pola Spotify (bukan mereknya: tidak ada logo, kata
-// "Spotify", atau "Premium" di mana pun). Pill aktif hijau #1DB954,
-// sisanya gelap. Pill memfilter seksi Beranda yang tampil — bukan pill
-// mati: 'musik' = Trending + Rekomendasi, 'playlist' = Dengar Cepat +
-// Jelajahi Genre, 'artis' = Hero + Untuk penggemar + Artis Populer,
-// 'radio' = Lainnya seperti. (Pill mood lama — Galau, Santai, Band
-// 2000-an, Shoegaze — tetap bisa dibuka lewat kartu genre di seksi
-// "Jelajahi Genre" dan Quick Pick, jadi tidak ada jalan pintas yang hilang.)
+// Pill filter menyaring seksi Beranda yang tampil — bukan pill mati:
+// 'musik' = Dengar Lagi + Trending + Rekomendasi, 'playlist' = Dengar
+// Cepat + Mood + Jelajahi Genre, 'artis' = Spotlight + Untuk penggemar
+// + Artis Populer, 'radio' = Lainnya seperti.
 type HomeFilter = 'semua' | 'musik' | 'playlist' | 'artis' | 'radio';
 const HOME_FILTERS: { id: HomeFilter; label: string }[] = [
   { id: 'semua', label: 'Semua' },
@@ -166,9 +119,9 @@ const HOME_FILTERS: { id: HomeFilter; label: string }[] = [
   { id: 'radio', label: 'Radio' },
 ];
 
-// v102 — pencocokan artis yang sama seperti halaman artis (v90):
-// cocok persis, ATAU nama artis adalah salah satu bagian saat
-// track.artist di-split ' x ' / ', ' / ' & ' / ' feat. '.
+// Pencocokan artis yang sama seperti halaman artis (v90): cocok persis,
+// ATAU nama artis adalah salah satu bagian saat track.artist di-split
+// ' x ' / ', ' / ' & ' / ' feat. '.
 const splitArtistParts = (raw: string): string[] =>
   raw
     .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.\s+/i)
@@ -186,9 +139,9 @@ const artistTracksOf = (all: Track[], name: string): Track[] => {
 const artistPhotoOf = (all: Track[], name: string): string =>
   artistTracksOf(all, name).find((t) => t.coverUrl)?.coverUrl ?? '';
 
-// v102 — artis yang mirip dengan anchor: berbagi genre dengan lagu-lagu
-// anchor, diurutkan dari yang paling banyak lagu se-genrenya.
-// Nama tampil memakai kapitalisasi asli dari katalog.
+// Artis yang mirip dengan anchor: berbagi genre dengan lagu-lagu anchor,
+// diurutkan dari yang paling banyak lagu se-genrenya. Nama tampil
+// memakai kapitalisasi asli dari katalog.
 const similarArtistsOf = (all: Track[], anchor: string, limit: number): string[] => {
   const anchorGenres = new Set(
     artistTracksOf(all, anchor).map((t) => (t.genre || '').toLowerCase())
@@ -214,90 +167,38 @@ const similarArtistsOf = (all: Track[], anchor: string, limit: number): string[]
     .map((s) => s.display);
 };
 
-// Spotify-Style 6 Quick-Picks Curated Mixes
-interface QuickPickItem {
-  id: string;
+// Kepala seksi: judul besar rata kiri + tautan "Lihat semua" opsional.
+const SectionHeader: React.FC<{
   title: string;
-  subtitle: string;
-  coverUrl: string;
-  gradient: string;
-  actionQuery?: string;
-  djTrack?: Track;
-  playlistId?: string;
-}
+  subtitle?: string;
+  onSeeAll?: () => void;
+  action?: React.ReactNode;
+}> = ({ title, subtitle, onSeeAll, action }) => (
+  <div className="flex items-end justify-between gap-3">
+    <div className="min-w-0">
+      <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+        {title}
+      </h2>
+      {subtitle && <p className="text-xs text-white/50 truncate pt-0.5">{subtitle}</p>}
+    </div>
+    <div className="flex items-center gap-2 shrink-0">
+      {action}
+      {onSeeAll && (
+        <button
+          type="button"
+          onClick={onSeeAll}
+          className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
+        >
+          Lihat semua
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+        </button>
+      )}
+    </div>
+  </div>
+);
 
-const QUICK_PICKS: QuickPickItem[] = [
-  {
-    id: 'qp-top-global',
-    title: 'Top Global Music',
-    subtitle: 'Billboard & Hits Dunia',
-    coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&h=300&fit=crop',
-    gradient: 'from-blue-600/40 via-indigo-900/30 to-black',
-    actionQuery: 'Top Global Hits',
-  },
-  {
-    id: 'qp-top-hits',
-    title: 'Top Hits Indonesia',
-    subtitle: 'Bernadya, Sal Priadi',
-    coverUrl: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop',
-    gradient: 'from-pink-600/40 via-fuchsia-900/30 to-black',
-    actionQuery: 'Top Hits Indonesia',
-  },
-  {
-    id: 'qp-shoegaze',
-    title: 'Shoegaze',
-    subtitle: 'The Milo, Seaside, Sunlotus & more',
-    coverUrl: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=300&h=300&fit=crop',
-    gradient: 'from-fuchsia-600/40 via-purple-900/30 to-black',
-    playlistId: SHOEGAZE_INDO_PLAYLIST_ID,
-  },
-  {
-    id: 'qp-tiktok-fyp',
-    title: 'Viral TikTok FYP',
-    subtitle: 'Sound Paling Ramai 2026',
-    coverUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=300&fit=crop',
-    gradient: 'from-cyan-600/40 via-blue-900/30 to-black',
-    actionQuery: 'Viral TikTok Indonesia',
-  },
-  {
-    id: 'qp-nostalgia',
-    title: 'Nostalgia 2000-an',
-    subtitle: 'Sheila On 7, Dewa 19',
-    coverUrl: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=300&h=300&fit=crop',
-    gradient: 'from-emerald-600/40 via-teal-900/30 to-black',
-    actionQuery: 'Sheila On 7',
-  },
-  {
-    id: 'qp-galau',
-    title: 'Galau Maksimal',
-    subtitle: 'Renungan Larut Malam',
-    coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&h=300&fit=crop',
-    gradient: 'from-indigo-600/40 via-slate-900/30 to-black',
-    // v100 — buka playlist kurasi Galau, bukan pencarian.
-    playlistId: MOOD_CARD_TO_PLAYLIST['mood-galau'],
-  },
-];
-
-// Initial recommendation query pool
-const RECOMMENDATION_QUERIES = [
-  'Sheila On 7',
-  'Bernadya',
-  'Hindia',
-  'Juicy Luicy',
-  'Tulus',
-  'Nadin Amizah',
-  'Perunggu',
-  'Sal Priadi',
-  'Tenxi',
-  'Dongker',
-  'Rex Orange County',
-  'Shoegaze',
-];
-
-// v102 — kartu RADIO pola Spotify: permukaan gelap rata (konsisten
-// dengan v101: tanpa gradasi/shadow), foto besar, label "RADIO" di atas
-// foto, nama artis tebal di bawah, tombol putar hijau #1DB954.
-// Ketuk kartu = mulai radio artis itu (handleStartRadio v100).
+// Kartu radio artis: foto besar, label RADIO kecil, nama + subjudul,
+// tombol putar putih. Ketuk = mulai radio artis itu.
 const ArtistRadioCard: React.FC<{
   artist: string;
   photoUrl: string;
@@ -315,6 +216,7 @@ const ArtistRadioCard: React.FC<{
           src={photoUrl}
           alt={artist}
           loading="lazy"
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
       ) : (
@@ -322,24 +224,21 @@ const ArtistRadioCard: React.FC<{
           {artist.trim().charAt(0).toUpperCase()}
         </div>
       )}
-      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[10px] font-black tracking-widest text-white">
+      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-[10px] font-black tracking-widest text-white">
         RADIO
       </span>
-      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center transition-transform group-hover:scale-110">
+      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center transition-transform group-hover:scale-110">
         <Play className="w-5 h-5 fill-current translate-x-0.5" />
       </span>
     </div>
     <div className="p-3">
-      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">
-        {artist}
-      </h4>
+      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">{artist}</h4>
       <p className="text-xs text-white/50 truncate mt-0.5">{subtitle}</p>
     </div>
   </button>
 );
 
-// v102 — kartu "THIS IS [Artis]": label THIS IS tebal di atas foto,
-// nama artis besar di bawah. Ketuk = buka halaman artis (ArtistPage).
+// Kartu "THIS IS [Artis]": ketuk = buka halaman artis.
 const ThisIsCard: React.FC<{
   artist: string;
   photoUrl: string;
@@ -356,6 +255,7 @@ const ThisIsCard: React.FC<{
           src={photoUrl}
           alt={artist}
           loading="lazy"
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
       ) : (
@@ -363,17 +263,15 @@ const ThisIsCard: React.FC<{
           {artist.trim().charAt(0).toUpperCase()}
         </div>
       )}
-      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[10px] font-black tracking-widest text-white">
+      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 text-[10px] font-black tracking-widest text-white">
         THIS IS
       </span>
-      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center transition-transform group-hover:scale-110">
+      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center transition-transform group-hover:scale-110">
         <Play className="w-5 h-5 fill-current translate-x-0.5" />
       </span>
     </div>
     <div className="p-3">
-      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">
-        {artist}
-      </h4>
+      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">{artist}</h4>
       <p className="text-xs text-white/50 line-clamp-2 mt-0.5">
         Lagu-lagu esensial, semuanya dalam satu tempat.
       </p>
@@ -381,10 +279,9 @@ const ThisIsCard: React.FC<{
   </button>
 );
 
-// v102 — kepala seksi pola Spotify: lingkaran foto artis + baris kecil
-// ("Lainnya seperti" / "Untuk penggemar") + nama artis besar.
-// Ketuk kepala = buka halaman artis.
-const SpotifyArtistSectionHeader: React.FC<{
+// Kepala seksi artis: lingkaran foto + baris kecil + nama besar.
+// Ketuk = buka halaman artis.
+const ArtistSectionHeader: React.FC<{
   eyebrow: string;
   artist: string;
   photoUrl: string;
@@ -397,7 +294,13 @@ const SpotifyArtistSectionHeader: React.FC<{
   >
     <div className="w-12 h-12 rounded-full overflow-hidden bg-white/10 shrink-0">
       {photoUrl ? (
-        <img src={photoUrl} alt={artist} className="w-full h-full object-cover" loading="lazy" />
+        <img
+          src={photoUrl}
+          alt={artist}
+          className="w-full h-full object-cover"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+        />
       ) : (
         <div className="w-full h-full flex items-center justify-center text-white font-bold text-base uppercase">
           {artist.trim().charAt(0).toUpperCase()}
@@ -412,6 +315,120 @@ const SpotifyArtistSectionHeader: React.FC<{
     </div>
   </button>
 );
+
+// Spotlight artis (3 artis bergantian). Foto diambil dari sampul lagu
+// artis itu di katalog — foto asli, bukan stok.
+const SPOTLIGHT_ARTISTS: { artist: string; descriptor: string }[] = [
+  {
+    artist: 'Tenxi',
+    descriptor:
+      'Pelopor Hipdut asal Sidoarjo — trap modern ketemu kendang koplo. Garam & Madu, Kasih Aba-Aba, mejikuhibiniu.',
+  },
+  {
+    artist: 'Dongker',
+    descriptor:
+      'Punk rock Bandung: riff cepat, drum bertempo tinggi, balada perlawanan. Bertaruh Pada Api, Lautan Bunga Warna Merah.',
+  },
+  {
+    artist: 'Rex Orange County',
+    descriptor:
+      'Indie pop & neo-soul asal Inggris. Sunflower, Best Friend, Pluto Projector, The Shade.',
+  },
+];
+
+// Dengar Cepat: 6 campuran kurasi. Sampul dari lagu/artis aslinya di
+// katalog (coverArtist) atau lagu pembuka playlist-nya (playlistId).
+interface QuickPickItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  coverArtist?: string;
+  actionQuery?: string;
+  playlistId?: string;
+}
+
+const QUICK_PICKS: QuickPickItem[] = [
+  {
+    id: 'qp-top-global',
+    title: 'Top Global Music',
+    subtitle: 'Billboard & Hits Dunia',
+    coverArtist: 'Rex Orange County',
+    actionQuery: 'Top Global Hits',
+  },
+  {
+    id: 'qp-top-hits',
+    title: 'Top Hits Indonesia',
+    subtitle: 'Bernadya, Sal Priadi',
+    coverArtist: 'Bernadya',
+    actionQuery: 'Top Hits Indonesia',
+  },
+  {
+    id: 'qp-shoegaze',
+    title: 'Shoegaze',
+    subtitle: 'The Milo, Seaside, Sunlotus & more',
+    playlistId: SHOEGAZE_INDO_PLAYLIST_ID,
+  },
+  {
+    id: 'qp-tiktok-fyp',
+    title: 'Viral TikTok FYP',
+    subtitle: 'Sound Paling Ramai 2026',
+    coverArtist: 'Tenxi',
+    actionQuery: 'Viral TikTok Indonesia',
+  },
+  {
+    id: 'qp-nostalgia',
+    title: 'Nostalgia 2000-an',
+    subtitle: 'Sheila On 7, Dewa 19',
+    coverArtist: 'Sheila On 7',
+    actionQuery: 'Sheila On 7',
+  },
+  {
+    id: 'qp-galau',
+    title: 'Galau Maksimal',
+    subtitle: 'Renungan Larut Malam',
+    playlistId: MOOD_CARD_TO_PLAYLIST['mood-galau'],
+  },
+];
+
+// Sampul kartu Trending: artis wakil tiap seksi, dari katalog.
+const TRENDING_COVER_ARTIST: Record<string, string> = {
+  'trending-indo': 'Sal Priadi',
+  'trending-tiktok': 'Tenxi',
+  'trending-indie': 'Hindia',
+  'trending-pop': 'Bernadya',
+  'trending-rock': 'Dongker',
+  'trending-nostalgia': 'Sheila On 7',
+  'trending-galau': 'Nadin Amizah',
+  'trending-koplo': 'Naykilla',
+};
+
+// Label pendek pill mood (playlist-nya dari MOOD_CARD_TO_PLAYLIST).
+const MOOD_PILLS: { id: string; label: string }[] = [
+  { id: 'mood-santai', label: 'Santai' },
+  { id: 'mood-semangat', label: 'Semangat' },
+  { id: 'mood-galau', label: 'Galau' },
+  { id: 'mood-fokus', label: 'Fokus' },
+  { id: 'mood-pesta', label: 'Pesta' },
+  { id: 'mood-nostalgia', label: 'Nostalgia' },
+  { id: 'mood-perjalanan', label: 'Perjalanan' },
+  { id: 'mood-tidur', label: 'Tidur' },
+];
+
+// Initial recommendation query pool
+const RECOMMENDATION_QUERIES = [
+  'Sheila On 7',
+  'Bernadya',
+  'Hindia',
+  'Juicy Luicy',
+  'Tulus',
+  'Nadin Amizah',
+  'Perunggu',
+  'Sal Priadi',
+  'Tenxi',
+  'Dongker',
+  'Rex Orange County',
+  'Shoegaze',
+];
 
 export const HomePage: React.FC<HomePageProps> = ({
   onSelectTrack,
@@ -435,17 +452,13 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [activeRecommendationQuery, setActiveRecommendationQuery] = useState('Top Hits Indonesia');
   const [recommendationSubtitle, setRecommendationSubtitle] = useState('Berdasarkan selera musikmu & lagu teratas');
 
-  // v85 — Daftar rekomendasi viral format baris (25 lagu) di atas Genre.
-  // Seed harian: daftar stabil seharian, berganti tiap hari; tombol Acak
-  // mengacak ulang kapan saja. Pool-nya lagu viral terverifikasi
-  // (src/data/recommendedTracks.ts), jadi tanpa loading/fetch.
+  // Daftar rekomendasi viral format baris (25 lagu). Seed harian: daftar
+  // stabil seharian, berganti tiap hari; tombol Acak mengacak ulang.
   const [recListSeed, setRecListSeed] = useState<number>(() => {
     const d = new Date();
     return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
   });
   const recommendedListTracks = useMemo(() => {
-    // Fisher-Yates dengan PRNG mulberry32 (seeded) supaya hasilnya stabil
-    // untuk seed yang sama.
     let s = recListSeed || 1;
     const rand = () => {
       s |= 0;
@@ -461,7 +474,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
     return arr.slice(0, RECOMMENDED_SHOW_COUNT);
   }, [recListSeed]);
-  // v102 — filter pill ala Spotify + katalog untuk seksi artis.
+
   const [homeFilter, setHomeFilter] = useState<HomeFilter>('semua');
   const catalog = useMemo(
     () => (allTracks && allTracks.length > 0 ? allTracks : BUILT_IN_TRACKS),
@@ -469,8 +482,53 @@ export const HomePage: React.FC<HomePageProps> = ({
   );
   const showSection = (tag: HomeFilter) => homeFilter === 'semua' || homeFilter === tag;
 
-  // v102 — data seksi artis: anchor + foto + artis mirip (dihitung dari
-  // katalog, bukan hardcode — kecuali nama anchor-nya).
+  // Sampul playlist = sampul lagu pertamanya yang punya sampul.
+  const trackLookup = useMemo(() => {
+    const map = new Map<string, Track>();
+    for (const t of [...catalog, ...MOOD_TRACKS, ...GENRE_TRACKS, ...SHOEGAZE_INDO_TRACKS]) {
+      if (!map.has(t.id)) map.set(t.id, t);
+    }
+    return map;
+  }, [catalog]);
+
+  const playlistCover = (playlistId?: string): string => {
+    if (!playlistId) return '';
+    const pl = [...MOOD_PLAYLISTS, ...GENRE_PLAYLISTS, SHOEGAZE_INDO_PLAYLIST].find(
+      (p) => p.id === playlistId
+    );
+    if (!pl) return '';
+    for (const id of pl.trackIds) {
+      const t = trackLookup.get(id);
+      if (t?.coverUrl) return t.coverUrl;
+    }
+    return '';
+  };
+
+  // Dengar Lagi: riwayat putar terakhir dari penyimpanan lokal; kalau
+  // belum ada riwayat, pakai pool rekomendasi viral.
+  const [recentTracks, setRecentTracks] = useState<Track[]>([]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('mallsound_recently_played');
+      if (saved) {
+        const history: Track[] = JSON.parse(saved);
+        if (Array.isArray(history)) {
+          const seen = new Set<string>();
+          const deduped = history.filter((t) => {
+            if (!t || !t.id || seen.has(t.id)) return false;
+            seen.add(t.id);
+            return true;
+          });
+          setRecentTracks(deduped.slice(0, 12));
+        }
+      }
+    } catch (err) {
+      console.warn('Gagal membaca riwayat putar:', err);
+    }
+  }, []);
+  const listenAgainTracks = recentTracks.length > 0 ? recentTracks : recommendedListTracks.slice(0, 12);
+
+  // Data seksi artis: anchor + foto + artis mirip (dari katalog).
   const spotifySections = useMemo(() => {
     const build = (anchor: string, similarCount: number) => {
       const tracks = artistTracksOf(catalog, anchor);
@@ -489,8 +547,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, [catalog]);
 
-  // v102 — mulai radio artis: pakai lagu teratas artis itu sebagai seed
-  // handleStartRadio (v100: antrean se-artis dulu, lalu se-genre).
+  // Mulai radio artis: lagu teratas artis itu sebagai seed.
   const startArtistRadio = (artistName: string) => {
     const tracks = artistTracksOf(catalog, artistName);
     const seed = tracks[0];
@@ -499,9 +556,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     else onSelectTrack(seed, tracks);
   };
 
-  // v102 — buka halaman artis kalau artis itu punya lagu di katalog;
-  // kalau tidak ada (mis. Perunggu — 0 lagu katalog), jatuh ke pencarian
-  // seperti perilaku lama, supaya halamannya tidak kosong.
+  // Buka halaman artis kalau artis itu punya lagu di katalog; kalau
+  // tidak, jatuh ke pencarian supaya halamannya tidak kosong.
   const openArtistPage = (artistName: string, fallbackQuery?: string) => {
     if (artistTracksOf(catalog, artistName).length > 0 && onOpenArtist) {
       onOpenArtist(artistName);
@@ -510,15 +566,14 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
-  // Hero Spotlight Slider State
+  // Spotlight rotation
   const [activeSlide, setActiveSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const slideTimerRef = useRef<number | null>(null);
 
   const greeting = getGreeting();
 
-  // Play an artist's tracks immediately instead of only opening search.
-  // Falls back to the search page when the catalog returns nothing.
+  // Putar lagu artis langsung; jatuh ke pencarian kalau katalog kosong.
   const playArtistNow = async (query: string) => {
     try {
       const res = await searchCatalogWithMeta(query, 6);
@@ -533,11 +588,11 @@ export const HomePage: React.FC<HomePageProps> = ({
     onNavigateToSearch(query);
   };
 
-  // Auto-rotate Hero Spotlight every 6.5 seconds
+  // Auto-rotate spotlight every 6.5 seconds
   useEffect(() => {
     if (isHovered) return;
     slideTimerRef.current = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % 3);
+      setActiveSlide((prev) => (prev + 1) % SPOTLIGHT_ARTISTS.length);
     }, 6500);
 
     return () => {
@@ -545,13 +600,12 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, [isHovered]);
 
-  // Load diverse, history-aware recommendations (Never just one artist!)
+  // Load diverse, history-aware recommendations (never just one artist)
   const loadDiverseRecommendations = async () => {
     setIsLoadingRecommendations(true);
     setIsRefreshingRecs(true);
 
     try {
-      // 1. Check user listening history from localStorage
       let topArtists: string[] = [];
       try {
         const saved = localStorage.getItem('mallsound_recently_played');
@@ -575,7 +629,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         console.warn('Failed to parse listening history:', err);
       }
 
-      // 2. Build multi-query streams
       const queryList: string[] = [];
       if (topArtists.length >= 2) {
         queryList.push(topArtists[0]);
@@ -602,14 +655,12 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       setActiveRecommendationQuery(queryList[0] || 'Top Hits Indonesia');
 
-      // 3. Fetch each query stream in parallel
       const streamResults = await Promise.all(
         queryList.map((q) =>
           searchCatalogWithMeta(q, 6).catch(() => ({ tracks: [] as Track[] }))
         )
       );
 
-      // 4. Round-Robin Interleave + STRICT ARTIST DIVERSITY (Max 1 song per primary artist!)
       const seenPrimaryArtists = new Set<string>();
       const seenTrackIds = new Set<string>();
       const diverseList: Track[] = [];
@@ -621,7 +672,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           if (!t) continue;
           if (seenTrackIds.has(t.id)) continue;
 
-          // Normalize primary artist so collaborations don't duplicate (e.g. Tenxi & Jemsii vs dia & Tenxi)
           const primary = (t.artist || '')
             .toLowerCase()
             .split(/[&,x\/+]/)[0]
@@ -638,7 +688,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         if (diverseList.length >= 6) break;
       }
 
-      // Fallback relaxation if less than 6 found
       if (diverseList.length < 6) {
         for (const res of streamResults) {
           for (const t of res.tracks) {
@@ -663,12 +712,10 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
-  // Initial load
   useEffect(() => {
     loadDiverseRecommendations();
   }, []);
 
-  // Separate Indonesian artists and global artists
   const indonesianArtists = GLOBAL_ARTISTS.filter(
     (artist: ArtistItem) =>
       artist.isIndonesian ||
@@ -677,61 +724,47 @@ export const HomePage: React.FC<HomePageProps> = ({
       artist.category === 'Populer Indonesia'
   ).slice(0, 12);
 
-  return (
-    <div className="min-h-full pb-36 space-y-8 text-white animate-fade-in">
-      {/* =====================================================================
-          1. DYNAMIC GREETING & STATUS BAR (VIP Atmosphere)
-      ===================================================================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-white/10 p-0.5 shrink-0">
-            <div className="w-full h-full bg-neutral-950 rounded-[14px] flex items-center justify-center text-xl">
-              {greeting.icon}
-            </div>
-          </div>
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2">
-              {greeting.text}, Pendengar
-            </h1>
-            <div className="flex items-center gap-2 text-xs text-white/50 pt-0.5 flex-wrap">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-semibold text-emerald-300">MallSound</span>
-              <span className="text-white/30">•</span>
-              <span className="text-white/70">{greeting.subtext}</span>
-            </div>
-          </div>
-        </div>
+  const spotlight = SPOTLIGHT_ARTISTS[activeSlide];
+  const spotlightPhoto = artistPhotoOf(catalog, spotlight.artist);
 
-        {/* Quick Mode Switcher & Guide */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+  return (
+    <div className="min-h-full pb-36 space-y-10 text-white animate-fade-in">
+      {/* =====================================================================
+          1. SAPAAN + tombol ikon DJ / Panduan
+      ===================================================================== */}
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <h1 className="font-display text-3xl sm:text-4xl font-black text-white tracking-tight">
+          {greeting}
+        </h1>
+        <div className="flex items-center gap-2 shrink-0">
           {onNavigateToDJ && (
             <button
               type="button"
               onClick={onNavigateToDJ}
-              className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-xs sm:text-sm font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap leading-none shrink-0"
+              className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+              aria-label="Menu DJ"
+              title="Menu DJ"
             >
-              <Disc3 className="w-4 h-4 text-violet-400 animate-spin shrink-0" />
-              <span>Buka Menu DJ 🎛️</span>
+              <Disc3 className="w-5 h-5" />
             </button>
           )}
-
           <button
             type="button"
             onClick={() => setShowGuideModal(true)}
-            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-xs sm:text-sm font-bold hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap leading-none shrink-0"
+            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+            aria-label="Panduan putar latar belakang"
+            title="Panduan"
           >
-            <HelpCircle className="w-4 h-4 text-sky-400 shrink-0" />
-            <span>Buka Menu Panduan 📖</span>
+            <HelpCircle className="w-5 h-5" />
           </button>
         </div>
       </div>
 
       {/* =====================================================================
-          2. PILL FILTER ALA SPOTIFY (v102) — Semua / Musik / Playlist /
-          Artis / Radio. Pill aktif hijau #1DB954; ketuk pill memfilter
-          seksi Beranda yang tampil (bukan pill mati).
+          2. PILL FILTER — Semua / Musik / Playlist / Artis / Radio.
+          Pill aktif putih; ketuk pill menyaring seksi yang tampil.
       ===================================================================== */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mt-4">
         {HOME_FILTERS.map((f) => {
           const isActive = homeFilter === f.id;
           return (
@@ -739,10 +772,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={f.id}
               type="button"
               onClick={() => setHomeFilter(f.id)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#1DB954] text-black scale-105'
-                  : 'bg-white/[0.06] hover:bg-white/[0.12] text-white/70 hover:text-white border border-white/10'
+                  ? 'bg-white text-black'
+                  : 'bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white'
               }`}
             >
               {f.label}
@@ -752,384 +785,203 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* =====================================================================
-          3. SPOTIFY-STYLE "DENGAR CEPAT" (6-Item Quick-Picks Grid)
+          3. DENGAR CEPAT — 6 campuran kurasi, sampul asli dari katalog.
+          Ketuk kartu playlist = buka daftar lagunya; kartu pencarian =
+          buka hasil pencarian (perilaku lama dipertahankan).
       ===================================================================== */}
-      <section className={`space-y-3 ${showSection('playlist') ? '' : 'hidden'}`}>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
-          {QUICK_PICKS.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => {
-                if (item.playlistId && onOpenPlaylist) {
-                  onOpenPlaylist(item.playlistId);
-                } else if (item.djTrack) {
-                  onSelectTrack(item.djTrack, DJ_INDO_TRACKS);
-                } else if (item.actionQuery) {
-                  onNavigateToSearch(item.actionQuery);
-                }
-              }}
-              className={`group relative flex items-center justify-between rounded-2xl p-2 sm:p-2.5 bg-white/5 border border-white/10 hover:border-white/30 backdrop-blur-md cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] overflow-hidden`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10 relative">
-                  <img
-                    src={item.coverUrl}
+      <section className={showSection('playlist') ? '' : 'hidden'}>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          {QUICK_PICKS.map((item) => {
+            const cover = item.playlistId
+              ? playlistCover(item.playlistId)
+              : artistPhotoOf(catalog, item.coverArtist ?? '');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.playlistId && onOpenPlaylist) {
+                    onOpenPlaylist(item.playlistId);
+                  } else if (item.actionQuery) {
+                    onNavigateToSearch(item.actionQuery);
+                  }
+                }}
+                className="group flex items-stretch text-left rounded-2xl bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/[0.08] active:scale-[0.98] transition-all cursor-pointer overflow-hidden"
+              >
+                <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 bg-neutral-900">
+                  <ResilientCoverImage
+                    src={cover}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    loading="lazy"
+                    className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="min-w-0 pr-1">
-                  <h4 className="font-display font-bold text-xs sm:text-sm text-white group-hover:text-violet-200 transition-colors truncate">
+                <div className="min-w-0 flex flex-col justify-center px-3 py-2">
+                  <h4 className="font-display font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-2">
                     {item.title}
                   </h4>
-                  <p className="text-[11px] text-white/60 truncate mt-0.5">
-                    {item.subtitle}
-                  </p>
+                  <p className="text-[11px] text-white/50 truncate mt-0.5">{item.subtitle}</p>
                 </div>
-              </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-              {/* Floating Instant Play Button */}
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-black flex items-center justify-center shrink-0 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-2 transition-all duration-200 mr-1.5">
-                <Play className="w-4 h-4 fill-current translate-x-0.5 text-black" />
-              </div>
-            </div>
+      {/* =====================================================================
+          4. PILL MOOD — ketuk = buka playlist mood kurasi.
+      ===================================================================== */}
+      <section className={showSection('playlist') ? '-mt-6' : 'hidden'}>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {MOOD_PILLS.map((mood) => (
+            <button
+              key={mood.id}
+              type="button"
+              onClick={() => {
+                const playlistId = MOOD_CARD_TO_PLAYLIST[mood.id];
+                if (playlistId && onOpenPlaylist) onOpenPlaylist(playlistId);
+              }}
+              className="px-4 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
+            >
+              {mood.label}
+            </button>
           ))}
         </div>
       </section>
 
       {/* =====================================================================
-          4. CINEMATIC SPOTLIGHT BILLBOARD (3-Slide Interactive Showcase)
+          5. DENGAR LAGI — riwayat putar terakhir (atau pool viral).
+          Ketuk ubin = putar lagunya.
+      ===================================================================== */}
+      <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
+        <SectionHeader
+          title="Dengar lagi"
+          subtitle={recentTracks.length > 0 ? 'Terakhir kamu putar' : 'Pilihan buat mulai dengar'}
+        />
+        <div className="flex items-start gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
+          {listenAgainTracks.map((track) => {
+            const isCurrent = currentTrack?.id === track.id;
+            const isCurrentlyPlaying = isCurrent && isPlaying;
+            return (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => onSelectTrack(track, listenAgainTracks)}
+                className="group snap-start shrink-0 w-32 sm:w-36 text-left cursor-pointer"
+              >
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-900 border border-white/10">
+                  <ResilientCoverImage
+                    src={track.coverUrl}
+                    alt={track.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  {isCurrent && (
+                    <span className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-white text-black flex items-center justify-center">
+                      {isCurrentlyPlaying ? (
+                        <Pause className="w-4 h-4 fill-current" />
+                      ) : (
+                        <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                      )}
+                    </span>
+                  )}
+                </div>
+                <h4
+                  className={`mt-2 text-sm font-semibold truncate ${
+                    isCurrent ? 'text-white' : 'text-white/90'
+                  }`}
+                >
+                  {track.title}
+                </h4>
+                <p className="text-xs text-white/50 truncate mt-0.5">{track.artist}</p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          6. SPOTLIGHT ARTIS — satu kartu bersih, 3 artis bergantian,
+          foto asli dari katalog. Tanpa lencana berisik / klaim palsu.
       ===================================================================== */}
       <section
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`relative overflow-hidden rounded-3xl border border-white/15 transition-all duration-500 bg-neutral-950 ${
-          showSection('artis') ? '' : 'hidden'
-        }`}
+        className={showSection('artis') ? '' : 'hidden'}
       >
-        {/* ===================== SLIDE 0: TENXI ===================== */}
-        {activeSlide === 0 && (
-          <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-              {/* Left Column: Headline & Action */}
-              <div className="max-w-2xl space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-violet-500 text-white">
-                    <Flame className="w-3.5 h-3.5" /> SPOTLIGHT ARTIS #1
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
-                    ⚡ PELOPOR HIPDUT
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono text-cyan-300 bg-cyan-500/20 border border-cyan-500/30">
-                    Sidoarjo Trap Koplo
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
-                    Tenxi{' '}
-                    <span className="text-violet-300">
-                      (Hipdut & Trap Koplo)
-                    </span>
-                  </h2>
-                  <p className="text-white/70 text-sm sm:text-base leading-relaxed max-w-xl">
-                    Joan Pasha Syahputra (Tenxi) asal Sidoarjo — pelopor fenomena genre Hipdut yang menggabungkan trap modern dengan kendang koplo nusantara. Populer lewat anthem viral Garam & Madu (Sakit Dadaku), Kasih Aba-Aba, hingga mejikuhibiniu.
-                  </p>
-                </div>
-
-                {/* Actions */}
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => playArtistNow('Tenxi')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-violet-500 hover:bg-violet-600 text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <Play className="w-5 h-5 fill-current" />
-                    <span>Putar Lagu Tenxi</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => playArtistNow('Tenxi Garam dan Madu')}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-white/15 hover:border-white/30 backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <Music className="w-4 h-4 text-violet-400" />
-                    <span>Garam & Madu 🍯</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Column: 3D Rotating Vinyl Artwork */}
-              <div className="relative shrink-0 flex items-center justify-center mx-auto md:mx-0">
-                <div
-                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
-                    isPlaying ? 'animate-spin-slow' : ''
-                  }`}
+        <div
+          key={spotlight.artist}
+          className="rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-8 animate-fade-in"
+        >
+          <div className="flex items-center gap-5 sm:gap-8">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-black tracking-[0.2em] text-white/50 uppercase">
+                Spotlight Artis
+              </p>
+              <h2 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-white mt-2 leading-tight">
+                {spotlight.artist}
+              </h2>
+              <p className="text-sm sm:text-base text-white/65 leading-relaxed mt-2 line-clamp-3 max-w-xl">
+                {spotlight.descriptor}
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5 mt-5">
+                <button
+                  type="button"
+                  onClick={() => playArtistNow(spotlight.artist)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/85 active:scale-95 transition-all cursor-pointer"
                 >
-                  <div className="absolute inset-3 rounded-full border border-white/10 pointer-events-none" />
-                  <div className="absolute inset-7 rounded-full border border-white/5 pointer-events-none" />
-                  <div className="absolute inset-11 rounded-full border border-white/10 pointer-events-none" />
-
-                  {/* Center Label */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20">
-                    <img
-                      src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&h=300&fit=crop"
-                      alt="Tenxi"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="w-3.5 h-3.5 rounded-full bg-neutral-900 border border-white/30 absolute z-10" />
-                </div>
-
-                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-cyan-300">
-                  <Activity className="w-3.5 h-3.5 animate-pulse" />
-                  <span>320kbps Hipdut</span>
-                </div>
+                  <Play className="w-4 h-4 fill-current" />
+                  Putar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openArtistPage(spotlight.artist)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-white font-semibold text-sm active:scale-95 transition-all cursor-pointer"
+                >
+                  Halaman Artis
+                </button>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ===================== SLIDE 1: DONGKER ===================== */}
-        {activeSlide === 1 && (
-          <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-              <div className="max-w-2xl space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-red-500 text-white">
-                    <Zap className="w-3.5 h-3.5" /> SPOTLIGHT BAND #2
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">
-                    ⚡ PUNK ROCK BANDUNG
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono text-amber-300 bg-amber-500/20 border border-amber-500/30">
-                    Distorsi & Katarsis
-                  </span>
+            <div className="shrink-0 w-32 h-32 sm:w-48 sm:h-48 rounded-3xl overflow-hidden bg-neutral-900 border border-white/10">
+              {spotlightPhoto ? (
+                <img
+                  src={spotlightPhoto}
+                  alt={spotlight.artist}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-5xl font-black text-white/40">
+                  {spotlight.artist.trim().charAt(0).toUpperCase()}
                 </div>
-
-                <div className="space-y-2">
-                  <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
-                    Dongker{' '}
-                    <span className="text-red-300">
-                      (Balada Api & Distorsi Mentah)
-                    </span>
-                  </h2>
-                  <p className="text-white/70 text-sm sm:text-base leading-relaxed max-w-xl">
-                    Kuartet punk rock eksplosif asal Bandung dengan riff gitar berenergi tinggi, ketukan drum bertempo cepat, serta lirik balada perlawanan penuh emosi. Dikenal lewat Bertaruh Pada Api, Lautan Bunga Warna Merah, dan Tuhan di Reruntuh Kota.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToSearch('Dongker')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <Play className="w-5 h-5 fill-current" />
-                    <span>Putar Lagu Dongker</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToSearch('Dongker Bertaruh Pada Api')}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-white/15 hover:border-white/30 backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <Flame className="w-4 h-4 text-red-300" />
-                    <span>Bertaruh Pada Api 🔥</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Column: 3D Rotating Vinyl Artwork */}
-              <div className="relative shrink-0 flex items-center justify-center mx-auto md:mx-0">
-                <div
-                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
-                    isPlaying ? 'animate-spin-slow' : ''
-                  }`}
-                >
-                  <div className="absolute inset-3 rounded-full border border-white/10 pointer-events-none" />
-                  <div className="absolute inset-7 rounded-full border border-white/5 pointer-events-none" />
-                  <div className="absolute inset-11 rounded-full border border-white/10 pointer-events-none" />
-
-                  {/* Center Label */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20">
-                    <img
-                      src="https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?w=300&h=300&fit=crop"
-                      alt="Dongker"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="w-3.5 h-3.5 rounded-full bg-neutral-900 border border-white/30 absolute z-10" />
-                </div>
-
-                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-red-400">
-                  <Activity className="w-3.5 h-3.5 animate-pulse" />
-                  <span>Raw Punk 24-bit</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
-        )}
-
-        {/* ===================== SLIDE 2: REX ORANGE COUNTY ===================== */}
-        {activeSlide === 2 && (
-          <div className="relative p-6 sm:p-10 lg:p-12 bg-white/5 animate-fade-in">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-              <div className="max-w-2xl space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-white">
-                    <Sparkles className="w-3.5 h-3.5" /> SPOTLIGHT GLOBAL #3
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    🌻 INDIE POP & NEO-SOUL
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono text-yellow-200 bg-yellow-500/10 border border-yellow-500/20">
-                    Lo-Fi Horns & Jazz
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
-                    Rex Orange County{' '}
-                    <span className="text-amber-300">
-                      (Harmoni Manis & Romansa Hangat)
-                    </span>
-                  </h2>
-                  <p className="text-white/70 text-sm sm:text-base leading-relaxed max-w-xl">
-                    Penyanyi & multi-instrumentalis asal Inggris (Alexander O'Connor) dengan vokal soulful hangat, piano jazzy ceria, dan lirik cinta personal. Terkenal di seluruh dunia lewat hits abadi Sunflower, Best Friend, Pluto Projector, hingga The Shade.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToSearch('Rex Orange County')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <Play className="w-5 h-5 fill-current" />
-                    <span>Putar Rex Orange County</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToSearch('Rex Orange County Sunflower')}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-white/15 hover:border-white/30 backdrop-blur-md hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <Sparkles className="w-4 h-4 text-yellow-300" />
-                    <span>Sunflower 🌻</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Column: 3D Rotating Vinyl Artwork */}
-              <div className="relative shrink-0 flex items-center justify-center mx-auto md:mx-0">
-                <div
-                  className={`w-40 h-40 sm:w-52 sm:h-52 rounded-full border-4 border-neutral-900 bg-neutral-950 relative flex items-center justify-center ${
-                    isPlaying ? 'animate-spin-slow' : ''
-                  }`}
-                >
-                  <div className="absolute inset-3 rounded-full border border-white/10 pointer-events-none" />
-                  <div className="absolute inset-7 rounded-full border border-white/5 pointer-events-none" />
-                  <div className="absolute inset-11 rounded-full border border-white/10 pointer-events-none" />
-
-                  {/* Center Label */}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20">
-                    <img
-                      src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=300&fit=crop"
-                      alt="Rex Orange County"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="w-3.5 h-3.5 rounded-full bg-neutral-900 border border-white/30 absolute z-10" />
-                </div>
-
-                <div className="absolute -bottom-3 -right-2 px-3 py-1.5 rounded-2xl bg-neutral-900/90 border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-xs font-mono text-amber-300">
-                  <Activity className="w-3.5 h-3.5 animate-pulse" />
-                  <span>Bedroom Pop 24-bit</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ===================== SLIDE NAVIGATION CONTROLS ===================== */}
-        <div className="px-6 sm:px-10 py-3 bg-neutral-900/90 border-t border-white/10 flex items-center justify-between gap-3">
-          {/* Slide Selector Pills — lebar sama rata, satu baris, tidak membungkus */}
-          <div className="flex flex-1 items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => setActiveSlide(0)}
-              className={`flex-1 min-w-0 flex items-center justify-center px-2 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeSlide === 0
-                  ? 'bg-violet-500 text-white'
-                  : 'bg-white/5 hover:bg-white/10 text-white/50'
-              }`}
-            >
-              <span className="truncate">⚡ 1. Tenxi</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSlide(1)}
-              className={`flex-1 min-w-0 flex items-center justify-center px-2 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeSlide === 1
-                  ? 'bg-red-500 text-white'
-                  : 'bg-white/5 hover:bg-white/10 text-white/50'
-              }`}
-            >
-              <span className="truncate">🎸 2. Dongker</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSlide(2)}
-              className={`flex-1 min-w-0 flex items-center justify-center px-2 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeSlide === 2
-                  ? 'bg-amber-500 text-white'
-                  : 'bg-white/5 hover:bg-white/10 text-white/50'
-              }`}
-            >
-              <span className="truncate">🌻 3. Rex Orange County</span>
-            </button>
-          </div>
-
-          {/* Prev / Next Arrows */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveSlide((prev) => (prev - 1 + 3) % 3)}
-              className="p-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white transition-colors cursor-pointer"
-              title="Slide sebelumnya"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSlide((prev) => (prev + 1) % 3)}
-              className="p-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white transition-colors cursor-pointer"
-              title="Slide berikutnya"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+          <div className="flex items-center gap-1.5 mt-6">
+            {SPOTLIGHT_ARTISTS.map((s, idx) => (
+              <button
+                key={s.artist}
+                type="button"
+                onClick={() => setActiveSlide(idx)}
+                aria-label={`Spotlight ${s.artist}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  idx === activeSlide ? 'w-6 bg-white' : 'w-1.5 bg-white/25 hover:bg-white/50'
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          4b. 🎧 LAINNYA SEPERTI DONGKER — v102, pola Spotify
-          Baris kartu RADIO horizontal (foto + label RADIO + nama artis).
-          Ketuk kartu = mulai radio artis itu (handleStartRadio v100).
-          Kepala seksi ketuk = buka halaman artis.
+          7. LAINNYA SEPERTI DONGKER — kartu radio horizontal.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('radio') ? '' : 'hidden'}`}>
-        <SpotifyArtistSectionHeader
+        <ArtistSectionHeader
           eyebrow="Lainnya seperti"
           artist="Dongker"
           photoUrl={spotifySections.dongker.photo}
           onOpen={() => openArtistPage('Dongker')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
           <ArtistRadioCard
             artist="Dongker"
             photoUrl={spotifySections.dongker.photo}
@@ -1149,16 +1001,16 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          4c. 🎧 LAINNYA SEPERTI TENXI — v102, pola Spotify
+          8. LAINNYA SEPERTI TENXI
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('radio') ? '' : 'hidden'}`}>
-        <SpotifyArtistSectionHeader
+        <ArtistSectionHeader
           eyebrow="Lainnya seperti"
           artist="Tenxi"
           photoUrl={spotifySections.tenxi.photo}
           onOpen={() => openArtistPage('Tenxi')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
           <ArtistRadioCard
             artist="Tenxi"
             photoUrl={spotifySections.tenxi.photo}
@@ -1178,17 +1030,16 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          4d. ❤️ UNTUK PENGGEMAR SHEILA ON 7 — v102, pola Spotify
-          Kartu "THIS IS" (ketuk = buka halaman artis) + kartu RADIO.
+          9. UNTUK PENGGEMAR SHEILA ON 7 — THIS IS + radio.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
-        <SpotifyArtistSectionHeader
+        <ArtistSectionHeader
           eyebrow="Untuk penggemar"
           artist="Sheila On 7"
           photoUrl={spotifySections.sheila.photo}
           onOpen={() => openArtistPage('Sheila On 7')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
           <ThisIsCard
             artist="Sheila On 7"
             photoUrl={spotifySections.sheila.photo}
@@ -1213,16 +1064,16 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          4e. ❤️ UNTUK PENGGEMAR THE MILO — v102, pola Spotify
+          10. UNTUK PENGGEMAR THE MILO — THIS IS + radio.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
-        <SpotifyArtistSectionHeader
+        <ArtistSectionHeader
           eyebrow="Untuk penggemar"
           artist="The Milo"
           photoUrl={spotifySections.milo.photo}
           onOpen={() => openArtistPage('The Milo')}
         />
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
           <ThisIsCard
             artist="The Milo"
             photoUrl={spotifySections.milo.photo}
@@ -1247,74 +1098,57 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          5. 🔥 TRENDING / VIRAL (Enhanced Interactive Cards)
+          11. TRENDING & VIRAL — kartu sampul asli, ketuk = pencarian.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🔥</span>
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-              Trending & Viral Hari Ini
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigateToSearch('Top Hits Indonesia')}
-            className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
-          >
-            Lihat Semua
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
-        {/* Horizontal Scroll Cards with Live Ambient Soundwave */}
-        <div className="flex items-center gap-4 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x snap-mandatory">
-          {TRENDING_SECTIONS.map((section: TrendingSection) => (
-            <div
-              key={section.id}
-              onClick={() => onNavigateToSearch(section.query)}
-              className={`group relative snap-start shrink-0 w-64 sm:w-72 p-5 rounded-3xl bg-white/5 cursor-pointer border border-white/15 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 overflow-hidden`}
-            >
-              <div className="absolute inset-0 bg-black/15 group-hover:bg-transparent transition-colors" />
-
-              <div className="relative z-10 flex flex-col justify-between h-34">
-                <div className="flex items-start justify-between">
-                  <span className="text-3xl ">{section.icon}</span>
-                  <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200">
-                    <Play className="w-4 h-4 text-white fill-current translate-x-0.5" />
-                  </div>
+        <SectionHeader
+          title="Trending & Viral"
+          onSeeAll={() => onNavigateToSearch('Top Hits Indonesia')}
+        />
+        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none snap-x">
+          {TRENDING_SECTIONS.map((section, idx) => {
+            const cover =
+              artistPhotoOf(catalog, TRENDING_COVER_ARTIST[section.id] ?? '') ||
+              RECOMMENDED_POOL[idx % RECOMMENDED_POOL.length]?.coverUrl ||
+              '';
+            return (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => onNavigateToSearch(section.query)}
+                className="group snap-start shrink-0 w-56 sm:w-64 text-left rounded-3xl bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/[0.08] active:scale-[0.98] transition-all cursor-pointer overflow-hidden"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-900">
+                  <ResilientCoverImage
+                    src={cover}
+                    alt={section.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center transition-transform group-hover:scale-110">
+                    <Play className="w-5 h-5 fill-current translate-x-0.5" />
+                  </span>
                 </div>
-
-                <div>
-                  <h3 className="font-display font-bold text-lg text-white group-hover:text-amber-200 transition-colors ">
+                <div className="p-4">
+                  <h3 className="font-display font-bold text-base text-white truncate">
                     {section.title}
                   </h3>
-                  <p className="text-xs text-white/80 line-clamp-1 mt-0.5">
-                    {section.subtitle}
-                  </p>
+                  <p className="text-xs text-white/50 line-clamp-2 mt-1">{section.subtitle}</p>
                 </div>
-              </div>
-            </div>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 
       {/* =====================================================================
-          6. ✨ REKOMENDASI UNTUKMU
+          12. REKOMENDASI UNTUKMU — 6 kartu lagu, sampul asli.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">✨</span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Rekomendasi Untukmu
-              </h2>
-            </div>
-            <p className="text-xs text-white/50 truncate pt-0.5">
-              {recommendationSubtitle}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
+        <SectionHeader
+          title="Rekomendasi untukmu"
+          subtitle={recommendationSubtitle}
+          onSeeAll={() => onNavigateToSearch(activeRecommendationQuery)}
+          action={
             <button
               type="button"
               onClick={() => loadDiverseRecommendations()}
@@ -1322,27 +1156,18 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-xs font-semibold text-white/70 hover:text-white transition-all cursor-pointer disabled:opacity-50"
               title="Acak rekomendasi baru"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingRecs ? 'animate-spin text-violet-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingRecs ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Acak</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigateToSearch(activeRecommendationQuery)}
-              className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
-            >
-              Lihat Semua
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-        </div>
+          }
+        />
 
-        {/* Track Grid or Skeletons */}
         {isLoadingRecommendations ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={`rec-skeleton-${idx}`}
-                className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3.5 space-y-3 animate-pulse"
+                className="bg-white/5 border border-white/10 rounded-2xl p-3 space-y-3 animate-pulse"
               >
                 <div className="aspect-square w-full rounded-xl bg-white/10" />
                 <div className="h-4 bg-white/10 rounded-md w-3/4" />
@@ -1361,88 +1186,71 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div
                   key={track.id}
                   onClick={() => onSelectTrack(track, recommendedTracks)}
-                  className={`group relative bg-white/[0.04] hover:bg-white/[0.09] backdrop-blur-md border rounded-2xl p-3 sm:p-3.5 transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+                  className={`group relative bg-white/[0.04] hover:bg-white/[0.08] border rounded-2xl p-3 transition-all duration-200 cursor-pointer ${
                     isCurrent
-                      ? 'border-violet-500/60 ring-1 ring-violet-500/30'
-                      : 'border-white/10 hover:border-white/20 hover:scale-[1.02]'
+                      ? 'border-white/40'
+                      : 'border-white/10 hover:border-white/20'
                   }`}
                 >
-                  <div>
-                    {/* Cover Art with Overlay Actions */}
-                    <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-neutral-900">
-                      <ResilientCoverImage
-                        src={track.coverUrl}
-                        alt={track.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-
-                      {/* Play Button Overlay */}
-                      <div
-                        className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center transition-opacity duration-200 ${
-                          isCurrentlyPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                        }`}
-                      >
-                        <div className="w-11 h-11 rounded-full bg-violet-500 text-white flex items-center justify-center transform group-hover:scale-110 active:scale-95 transition-transform">
-                          {isCurrentlyPlaying ? (
-                            <Pause className="w-5 h-5 fill-current" />
-                          ) : (
-                            <Play className="w-5 h-5 fill-current translate-x-0.5" />
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Like Button (Top Right) */}
-                      <button
-                        onClick={(e) => onToggleLike(track, e)}
-                        className={`absolute top-2 right-2 p-1.5 rounded-full backdrop-blur-md transition-all ${
-                          liked
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-black/50 text-white/80 opacity-0 group-hover:opacity-100 hover:text-rose-400 hover:bg-black/70'
-                        }`}
-                        title={liked ? 'Hapus dari Favorit' : 'Sukai lagu ini'}
-                      >
-                        <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-current' : ''}`} />
-                      </button>
-
-                      {/* Duration Badge (Bottom Right) */}
-                      <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono text-white/90">
-                        {formatDuration(track.durationSec)}
+                  <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-neutral-900">
+                    <ResilientCoverImage
+                      src={track.coverUrl}
+                      alt={track.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div
+                      className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-200 ${
+                        isCurrentlyPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      }`}
+                    >
+                      <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center">
+                        {isCurrentlyPlaying ? (
+                          <Pause className="w-5 h-5 fill-current" />
+                        ) : (
+                          <Play className="w-5 h-5 fill-current translate-x-0.5" />
+                        )}
                       </div>
                     </div>
-
-                    {/* Meta: Title & Artist with 3 dots */}
-                    <div className="mt-3 flex items-start justify-between gap-1.5">
-                      <div className="min-w-0 flex-1">
-                        <h4
-                          className={`font-semibold text-sm truncate leading-snug ${
-                            isCurrent ? 'text-violet-400 font-bold' : 'text-white group-hover:text-violet-300'
-                          }`}
-                          title={track.title}
-                        >
-                          {track.title}
-                        </h4>
-                        <p className="text-xs text-white/60 truncate mt-0.5" title={track.artist}>
-                          {track.artist}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenActions?.(track, e);
-                        }}
-                        className="p-1 rounded-full text-white/40 hover:text-white hover:bg-white/10 shrink-0 transition-colors cursor-pointer"
-                        title="Menu opsi lagu"
-                      >
-                        <MoreVertical className="w-3.5 h-3.5" />
-                      </button>
+                    <button
+                      type="button"
+                      onClick={(e) => onToggleLike(track, e)}
+                      className={`absolute top-2 right-2 p-1.5 rounded-full transition-all cursor-pointer ${
+                        liked
+                          ? 'bg-rose-500 text-white'
+                          : 'bg-black/50 text-white/80 opacity-0 group-hover:opacity-100 hover:text-rose-400 hover:bg-black/70'
+                      }`}
+                      title={liked ? 'Hapus dari Favorit' : 'Sukai lagu ini'}
+                    >
+                      <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-current' : ''}`} />
+                    </button>
+                    <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/70 text-[10px] font-mono text-white/90">
+                      {formatDuration(track.durationSec)}
                     </div>
                   </div>
 
-                  {/* Bitrate / Quality Tag */}
-                  <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-white/40">
-                    <span className="truncate">{track.genre || 'Pop'}</span>
-                    <span className="text-amber-400/80 font-mono font-semibold">24-bit Hi-Fi</span>
+                  <div className="mt-3 flex items-start justify-between gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <h4
+                        className="font-semibold text-sm text-white truncate leading-snug"
+                        title={track.title}
+                      >
+                        {track.title}
+                      </h4>
+                      <p className="text-xs text-white/55 truncate mt-0.5" title={track.artist}>
+                        {track.artist}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenActions?.(track, e);
+                      }}
+                      className="p-1 rounded-full text-white/40 hover:text-white hover:bg-white/10 shrink-0 transition-colors cursor-pointer"
+                      title="Menu opsi lagu"
+                    >
+                      <MoreVertical className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               );
@@ -1452,26 +1260,14 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          6b. 🔥 REKOMENDASI VIRAL (format baris, 25 lagu) — v85
-          Daftar rekomendasi viral kedua di Beranda, bentuknya baris/daftar
-          (bukan kartu besar) supaya muat banyak. Diacak dari pool lagu viral
-          terverifikasi; berganti tiap hari + bisa diacak ulang. Kartu besar
-          "Rekomendasi Untukmu" di atas tetap ada (tidak dihapus).
+          13. REKOMENDASI VIRAL — daftar baris 25 lagu, diacak tiap hari.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🔥</span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Rekomendasi Viral
-              </h2>
-            </div>
-            <p className="text-xs text-white/50 truncate pt-0.5">
-              {RECOMMENDED_SHOW_COUNT} lagu viral, diacak tiap hari — ketuk untuk memutar
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
+        <SectionHeader
+          title="Rekomendasi viral"
+          subtitle={`${RECOMMENDED_SHOW_COUNT} lagu viral, diacak tiap hari — ketuk untuk memutar`}
+          onSeeAll={() => onNavigateToSearch('Top Hits Indonesia')}
+          action={
             <button
               type="button"
               onClick={() => setRecListSeed(Math.floor(Math.random() * 1000000000) + 1)}
@@ -1481,18 +1277,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               <RefreshCw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Acak</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigateToSearch('Top Hits Indonesia')}
-              className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
-            >
-              Lihat Semua
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-        </div>
+          }
+        />
 
-        <div className="space-y-2">
+        <div className="space-y-1">
           {recommendedListTracks.map((track, idx) => {
             const isCurrent = currentTrack?.id === track.id;
             const isCurrentlyPlaying = isCurrent && isPlaying;
@@ -1501,38 +1289,33 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div
                 key={`${track.id}-${idx}`}
                 onClick={() => onSelectTrack(track, recommendedListTracks)}
-                className={`group relative flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-2xl cursor-pointer transition-all duration-200 border ${
+                className={`group relative flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-2xl cursor-pointer transition-colors border ${
                   isCurrent
-                    ? 'bg-violet-500/15 border-violet-500/40'
-                    : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/5 hover:border-white/10'
+                    ? 'bg-white/10 border-white/15'
+                    : 'bg-transparent hover:bg-white/[0.06] border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {/* Nomor / gelombang saat diputar */}
                   <div className="w-5 sm:w-6 text-center font-mono text-xs text-white/40 shrink-0">
                     {isCurrentlyPlaying ? (
-                      <div className="flex items-end gap-0.5 justify-center h-4 text-violet-400">
-                        <span className="w-0.5 bg-violet-400 rounded-full animate-bounce h-3" />
-                        <span className="w-0.5 bg-violet-400 rounded-full animate-bounce h-4 [animation-delay:0.15s]" />
-                        <span className="w-0.5 bg-violet-400 rounded-full animate-bounce h-2 [animation-delay:0.3s]" />
+                      <div className="flex items-end gap-0.5 justify-center h-4">
+                        <span className="w-0.5 bg-white rounded-full animate-bounce h-3" />
+                        <span className="w-0.5 bg-white rounded-full animate-bounce h-4 [animation-delay:0.15s]" />
+                        <span className="w-0.5 bg-white rounded-full animate-bounce h-2 [animation-delay:0.3s]" />
                       </div>
                     ) : (
-                      <span className="group-hover:hidden">{idx + 1}</span>
-                    )}
-                    {!isPlaying && (
-                      <Play className="w-3.5 h-3.5 text-white fill-current hidden group-hover:inline-block mx-auto" />
+                      <span>{idx + 1}</span>
                     )}
                   </div>
 
-                  {/* Sampul */}
-                  <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10">
+                  <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-neutral-900 border border-white/10">
                     <ResilientCoverImage
                       src={track.coverUrl}
                       alt={track.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover"
                     />
                     {isCurrent && (
-                      <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center">
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                         {isPlaying ? (
                           <Pause className="w-4 h-4 text-white fill-current" />
                         ) : (
@@ -1542,16 +1325,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                     )}
                   </div>
 
-                  {/* Judul & Artis */}
                   <div className="min-w-0 flex-1">
-                    <h4
-                      className={`text-sm font-semibold truncate transition-colors ${
-                        isCurrent ? 'text-violet-400 font-display' : 'text-white group-hover:text-violet-300'
-                      }`}
-                    >
-                      {track.title}
-                    </h4>
-                    <p className="text-xs text-white/60 truncate mt-0.5">{track.artist}</p>
+                    <h4 className="text-sm font-semibold text-white truncate">{track.title}</h4>
+                    <p className="text-xs text-white/55 truncate mt-0.5">{track.artist}</p>
                   </div>
                 </div>
 
@@ -1588,108 +1364,86 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          7. 🌍 JELAJAHI GENRE
+          14. JELAJAHI GENRE — ubin sampul asli dari playlist kurasi.
+          Ketuk = buka playlist genre/mood-nya.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('playlist') ? '' : 'hidden'}`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🌍</span>
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-              Jelajahi Genre
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigateToSearch()}
-            className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
-          >
-            Lihat Semua
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
+        <SectionHeader title="Jelajahi genre" onSeeAll={() => onNavigateToSearch()} />
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-          {GENRE_MOOD_CARDS.map((card: GenreMoodCard) => (
-            <div
-              key={card.id}
-              onClick={() => {
-                // Kartu mood/genre di sini membuka playlist beneran (v67/v82),
-                // sisanya membuka pencarian seperti biasa.
-                const moodPlaylistId = MOOD_CARD_TO_PLAYLIST[card.id];
-                const genrePlaylistId = GENRE_CARD_TO_PLAYLIST[card.id];
-                const playlistId = moodPlaylistId || genrePlaylistId;
-                if (playlistId && onOpenPlaylist) {
-                  onOpenPlaylist(playlistId);
-                } else {
-                  onNavigateToSearch(card.query);
-                }
-              }}
-              className={`group relative p-4 rounded-2xl bg-white/5 cursor-pointer border border-white/10 hover:border-white/30 hover:scale-105 active:scale-95 transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
-            >
-              <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
-              <div className="relative z-10 text-2xl sm:text-3xl ">
-                {card.icon}
-              </div>
-              <div className="relative z-10">
-                <span className="font-display font-bold text-xs sm:text-sm text-white leading-tight line-clamp-2  group-hover:text-amber-200 transition-colors">
-                  {card.label}
-                </span>
-              </div>
-            </div>
-          ))}
+          {GENRE_MOOD_CARDS.map((card) => {
+            const playlistId = MOOD_CARD_TO_PLAYLIST[card.id] || GENRE_CARD_TO_PLAYLIST[card.id];
+            const cover = playlistCover(playlistId);
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => {
+                  if (playlistId && onOpenPlaylist) {
+                    onOpenPlaylist(playlistId);
+                  } else {
+                    onNavigateToSearch(card.query);
+                  }
+                }}
+                className="group text-left rounded-2xl bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/[0.08] active:scale-[0.98] transition-all cursor-pointer overflow-hidden"
+              >
+                <div className="aspect-square w-full overflow-hidden bg-neutral-900">
+                  <ResilientCoverImage
+                    src={cover}
+                    alt={card.label}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="p-3">
+                  <span className="font-display font-bold text-xs sm:text-sm text-white leading-tight line-clamp-2">
+                    {card.label}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
       {/* =====================================================================
-          8. 🇮🇩 ARTIS POPULER INDONESIA
+          15. ARTIS POPULER INDONESIA — lingkaran foto + nama.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🇮🇩</span>
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-              Artis Populer Indonesia
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigateToSearch('Artis Indonesia')}
-            className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
-          >
-            Lihat Semua
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent snap-x">
-          {indonesianArtists.map((artist: ArtistItem) => (
-            <div
-              key={artist.id}
-              onClick={() => openArtistPage(artist.name, artist.query || artist.name)}
-              className="group snap-start shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200 min-w-[200px]"
-            >
-              <div className="w-11 h-11 rounded-full bg-white/10 p-0.5 shrink-0">
-                <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-sm uppercase overflow-hidden">
-                  {artistPhotoOf(catalog, artist.name) ? (
+        <SectionHeader
+          title="Artis populer Indonesia"
+          onSeeAll={() => onNavigateToSearch('Artis Indonesia')}
+        />
+        <div className="flex items-start gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
+          {indonesianArtists.map((artist: ArtistItem) => {
+            const photo = artistPhotoOf(catalog, artist.name);
+            return (
+              <button
+                key={artist.id}
+                type="button"
+                onClick={() => openArtistPage(artist.name, artist.query || artist.name)}
+                className="group snap-start shrink-0 w-24 text-center cursor-pointer"
+              >
+                <div className="w-24 h-24 rounded-full overflow-hidden bg-white/10 border border-white/10 mx-auto">
+                  {photo ? (
                     <img
-                      src={artistPhotoOf(catalog, artist.name)}
+                      src={photo}
                       alt={artist.name}
                       loading="lazy"
-                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    artist.name.slice(0, 2)
+                    <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg uppercase">
+                      {artist.name.slice(0, 2)}
+                    </div>
                   )}
                 </div>
-              </div>
-              <div className="overflow-hidden">
-                <h4 className="font-semibold text-sm text-white group-hover:text-violet-300 transition-colors truncate">
-                  {artist.name}
-                </h4>
-                <p className="text-xs text-white/50 truncate">
+                <h4 className="mt-2 text-sm font-semibold text-white truncate">{artist.name}</h4>
+                <p className="text-xs text-white/50 truncate mt-0.5">
                   {artist.subtitle || artist.category}
                 </p>
-              </div>
-            </div>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -1697,19 +1451,18 @@ export const HomePage: React.FC<HomePageProps> = ({
           MODAL PANDUAN & TIPS PUTAR LATAR BELAKANG
       ===================================================================== */}
       {showGuideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-lg rounded-3xl bg-neutral-900/95 border border-sky-500/30 p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
-            {/* Header */}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-fade-in">
+          <div className="relative w-full max-w-lg rounded-3xl bg-neutral-900 border border-white/10 p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                <div className="p-2 rounded-xl bg-white/5 text-white/80 border border-white/10">
                   <HelpCircle className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-white font-display">
                     Panduan & Putar di Latar Belakang
                   </h3>
-                  <p className="text-xs text-sky-300/80">
+                  <p className="text-xs text-white/50">
                     Tips musik tetap berputar saat layar tertutup
                   </p>
                 </div>
@@ -1718,42 +1471,40 @@ export const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setShowGuideModal(false)}
                 className="p-2 rounded-full hover:bg-white/10 text-white/60 hover:text-white transition-colors cursor-pointer"
+                aria-label="Tutup panduan"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Content */}
             <div className="space-y-3.5">
-              <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-xs text-white/85 leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/85 leading-relaxed">
                 Browser bawaan HP mematikan suara saat layar terkunci. Gunakan <b>Lemur Browser</b> agar musik MallSound terus menyala mulus di latar belakang!
               </div>
 
-              {/* Steps */}
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">3 Langkah Mudah:</p>
                 <ol className="space-y-2 text-xs text-white/80">
                   <li className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-sky-500/30 text-sky-300 font-bold text-[10px] flex items-center justify-center border border-sky-500/40 shrink-0">1</span>
+                    <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">1</span>
                     <span>Unduh <b>Lemur Browser</b> resmi di Google Play Store.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-sky-500/30 text-sky-300 font-bold text-[10px] flex items-center justify-center border border-sky-500/40 shrink-0">2</span>
+                    <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">2</span>
                     <span>Buka <b>mallz12.my.id</b> melalui Lemur Browser.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-sky-500/30 text-sky-300 font-bold text-[10px] flex items-center justify-center border border-sky-500/40 shrink-0">3</span>
+                    <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">3</span>
                     <span>Putar lagumu, lalu minimalkan atau kunci layar HP — musik terus mengalir!</span>
                   </li>
                 </ol>
               </div>
 
-              {/* Download Lemur Button */}
               <a
                 href="https://play.google.com/store/search?q=lemur+browser&c=apps"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xs hover:opacity-95 transition-all"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xs hover:bg-white/10 transition-colors"
               >
                 <div className="flex items-center gap-2.5">
                   <Download className="w-4 h-4" />
@@ -1762,33 +1513,30 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ExternalLink className="w-3.5 h-3.5 opacity-80" />
               </a>
 
-              {/* Ekstensi Always Active Window */}
               <a
                 href="https://chromewebstore.google.com/detail/always-active-window-alwa/ehllkhjndgnlokhomdlhgbineffifcbj"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xs hover:opacity-95 transition-all"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-xs hover:bg-white/10 transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  <Download className="w-4 h-4 text-violet-400" />
+                  <Download className="w-4 h-4" />
                   <div className="text-left">
                     <p className="font-bold text-white">Pasang Ekstensi Always Active Window</p>
-                    <p className="text-[10px] text-violet-300 font-normal">Bikin tab Lemur selalu aktif &bull; dari Chrome Web Store</p>
+                    <p className="text-[10px] text-white/50 font-normal">Bikin tab Lemur selalu aktif &bull; dari Chrome Web Store</p>
                   </div>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 opacity-80" />
               </a>
 
-              {/* Add to Home Shortcut Tip */}
               <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-xs text-white/75">
-                <p className="font-semibold text-white">💡 Tips Pintasan ke Layar Utama:</p>
+                <p className="font-semibold text-white">Tips Pintasan ke Layar Utama:</p>
                 <p className="text-[11px] leading-relaxed">
                   Jika tidak ingin mengunduh APK, kamu juga bisa ketuk <b>Menu Titik Tiga (⋮)</b> di browser &gt; pilih <b>&quot;Tambahkan ke Layar Utama&quot;</b>.
                 </p>
               </div>
             </div>
 
-            {/* Footer */}
             <div className="pt-2 flex items-center justify-between gap-2 border-t border-white/10">
               {onNavigateToGuide && (
                 <button
@@ -1797,7 +1545,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     setShowGuideModal(false);
                     onNavigateToGuide();
                   }}
-                  className="text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
+                  className="text-xs text-white/70 hover:text-white font-semibold cursor-pointer"
                 >
                   Buka Menu Pengaturan Lengkap →
                 </button>
@@ -1805,7 +1553,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="ml-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="ml-auto px-4 py-2 rounded-xl bg-white text-black text-xs font-bold hover:bg-white/85 transition-colors cursor-pointer"
               >
                 Tutup
               </button>
