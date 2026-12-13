@@ -2632,8 +2632,12 @@ export function App() {
   // Active lyric index calculation
   const activeLyricIndex = useMemo(() => {
     if (!currentTrack.lyrics || currentTrack.lyrics.length === 0) return -1;
+    // v122 — dahului 0,4 dtk: waktu putar diperbarui per langkah 0,5 dtk
+    // (mode ringan anti-panas) dan timestamp lirik cenderung sedikit
+    // telat, jadi tanpa ini sorotan selalu tertinggal dari bunyi.
+    const t = currentTimeSec + 0.4;
     for (let i = currentTrack.lyrics.length - 1; i >= 0; i--) {
-      if (currentTimeSec >= currentTrack.lyrics[i].timeSec) {
+      if (t >= currentTrack.lyrics[i].timeSec) {
         return i;
       }
     }

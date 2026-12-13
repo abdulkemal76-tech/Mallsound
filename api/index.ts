@@ -306,6 +306,38 @@ app.get('/api/music/yt', async (req, res) => {
   }
 });
 
+// v122 — parser LRC yang benar: tag [offset:±ms] dihormati, baris
+// dengan banyak timestamp ([00:10][00:20]teks) dipecah, hasil diurutkan
+// dan didedupe.
+function parseSyncedLyrics(lrc: string): Array<{ timeSec: number; text: string }> {
+  let offsetSec = 0;
+  const offsetMatch = lrc.match(/\[offset:\s*([+-]?\d+)\]/i);
+  if (offsetMatch) offsetSec = parseInt(offsetMatch[1], 10) / 1000;
+  const parsed: Array<{ timeSec: number; text: string }> = [];
+  const stampRegex = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
+  for (const line of lrc.split('\n')) {
+    const stamps = [...line.matchAll(stampRegex)];
+    if (stamps.length === 0) continue;
+    const text = line.replace(stampRegex, '').trim();
+    if (!text) continue;
+    for (const m of stamps) {
+      const t =
+        parseInt(m[1], 10) * 60 +
+        parseInt(m[2], 10) +
+        (m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0) +
+        offsetSec;
+      if (t >= 0) parsed.push({ timeSec: Number(t.toFixed(2)), text });
+    }
+  }
+  parsed.sort((a, b) => a.timeSec - b.timeSec);
+  return parsed.filter(
+    (line, i) =>
+      i === 0 ||
+      line.timeSec !== parsed[i - 1].timeSec ||
+      line.text !== parsed[i - 1].text,
+  );
+}
+
 app.get('/api/music/lyrics', async (req, res) => {
   try {
     const track = String(req.query.track || '').trim();
@@ -330,6 +362,9 @@ app.get('/api/music/lyrics', async (req, res) => {
     }
 
     const results = (await response.json()) as Array<{
+      trackName?: string;
+      artistName?: string;
+      duration?: number;
       syncedLyrics?: string | null;
       plainLyrics?: string | null;
     }>;
@@ -339,35 +374,48 @@ app.get('/api/music/lyrics', async (req, res) => {
       return;
     }
 
-    const bestWithSynced = results.find((r) => Boolean(r.syncedLyrics));
-    if (bestWithSynced?.syncedLyrics) {
-      const lines = bestWithSynced.syncedLyrics.split('\n');
-      const parsed: Array<{ timeSec: number; text: string }> = [];
-      const timeRegex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)/;
-
-      for (const line of lines) {
-        const match = line.match(timeRegex);
-        if (match) {
-          const mins = parseInt(match[1], 10);
-          const secs = parseInt(match[2], 10);
-          const ms = match[3] ? parseInt(match[3].padEnd(3, '0'), 10) : 0;
-          const text = match[4].trim();
-          if (text) {
-            parsed.push({
-              timeSec: Number((mins * 60 + secs + ms / 1000).toFixed(2)),
-              text,
-            });
-          }
-        }
+    // v122 — JANGAN ambil hasil pertama begitu saja. LRCLIB punya banyak
+    // versi lagu yang sama (video musik dengan intro panjang, live,
+    // potongan pendek) yang timing liriknya beda jauh — itu sebabnya
+    // lirik "kadang gak pas sama bunyi". Skor tiap hasil: judul cocok,
+    // artis cocok, dan durasi paling dekat dengan durasi lagu kita.
+    // Durasi 210 dtk adalah placeholder tebakan, jadi tidak dipakai.
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/\(.*?\)/g, ' ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    const wantTitle = norm(track);
+    const wantArtist = norm(artist);
+    const knownDuration = durationSec > 0 && durationSec !== 210 ? durationSec : 0;
+    const scoreResult = (r: (typeof results)[number]) => {
+      let score = 0;
+      const rTitle = norm(r.trackName || '');
+      const rArtist = norm(r.artistName || '');
+      if (rTitle === wantTitle) score += 40;
+      else if (rTitle.includes(wantTitle) || wantTitle.includes(rTitle)) score += 25;
+      if (wantArtist && (rArtist === wantArtist || rArtist.includes(wantArtist) || wantArtist.includes(rArtist)))
+        score += 30;
+      if (knownDuration && r.duration) {
+        const diff = Math.abs(r.duration - knownDuration);
+        score += Math.max(0, 40 - diff * 2);
+        if (diff > 30) score -= 50;
       }
+      return score;
+    };
+    const ranked = [...results].sort((a, b) => scoreResult(b) - scoreResult(a));
 
+    const bestWithSynced = ranked.find((r) => Boolean(r.syncedLyrics));
+    if (bestWithSynced?.syncedLyrics) {
+      const parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
       if (parsed.length > 0) {
         res.json({ lyrics: parsed, synced: true });
         return;
       }
     }
 
-    const bestPlain = results.find((r) => Boolean(r.plainLyrics));
+    const bestPlain = ranked.find((r) => Boolean(r.plainLyrics));
     if (bestPlain?.plainLyrics) {
       const rawLines = bestPlain.plainLyrics
         .split('\n')
