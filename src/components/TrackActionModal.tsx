@@ -93,21 +93,23 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
       return;
     }
     const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
-    // v97: share HANYA link — tanpa kalimat pembuka (tanpa title/text).
-    const shareData = { url: ytUrl };
+    // v108: Bagikan langsung menyalin link YouTube ke clipboard —
+    // tanpa sheet bawaan, tanpa ketuk "Salin link" lagi. Sheet bawaan
+    // hanya jadi cadangan kalau clipboard ditolak browser.
     try {
-      if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-      } else {
-        try {
-          await navigator.clipboard.writeText(ytUrl);
-          onShowToast('Link YouTube disalin');
-        } catch {
+      await navigator.clipboard.writeText(ytUrl);
+      onShowToast('Link YouTube disalin — tinggal tempel');
+    } catch {
+      try {
+        const shareData = { url: ytUrl };
+        if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare(shareData)) {
+          await navigator.share(shareData);
+        } else {
           onShowToast('Gagal menyalin link — coba lagi');
         }
+      } catch {
+        // Pengguna menutup sheet share bawaan — bukan galat.
       }
-    } catch {
-      // Pengguna menutup sheet share bawaan — bukan galat.
     }
     onClose();
   };

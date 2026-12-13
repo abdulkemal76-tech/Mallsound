@@ -1260,17 +1260,6 @@ export function App() {
     );
   });
 
-  // Sleep Timer Countdown
-  useEffect(() => {
-    if (sleepTimerMinutes === null || !isPlaying) return;
-    const timeoutId = window.setTimeout(() => {
-      studioAudioEngine.pause();
-      setIsPlaying(false);
-      setSleepTimerMinutes(null);
-    }, sleepTimerMinutes * 60 * 1000);
-    return () => window.clearTimeout(timeoutId);
-  }, [sleepTimerMinutes, isPlaying]);
-
   const handleSwitchEngineMode = (nextMode: PlaybackEngineMode) => {
     if (nextMode === engineMode) return;
     setEngineMode(nextMode);
@@ -1529,6 +1518,47 @@ export function App() {
       }
       setIsPlaying(true);
     }
+  };
+
+  // v108 — Sleep timer: jeda musik otomatis setelah X menit.
+  // Diatur dari menu titik tiga pemutar layar penuh; tetap berjalan
+  // walau pemutar ditutup. Ref dipakai supaya callback timeout membaca
+  // keadaan terbaru (bukan tangkapan lama saat timer dipasang).
+  const [sleepTimerEndsAt, setSleepTimerEndsAt] = useState<number | null>(null);
+  const sleepTimerTimeoutRef = useRef<number | null>(null);
+  const isPlayingRef = useRef(isPlaying);
+  const audiusActiveRef = useRef(audiusActive);
+  const engineModeRef = useRef(engineMode);
+  useEffect(() => { isPlayingRef.current = isPlaying; }, [isPlaying]);
+  useEffect(() => { audiusActiveRef.current = audiusActive; }, [audiusActive]);
+  useEffect(() => { engineModeRef.current = engineMode; }, [engineMode]);
+
+  const handleSetSleepTimer = (minutes: number | null) => {
+    if (sleepTimerTimeoutRef.current) {
+      window.clearTimeout(sleepTimerTimeoutRef.current);
+      sleepTimerTimeoutRef.current = null;
+    }
+    if (!minutes) {
+      setSleepTimerEndsAt(null);
+      setSleepTimerMinutes(null);
+      return;
+    }
+    setSleepTimerMinutes(minutes);
+    setSleepTimerEndsAt(Date.now() + minutes * 60000);
+    sleepTimerTimeoutRef.current = window.setTimeout(() => {
+      sleepTimerTimeoutRef.current = null;
+      setSleepTimerEndsAt(null);
+      setSleepTimerMinutes(null);
+      if (isPlayingRef.current) {
+        if (audiusActiveRef.current) {
+          audiusPlayerRef.current?.pause();
+        } else if (engineModeRef.current === 'hifi-eq') {
+          studioAudioEngine.pause();
+        }
+        setIsPlaying(false);
+        showToast('Sleep timer selesai — musik dijeda');
+      }
+    }, minutes * 60000);
   };
 
   const displayedTracks = useMemo(() => {
@@ -2618,7 +2648,7 @@ export function App() {
             playbackRate={playbackRate}
             onPlaybackRateChange={handlePlaybackRateChange}
             sleepTimerMinutes={sleepTimerMinutes}
-            onSetSleepTimer={setSleepTimerMinutes}
+            onSetSleepTimer={handleSetSleepTimer}
             crossfadeSec={crossfadeSec}
             onCrossfadeChange={setCrossfadeSec}
           />
@@ -2881,6 +2911,10 @@ export function App() {
         // v98 — tombol "..." pemutar layar penuh: buka menu aksi lagu yang
         // sama seperti di daftar lagu (Bagikan = link YouTube lagu ini).
         onOpenTrackActions={(trk) => setActionModalTrack(trk)}
+        sleepTimerEndsAt={sleepTimerEndsAt}
+        sleepTimerMinutes={sleepTimerMinutes}
+        onSetSleepTimer={handleSetSleepTimer}
+        onShowToast={showToast}
       />
 
       {/* =====================================================================

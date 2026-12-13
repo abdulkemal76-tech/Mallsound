@@ -26,6 +26,7 @@ import {
   ListMusic,
   Plus,
   Activity,
+  Moon,
 } from 'lucide-react';
 import { EQUALIZER_PRESETS, Playlist, RepeatMode, Track } from '../types/music';
 import { SpectrumVisualizer } from './SpectrumVisualizer';
@@ -73,6 +74,11 @@ interface FullScreenPlayerProps {
   // v98 — tombol "..." kanan atas membuka menu aksi lagu yang sama seperti
   // di daftar lagu (TrackActionModal: Bagikan = link YouTube, dll).
   onOpenTrackActions?: (track: Track) => void;
+  // v108 — sleep timer (keadaan di App, diatur dari menu titik tiga).
+  sleepTimerEndsAt?: number | null;
+  sleepTimerMinutes?: number | null;
+  onSetSleepTimer?: (minutes: number | null) => void;
+  onShowToast?: (message: string) => void;
 }
 
 const EQ_BAND_SHORT = ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'];
@@ -124,8 +130,13 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   onApplyEqPreset,
   onSelectArtist,
   onOpenTrackActions,
+  sleepTimerEndsAt,
+  sleepTimerMinutes,
+  onSetSleepTimer,
+  onShowToast,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
   const [overlayPanel, setOverlayPanel] = useState<'none' | 'lyrics' | 'queue' | 'eq' | 'save'>('none');
   const [imgFailed, setImgFailed] = useState(false);
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -186,6 +197,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   useEffect(() => {
     setImgFailed(false);
     setMenuOpen(false);
+    setSleepMenuOpen(false);
   }, [currentTrack.coverUrl, isOpen]);
 
   const togglePanel = (panel: 'lyrics' | 'queue' | 'eq' | 'save') => {
@@ -196,6 +208,28 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   const openPanelFromMenu = (panel: 'lyrics' | 'queue' | 'eq' | 'save') => {
     setMenuOpen(false);
     setOverlayPanel(panel);
+  };
+
+  // v108 — sisa sleep timer untuk label menu; segarkan tiap 15 detik.
+  const [, setSleepTick] = useState(0);
+  useEffect(() => {
+    if (!sleepTimerEndsAt) return;
+    const id = window.setInterval(() => setSleepTick((t) => t + 1), 15000);
+    return () => window.clearInterval(id);
+  }, [sleepTimerEndsAt]);
+  const sleepMinutesLeft = sleepTimerEndsAt
+    ? Math.max(1, Math.ceil((sleepTimerEndsAt - Date.now()) / 60000))
+    : 0;
+
+  const handleSelectSleepTimer = (minutes: number | null) => {
+    onSetSleepTimer?.(minutes);
+    setSleepMenuOpen(false);
+    setMenuOpen(false);
+    onShowToast?.(
+      minutes
+        ? `Sleep timer aktif — musik berhenti dalam ${minutes} menit`
+        : 'Sleep timer dimatikan'
+    );
   };
 
   return (
@@ -334,6 +368,41 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                     <Sliders className="w-4 h-4 text-white/60" />
                     <span>Equalizer (EQ)</span>
                   </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => setSleepMenuOpen((v) => !v)}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                    aria-expanded={sleepMenuOpen}
+                  >
+                    <Moon className="w-4 h-4 text-white/60" />
+                    <span>Sleep Timer</span>
+                    <span className="ml-auto text-xs text-white/50">
+                      {sleepTimerEndsAt ? `${sleepMinutesLeft} mnt lagi` : 'Mati'}
+                    </span>
+                  </button>
+                  {sleepMenuOpen && (
+                    <div className="grid grid-cols-4 gap-1.5 px-4 pb-3">
+                      {[null, 5, 10, 15, 30, 45, 60].map((mins) => {
+                        const isActive =
+                          mins === null ? !sleepTimerEndsAt : sleepTimerMinutes === mins;
+                        return (
+                          <button
+                            key={mins ?? 'off'}
+                            type="button"
+                            onClick={() => handleSelectSleepTimer(mins)}
+                            className={`py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-white text-black'
+                                : 'bg-white/10 text-white/75 hover:bg-white/20 hover:text-white'
+                            }`}
+                          >
+                            {mins === null ? 'Mati' : `${mins} mnt`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <div className="my-2 border-t border-white/10" />
                   <button
                     type="button"
