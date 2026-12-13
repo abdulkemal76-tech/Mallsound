@@ -188,7 +188,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
         {/* Top Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-white/10 bg-white/5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-500 via-fuchsia-500 to-pink-500 flex items-center justify-center text-white">
+            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -230,7 +230,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                     }}
                     placeholder="Paste link playlist… atau link 1 video YouTube (watch?v=… / youtu.be/…)"
                     disabled={isLoading}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition-all"
                     autoFocus
                   />
                 </div>
@@ -281,7 +281,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
               {/* URL Pattern Guidelines */}
               <div className="p-3.5 rounded-2xl bg-white/5 border border-white/5 space-y-1.5 text-xs text-white/50">
                 <p className="font-semibold text-white/70 flex items-center gap-1.5">
-                  <ExternalLink className="w-3.5 h-3.5 text-violet-400" />
+                  <ExternalLink className="w-3.5 h-3.5 text-white/70" />
                   Format yang didukung:
                 </p>
                 <ul className="list-disc list-inside space-y-1 pl-1 text-[11px]">
@@ -324,7 +324,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading || !url.trim()}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white hover:from-violet-600 hover:via-fuchsia-600 hover:to-pink-600 transition-all hover:scale-[1.02] disabled:opacity-50 disabled:pointer-events-none"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-neutral-900 hover:bg-white/85 transition-all hover:scale-[1.02] disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {isLoading ? (
                     <>
@@ -377,7 +377,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                     value={playlistTitle}
                     onChange={(e) => setPlaylistTitle(e.target.value)}
                     placeholder="Beri nama playlist..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm font-semibold focus:outline-none focus:border-violet-500"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm font-semibold focus:outline-none focus:border-white/40"
                   />
                 </div>
               )}
@@ -442,7 +442,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveToCollection}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white hover:from-violet-600 hover:via-fuchsia-600 hover:to-pink-600 transition-all hover:scale-[1.02]"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-neutral-900 hover:bg-white/85 transition-all hover:scale-[1.02]"
                 >
                   <Check className="w-4 h-4" />
                   <span>

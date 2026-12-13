@@ -1014,7 +1014,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-125 pointer-events-none"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-violet-950/40 via-neutral-950/85 to-neutral-950 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/60 via-neutral-950/85 to-neutral-950 pointer-events-none" />
 
           {/* Scrollable content container — same max-width as rest of player */}
           <div className="relative z-10 flex flex-col h-full max-w-md mx-auto w-full px-5 pt-14 pb-6">
@@ -1022,8 +1022,8 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             {/* ── Header Row ── */}
             <div className="flex items-center justify-between mb-5 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center">
-                  <ListMusic className="w-4.5 h-4.5 text-violet-400" />
+                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
+                  <ListMusic className="w-4.5 h-4.5 text-white/70" />
                 </div>
                 <div>
                   <div className="text-base font-bold text-white leading-tight">Antrean Putar</div>
@@ -1039,7 +1039,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                     onClick={() => setIsSearchingQueue(!isSearchingQueue)}
                     className={`p-2 rounded-xl transition-all cursor-pointer ${
                       isSearchingQueue
-                        ? 'bg-violet-600 text-white'
+                        ? 'bg-white text-neutral-900'
                         : 'bg-white/10 hover:bg-white/20 text-white/80'
                     }`}
                     title="Tambah Lagu ke Antrean"
@@ -1078,7 +1078,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                     value={searchQueueQuery}
                     onChange={(e) => setSearchQueueQuery(e.target.value)}
                     placeholder="Ketik judul lagu / artis untuk ditambahkan..."
-                    className="w-full pl-8 pr-7 py-2 rounded-xl bg-white/10 text-white text-sm placeholder-white/40 border border-white/10 focus:border-violet-500 focus:outline-none"
+                    className="w-full pl-8 pr-7 py-2 rounded-xl bg-white/10 text-white text-sm placeholder-white/40 border border-white/10 focus:border-white/40 focus:outline-none"
                     autoFocus
                   />
                   {searchQueueQuery && (
@@ -1190,7 +1190,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                         <img src={trk.coverUrl} alt={trk.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-semibold text-white group-hover:text-violet-300 transition-colors truncate">
+                        <div className="text-sm font-semibold text-white group-hover:text-white transition-colors truncate">
                           {trk.title}
                         </div>
                         {/* v90 — span (bukan button) karena sudah di dalam button baris antrean */}

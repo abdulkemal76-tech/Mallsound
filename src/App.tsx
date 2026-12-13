@@ -2943,7 +2943,7 @@ export function App() {
       {activeTab !== 'dj' && currentTrack && (
         <aside
           aria-label="Pemutar Musik Cepat"
-          className="md:hidden fixed bottom-18 left-3 right-3 z-40 max-w-xl mx-auto bg-neutral-900/95 border border-white/10 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:border-violet-500/40"
+          className="md:hidden fixed bottom-18 left-3 right-3 z-40 max-w-xl mx-auto bg-neutral-900/95 border border-white/10 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:border-white/30"
           onClick={() => setIsFullScreenPlayerOpen(true)}
         >
           {/* Top border progress bar */}
@@ -3500,7 +3500,7 @@ export function App() {
           aria-live="polite"
           className="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full border border-white/20 flex items-center gap-2 pointer-events-none animate-fade-in"
         >
-          <Sparkles className="w-4 h-4 text-violet-400 shrink-0" />
+          <Sparkles className="w-4 h-4 text-white/70 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

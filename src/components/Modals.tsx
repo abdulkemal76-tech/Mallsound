@@ -122,10 +122,10 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
               onClose();
               onOpenImport();
             }}
-            className="w-full flex items-center gap-3 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-3 text-left hover:bg-violet-500/15 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-left hover:bg-white/10 transition-colors cursor-pointer"
           >
-            <span className="w-9 h-9 rounded-lg bg-violet-500/20 flex items-center justify-center shrink-0">
-              <Link2 className="w-4 h-4 text-violet-600 dark:text-violet-300" />
+            <span className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+              <Link2 className="w-4 h-4 text-white/80" />
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">

@@ -581,10 +581,6 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                         </h4>
                         <div className="flex items-center gap-2 text-xs text-white/60 truncate mt-0.5">
                           <span className="truncate">{track.artist}</span>
-                          <span className="hidden sm:inline text-white/20">•</span>
-                          <span className="hidden sm:inline text-amber-400/80 font-mono text-[10px]">
-                            {track.bitrateLabel || '24-bit FLAC'}
-                          </span>
                           {track.source === 'audius' && (
                             <span
                               className="hidden sm:inline px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold text-[10px] border border-emerald-400/30"

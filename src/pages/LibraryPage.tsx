@@ -448,10 +448,6 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               <p className="text-xs text-white/60 truncate max-w-[160px] sm:max-w-[280px]">
                 {track.artist}
               </p>
-              <span className="text-[10px] text-white/20 hidden sm:inline">•</span>
-              <span className="text-[10px] text-amber-400/80 font-mono hidden sm:inline">
-                {track.bitrateLabel || '24-bit FLAC'}
-              </span>
             </div>
           </div>
         </div>
