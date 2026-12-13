@@ -1699,7 +1699,12 @@ export function App() {
       // false walau di latar belakang, jadi seek jalan di sana). Saat tab
       // benar-benar hidden tanpa ekstensi, seek bisa bikin player stall
       // (bukti v48) — lewati saja, biar tetap bunyi dari tengah ketimbang diam.
-      if (!document.hidden) {
+      // v127 — di desktop seek ke 0 tetap dilakukan walau tab
+      // tersembunyi (gerbang stall v48 itu khusus HP). Tanpa ini lagu
+      // berikutnya di laptop terdengar dari bagian akhir karena
+      // standby sudah memutarnya (mute) sejak lagu sebelumnya mulai.
+      const isMobileUa = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (!document.hidden || !isMobileUa) {
         setYtSeekRequest({ sec: 0, nonce: Date.now() });
       }
       setStandbyVideoId(null);
@@ -3361,7 +3366,12 @@ export function App() {
               } else {
                 // Standby loop guard: keep the pre-roll playing forever so it
                 // never reaches ENDED before the flip.
-                if (dur > 0 && cur > dur - 15 && !document.hidden) {
+                if (
+                  dur > 0 &&
+                  cur > dur - 15 &&
+                  (!document.hidden ||
+                    !/android|iphone|ipad|ipod/i.test(navigator.userAgent))
+                ) {
                   setStandbySeekRequest({ sec: 0, nonce: Date.now() });
                 }
               }
@@ -3433,7 +3443,12 @@ export function App() {
                   }
                 }
               } else {
-                if (dur > 0 && cur > dur - 15 && !document.hidden) {
+                if (
+                  dur > 0 &&
+                  cur > dur - 15 &&
+                  (!document.hidden ||
+                    !/android|iphone|ipad|ipod/i.test(navigator.userAgent))
+                ) {
                   setStandbySeekRequest({ sec: 0, nonce: Date.now() });
                 }
               }

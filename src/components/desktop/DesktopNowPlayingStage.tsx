@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   Play,
@@ -72,6 +72,32 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
   onSelectArtist,
 }) => {
   const [activeTab, setActiveTab] = useState<DesktopStageTab>('up-next');
+  // v127 — lirik desktop: gulir otomatis mengikuti baris yang
+  // dinyanyikan (dulu diam, sorotan kecil warna aksen saja).
+  const panelScrollRef = useRef<HTMLDivElement | null>(null);
+  const lyricLineRefs = useRef<Map<number, HTMLParagraphElement>>(new Map());
+  const userScrolledAtRef = useRef(0);
+  const isAutoScrollingRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'lyrics' || activeLyricIndex < 0) return;
+    if (Date.now() - userScrolledAtRef.current < 4000) return;
+    const container = panelScrollRef.current;
+    const lineEl = lyricLineRefs.current.get(activeLyricIndex);
+    if (!container || !lineEl) return;
+    const containerRect = container.getBoundingClientRect();
+    const lineRect = lineEl.getBoundingClientRect();
+    const h = container.clientHeight;
+    const relTop = lineRect.top - containerRect.top;
+    const relBottom = lineRect.bottom - containerRect.top;
+    if (relTop >= h * 0.18 && relBottom <= h * 0.52) return;
+    const targetScrollTop = container.scrollTop + (relTop - h * 0.3);
+    isAutoScrollingRef.current = true;
+    container.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'smooth' });
+    window.setTimeout(() => {
+      isAutoScrollingRef.current = false;
+    }, 800);
+  }, [isOpen, activeTab, activeLyricIndex, currentTrack.id]);
 
   if (!isOpen) return null;
 
@@ -255,7 +281,15 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
           </div>
 
           {/* Panel Tab Content */}
-          <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-white/15">
+          <div
+            ref={panelScrollRef}
+            onScroll={() => {
+              if (!isAutoScrollingRef.current) {
+                userScrolledAtRef.current = Date.now();
+              }
+            }}
+            className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-white/15"
+          >
             {/* Tab 1: UP NEXT (Queue List) */}
             {activeTab === 'up-next' && (
               <div className="space-y-1">
@@ -320,23 +354,38 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
 
             {/* Tab 2: LYRICS */}
             {activeTab === 'lyrics' && (
-              <div className="py-4 space-y-5 text-center">
+              <div className="py-[18vh] space-y-5 text-center">
                 {isLoadingLyrics ? (
                   <p className="text-xs text-white/50 animate-pulse">Memuat lirik lagu...</p>
                 ) : currentTrack.lyrics && currentTrack.lyrics.length > 0 ? (
                   currentTrack.lyrics.map((line, lIdx) => {
                     const isCurrentLine = lIdx === activeLyricIndex;
+                    const distance = Math.abs(lIdx - activeLyricIndex);
+                    const opacity =
+                      activeLyricIndex < 0
+                        ? 0.55
+                        : distance === 0
+                          ? 1
+                          : distance === 1
+                            ? 0.55
+                            : distance === 2
+                              ? 0.38
+                              : 0.25;
                     return (
                       <p
                         key={lIdx}
-                        className={`text-sm sm:text-base transition-all duration-300 ${
+                        ref={(el) => {
+                          if (el) lyricLineRefs.current.set(lIdx, el);
+                          else lyricLineRefs.current.delete(lIdx);
+                        }}
+                        style={{ opacity }}
+                        className={`transition-all duration-300 text-white ${
                           isCurrentLine
-                            ? 'font-bold text-lg scale-105 '
-                            : 'text-white/40 hover:text-white/70'
+                            ? 'font-black text-2xl leading-snug'
+                            : 'font-semibold text-lg leading-snug'
                         }`}
-                        style={isCurrentLine ? { color: accentColor } : undefined}
                       >
-                        {line.text}
+                        {line.text.trim() ? line.text : '♪'}
                       </p>
                     );
                   })
