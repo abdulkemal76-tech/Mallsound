@@ -27,9 +27,11 @@ import {
   Plus,
   Activity,
   Moon,
+  Share2,
 } from 'lucide-react';
 import { EQUALIZER_PRESETS, Playlist, RepeatMode, Track } from '../types/music';
 import { SpectrumVisualizer } from './SpectrumVisualizer';
+import { resolveYouTubeVideoId } from '../services/musicApi';
 
 interface FullScreenPlayerProps {
   isOpen: boolean;
@@ -232,6 +234,56 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
     );
   };
 
+  // v109 — Bagikan langsung dari menu titik tiga: salin link YouTube
+  // lagu yang sedang diputar (sama seperti Bagikan di menu lagu v108).
+  const [isSharing, setIsSharing] = useState(false);
+  const handleShareFromMenu = async () => {
+    if (isSharing) return;
+    setMenuOpen(false);
+    setSleepMenuOpen(false);
+    let videoId = currentTrack.youtubeVideoId || null;
+    if (!videoId) {
+      setIsSharing(true);
+      onShowToast?.('Mencari link YouTube…');
+      try {
+        const resolved = await resolveYouTubeVideoId(
+          currentTrack.title,
+          currentTrack.artist,
+          currentTrack.id
+        );
+        videoId = resolved.videoId;
+      } catch {
+        videoId = null;
+      } finally {
+        setIsSharing(false);
+      }
+    }
+    if (!videoId) {
+      onShowToast?.('Link YouTube tidak ditemukan untuk lagu ini');
+      return;
+    }
+    const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    try {
+      await navigator.clipboard.writeText(ytUrl);
+      onShowToast?.('Link YouTube disalin — tinggal tempel');
+    } catch {
+      try {
+        const shareData = { url: ytUrl };
+        if (
+          navigator.share &&
+          typeof navigator.canShare === 'function' &&
+          navigator.canShare(shareData)
+        ) {
+          await navigator.share(shareData);
+        } else {
+          onShowToast?.('Gagal menyalin link — coba lagi');
+        }
+      } catch {
+        // Pengguna menutup sheet share bawaan — bukan galat.
+      }
+    }
+  };
+
   return (
     <div
       className={`fixed inset-0 z-50 bg-neutral-950 text-white flex flex-col justify-between overflow-hidden select-none transition-opacity duration-200 ${
@@ -346,6 +398,15 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                   >
                     <ListPlus className="w-4 h-4 text-white/60" />
                     <span>Simpan ke Playlist</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleShareFromMenu}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
+                  >
+                    <Share2 className="w-4 h-4 text-white/60" />
+                    <span>Bagikan</span>
                   </button>
                   <button
                     type="button"

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mallsound-pwa-v108';
+const CACHE_NAME = 'mallsound-pwa-v109';
 const AUDIO_CACHE_NAME = 'mallsound-audio-v1';
 
 const PRECACHE_ASSETS = [
