@@ -2695,7 +2695,10 @@ export function App() {
         return i;
       }
     }
-    return 0;
+    // v124 — masih intro/musik, vokal belum masuk: tidak ada baris
+    // aktif, jadi lirik tidak disorot dan tidak digulir. Dulu kembali
+    // ke baris 0 sehingga guliran jalan padahal belum ada yang nyanyi.
+    return -1;
   }, [currentTrack.lyrics, currentTimeSec]);
 
   // Progress percentage for mini player
