@@ -213,6 +213,24 @@ html.light .bg-black,
   border-color: var(--app-surface-border) !important;
 }
 
+/* v129 — baris lagu & kartu alpha arbitrer (white/[0.03] dsb.) ikut
+   permukaan tema solid; lapisan transparan bertumpuk bikin warna
+   terpotong dua nada di tema warna panggung. */
+[data-theme="violet"] .bg-white\/\[0\.02\],
+[data-theme="violet"] .bg-white\/\[0\.03\],
+[data-theme="violet"] .bg-white\/\[0\.04\],
+[data-theme="ocean"] .bg-white\/\[0\.02\],
+[data-theme="ocean"] .bg-white\/\[0\.03\],
+[data-theme="ocean"] .bg-white\/\[0\.04\],
+[data-theme="emerald"] .bg-white\/\[0\.02\],
+[data-theme="emerald"] .bg-white\/\[0\.03\],
+[data-theme="emerald"] .bg-white\/\[0\.04\],
+[data-theme="sunset"] .bg-white\/\[0\.02\],
+[data-theme="sunset"] .bg-white\/\[0\.03\],
+[data-theme="sunset"] .bg-white\/\[0\.04\] {
+  background-color: var(--app-surface) !important;
+}
+
 [data-theme="violet"] .border-white\/10,
 [data-theme="violet"] .border-white\/5,
 [data-theme="violet"] .border-white\/20,
