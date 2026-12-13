@@ -2331,13 +2331,27 @@ export function App() {
       ownerId: user?.uid || 'local',
       ownerName: user?.displayName || 'Kurator',
       isPublic: false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
 
-    // Add to cloudPlaylists state so a new folder immediately appears!
-    setCloudPlaylists((prev) => [newPlaylist, ...prev]);
+    // v112 — simpan ke playlist lokal + localStorage, sama seperti
+    // handleCreatePlaylist. Dulu playlist impor hanya masuk state
+    // cloudPlaylists (memori) + Firestore bila login, jadi HILANG saat
+    // refresh kalau belum login — yang tersisa cuma lagu-lagunya di
+    // folder "Lagu Diimpor", makanya terasa "cuman lagu import".
+    setLocalPlaylists((prev) => {
+      const updated = [newPlaylist, ...prev.filter((p) => p.id !== playlistId)];
+      try {
+        localStorage.setItem('mallsound_local_playlists', JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
     setActivePlaylistId(playlistId);
+    setActiveTab('library');
+    showToast(`✓ Playlist "${newPlaylist.title}" jadi dari link — ${tracks.length} lagu`);
 
     // Save as cloud playlist if user is signed in
     if (user) {
@@ -3013,6 +3027,7 @@ export function App() {
         onClose={() => setIsPlaylistModalOpen(false)}
         allTracks={allKnownTracks}
         onSave={handleCreatePlaylist}
+        onOpenImport={() => setIsImportModalOpen(true)}
       />
       </Suspense>
 

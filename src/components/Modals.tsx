@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Upload, Music, Check } from 'lucide-react';
+import { X, Upload, Music, Check, Link2 } from 'lucide-react';
 import {
   GenreType,
   PlaylistCoverTheme,
@@ -20,6 +20,8 @@ interface CreatePlaylistModalProps {
     trackIds: string[];
     isPublic: boolean;
   }) => Promise<void>;
+  /** v112 — buka modal impor playlist dari link (tanpa pilih lagu). */
+  onOpenImport?: () => void;
 }
 
 const COVER_THEMES: { id: PlaylistCoverTheme; label: string; swatchClass: string }[] = [
@@ -35,6 +37,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
   onClose,
   allTracks,
   onSave,
+  onOpenImport,
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -109,6 +112,31 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
             <X className="w-5 h-5" />
           </button>
         </div>
+
+                {/* v112 — jalur cepat: playlist langsung jadi dari link,
+            tanpa memilih lagu satu-satu. */}
+        {onOpenImport && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenImport();
+            }}
+            className="w-full flex items-center gap-3 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-3 text-left hover:bg-violet-500/15 transition-colors cursor-pointer"
+          >
+            <span className="w-9 h-9 rounded-lg bg-violet-500/20 flex items-center justify-center shrink-0">
+              <Link2 className="w-4 h-4 text-violet-600 dark:text-violet-300" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Buat dari link playlist
+              </span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                Tempel link Spotify / YouTube Music — playlist langsung jadi, tanpa pilih lagu
+              </span>
+            </span>
+          </button>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMsg && (
