@@ -556,8 +556,13 @@ export function lookupVerifiedVideoId(title: string, artist: string): string | n
 export async function resolveYouTubeVideoId(
   title: string,
   artist: string,
-  trackId?: string
-): Promise<{ videoId: string | null; candidates: string[] }> {
+  trackId?: string,
+  durationSec?: number
+): Promise<{
+  videoId: string | null;
+  candidates: string[];
+  durationSec?: number | null;
+}> {
   if (trackId && trackId.startsWith('yt_')) {
     const directId = trackId.replace(/^yt_/, '');
     if (directId.length === 11) {
@@ -572,7 +577,13 @@ export async function resolveYouTubeVideoId(
 
   try {
     const q = `${artist} - ${title}`;
-    const res = await fetch(`/api/music/yt?q=${encodeURIComponent(q)}`);
+    const durParam =
+      durationSec && durationSec > 30 && durationSec !== 210
+        ? `&duration=${Math.round(durationSec)}`
+        : '';
+    const res = await fetch(
+      `/api/music/yt?q=${encodeURIComponent(q)}${durParam}`,
+    );
     if (res.ok) {
       const data = await res.json();
       const apiCandidates: string[] = Array.isArray(data.candidates) ? data.candidates : [];
@@ -586,6 +597,8 @@ export async function resolveYouTubeVideoId(
         return {
           videoId: verifiedId || data.videoId || combined[0],
           candidates: combined,
+          durationSec:
+            typeof data.durationSec === 'number' ? data.durationSec : null,
         };
       }
     }

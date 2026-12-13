@@ -958,7 +958,7 @@ export function App() {
       dbg(`resolve start: "${track.title}" - ${track.artist} (hidden=${document.hidden})`);
       const startedAt = Date.now();
       const tryResolve = (attempt: number) => {
-        resolveYouTubeVideoId(track.title, track.artist, track.id)
+        resolveYouTubeVideoId(track.title, track.artist, track.id, track.durationSec)
           .then((ytData) => {
             // v95 — STALE RESOLVE GUARD: a slow resolve for the previous
             // track must never overwrite the video of the track playing
@@ -1010,12 +1010,66 @@ export function App() {
       // out dead / non-embeddable, the player falls back to the next
       // candidate instead of erroring and skipping the song. The instant
       // video still plays first — these are only backups.
-      resolveYouTubeVideoId(track.title, track.artist, track.id)
+      resolveYouTubeVideoId(track.title, track.artist, track.id, track.durationSec)
         .then((ytData) => {
           // v95 — stale-resolve guard (see tryResolve above): backups for
           // a track the user already left must not touch the candidates
           // of the track playing now.
           if (currentTrackIdRef.current !== track.id) return;
+
+          // v123 — PERBAIKI VIDEO IMPOR YANG SALAH VERSI. Lagu impor lama
+          // bisa tersimpan dengan video musik yang jauh lebih panjang
+          // dari lagunya (intro adegan), membuat lirik meleset total.
+          // Kalau hasil pencarian durasi menemukan versi audio yang
+          // durasinya pas dan berbeda dari yang tersimpan, tukar sekarang
+          // (lagu baru mulai) dan simpan supaya seterusnya benar. Hanya
+          // lagu impor — katalog kurasi & verified tidak disentuh.
+          const bestId = ytData.videoId;
+          const isImported = importedTracks.some((t) => t.id === track.id);
+          const isVerified = lookupVerifiedVideoId(track.title, track.artist) === instantId;
+          if (
+            isImported &&
+            !isVerified &&
+            bestId &&
+            bestId !== instantId &&
+            track.durationSec > 30 &&
+            track.durationSec !== 210 &&
+            typeof ytData.durationSec === 'number' &&
+            Math.abs(ytData.durationSec - track.durationSec) <= 12
+          ) {
+            dbg(
+              `video impor diperbaiki: "${track.title}" ${instantId} -> ${bestId} (${ytData.durationSec}s)`,
+            );
+            setCurrentYtVideoId(bestId);
+            setCurrentYtCandidates([
+              bestId,
+              instantId,
+              ...(ytData.candidates || []).filter(
+                (id) => id && id !== bestId && id !== instantId,
+              ),
+            ]);
+            setCurrentTrack((prev) =>
+              prev.id === track.id
+                ? { ...prev, youtubeVideoId: bestId }
+                : prev,
+            );
+            setImportedTracks((prev) => {
+              const updated = prev.map((t) =>
+                t.id === track.id ? { ...t, youtubeVideoId: bestId } : t,
+              );
+              try {
+                localStorage.setItem(
+                  'mallsound_imported_tracks',
+                  JSON.stringify(updated),
+                );
+              } catch {
+                // ignore
+              }
+              return updated;
+            });
+            return;
+          }
+
           const extra = (ytData.candidates && ytData.candidates.length > 0
             ? ytData.candidates
             : ytData.videoId
@@ -1070,7 +1124,7 @@ export function App() {
       if (playerManagerRef.current) playerManagerRef.current.next();
       else handleNextTrack(true);
     };
-    resolveYouTubeVideoId(track.title, track.artist, track.id)
+    resolveYouTubeVideoId(track.title, track.artist, track.id, track.durationSec)
       .then((ytData) => {
         // v95 — stale-resolve guard: if the user already moved on, a
         // re-resolve for this track must not steal the new track's video.
@@ -1470,7 +1524,7 @@ export function App() {
       setDurationSec(currentTrack.durationSec);
       if (!currentYtVideoId) {
         const switchedTrackId = currentTrack.id;
-        resolveYouTubeVideoId(currentTrack.title, currentTrack.artist, currentTrack.id).then(
+        resolveYouTubeVideoId(currentTrack.title, currentTrack.artist, currentTrack.id, currentTrack.durationSec).then(
           (ytData) => {
             // v95 — stale-resolve guard (see enrichTrackMetadata).
             if (currentTrackIdRef.current !== switchedTrackId) return;
@@ -1813,7 +1867,7 @@ export function App() {
     }
 
     const targetId = nextTrackToPreload.id;
-    resolveYouTubeVideoId(nextTrackToPreload.title, nextTrackToPreload.artist, nextTrackToPreload.id)
+    resolveYouTubeVideoId(nextTrackToPreload.title, nextTrackToPreload.artist, nextTrackToPreload.id, nextTrackToPreload.durationSec)
       .then((yt) => {
         // v95 — STALE PRE-ROLL GUARD: if the user changed track while this
         // resolve was in flight, the effect re-ran with a new generation;

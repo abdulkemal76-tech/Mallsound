@@ -264,7 +264,21 @@ app.get('/api/music/audio-proxy', async (req, res) => {
 // Search YouTube for a query and return up to 8 candidate videoIds.
 // Shared by /api/music/yt and /api/playlist/import (so imported songs
 // can get a videoId at import time instead of only at play time).
-async function searchYouTubeVideoIds(query: string): Promise<string[]> {
+interface YtCandidate {
+  videoId: string;
+  durationSec: number | null;
+}
+
+// v123 — kandidat video DISKOR, bukan asal hasil pertama. Hasil pertama
+// sering Official Music Video yang jauh lebih panjang dari lagunya
+// (intro adegan + kredit) sehingga lirik album meleset total — contoh
+// "I Wish I Was Your Joke": MV 294 dtk vs lagu 219 dtk, lirik sudah
+// jalan padahal vokal belum masuk. Yang dicari: audio resmi / Topic
+// dengan durasi paling dekat durasi lagu.
+async function searchYouTubeCandidates(
+  query: string,
+  expectedDurationSec?: number,
+): Promise<YtCandidate[]> {
   const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
     `${query} official audio`
   )}`;
@@ -276,15 +290,94 @@ async function searchYouTubeVideoIds(query: string): Promise<string[]> {
     },
   });
   const html = await response.text();
-  const matches = [...html.matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)];
-  const uniqueIds: string[] = [];
-  for (const m of matches) {
-    if (m[1] && !uniqueIds.includes(m[1])) {
-      uniqueIds.push(m[1]);
-    }
-    if (uniqueIds.length >= 8) break;
+
+  const parseLength = (s?: string): number | null => {
+    if (!s) return null;
+    const parts = s.split(':').map((x) => parseInt(x, 10));
+    if (parts.some((x) => Number.isNaN(x))) return null;
+    return parts.reduce((acc, x) => acc * 60 + x, 0);
+  };
+
+  interface RawCandidate extends YtCandidate {
+    title: string;
+    owner: string;
+    order: number;
   }
-  return uniqueIds;
+  const raw: RawCandidate[] = [];
+  const seen = new Set<string>();
+  const chunks = html.split('"videoRenderer":{').slice(1, 25);
+  chunks.forEach((chunk, order) => {
+    const idMatch = chunk.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
+    if (!idMatch || seen.has(idMatch[1])) return;
+    seen.add(idMatch[1]);
+    const titleMatch = chunk.match(
+      /"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/,
+    );
+    const lengthMatch = chunk.match(
+      /"lengthText":\{"simpleText":"([0-9:]+)"/,
+    );
+    const ownerMatch = chunk.match(
+      /"ownerText":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/,
+    );
+    raw.push({
+      videoId: idMatch[1],
+      title: (titleMatch?.[1] || '').toLowerCase(),
+      owner: (ownerMatch?.[1] || '').toLowerCase(),
+      durationSec: parseLength(lengthMatch?.[1]),
+      order,
+    });
+  });
+
+  if (raw.length === 0) {
+    // Fallback pola lama kalau struktur halaman berubah.
+    const matches = [...html.matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)];
+    const out: YtCandidate[] = [];
+    for (const m of matches) {
+      if (m[1] && !out.some((x) => x.videoId === m[1])) {
+        out.push({ videoId: m[1], durationSec: null });
+      }
+      if (out.length >= 8) break;
+    }
+    return out;
+  }
+
+  const knownDuration =
+    expectedDurationSec && expectedDurationSec > 30 && expectedDurationSec !== 210
+      ? expectedDurationSec
+      : 0;
+  const score = (cand: RawCandidate) => {
+    let s = -cand.order;
+    const t = cand.title;
+    if (t.includes('official audio')) s += 30;
+    if (cand.owner.includes('topic')) s += 30;
+    if (t.includes('official music video') || t.includes('music video')) s -= 25;
+    if (/\blive\b/.test(t)) s -= 15;
+    if (t.includes('lyric')) s -= 10;
+    if (t.includes('cover')) s -= 20;
+    if (/sped up|slowed|nightcore|8d audio|karaoke|instrumental/.test(t)) s -= 30;
+    if (knownDuration && cand.durationSec) {
+      const diff = Math.abs(cand.durationSec - knownDuration);
+      if (diff <= 3) s += 40;
+      else if (diff <= 8) s += 25;
+      else if (diff <= 15) s += 10;
+      else if (diff > 60) s -= 80;
+      else if (diff > 30) s -= 40;
+    }
+    return s;
+  };
+
+  return raw
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 8)
+    .map(({ videoId, durationSec }) => ({ videoId, durationSec }));
+}
+
+async function searchYouTubeVideoIds(
+  query: string,
+  expectedDurationSec?: number,
+): Promise<string[]> {
+  const candidates = await searchYouTubeCandidates(query, expectedDurationSec);
+  return candidates.map((cand) => cand.videoId);
 }
 
 app.get('/api/music/yt', async (req, res) => {
@@ -295,11 +388,13 @@ app.get('/api/music/yt', async (req, res) => {
       return;
     }
 
-    const uniqueIds = await searchYouTubeVideoIds(q);
+    const duration = Number(req.query.duration) || undefined;
+    const candidates = await searchYouTubeCandidates(q, duration);
 
     res.json({
-      videoId: uniqueIds[0] || null,
-      candidates: uniqueIds,
+      videoId: candidates[0]?.videoId || null,
+      candidates: candidates.map((cand) => cand.videoId),
+      durationSec: candidates[0]?.durationSec ?? null,
     });
   } catch {
     res.json({ videoId: null, candidates: [] });
@@ -742,7 +837,7 @@ app.get('/api/playlist/import', async (req, res) => {
         // song falls back to the play-time resolve as before.
         const ytIdPromise = c.youtubeId
           ? Promise.resolve<string | null>(c.youtubeId)
-          : searchYouTubeVideoIds(queryTerm)
+          : searchYouTubeVideoIds(queryTerm, c.durationSec)
               .then((ids) => ids[0] || null)
               .catch(() => null);
         try {
