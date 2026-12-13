@@ -68,6 +68,7 @@ import { DJ_INDO_TRACKS } from './data/djIndoTracks';
 import { SHOEGAZE_INDO_TRACKS, SHOEGAZE_INDO_PLAYLIST, SHOEGAZE_INDO_PLAYLIST_ID } from './data/shoegazeIndoTracks';
 import { MOOD_TRACKS, MOOD_PLAYLISTS, MOOD_PLAYLIST_IDS } from './data/moodPlaylists';
 import { GENRE_TRACKS, GENRE_PLAYLISTS, GENRE_PLAYLIST_IDS } from './data/genrePlaylists';
+import { ARTIST_CATALOG_TRACKS } from './data/artistCatalogTracks';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -1073,6 +1074,7 @@ export function App() {
       ...SHOEGAZE_INDO_TRACKS,
       ...MOOD_TRACKS,
       ...GENRE_TRACKS,
+      ...ARTIST_CATALOG_TRACKS,
       ...BUILT_IN_TRACKS,
     ].forEach((t) => {
       const existing = map.get(t.id);
