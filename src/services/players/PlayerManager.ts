@@ -258,12 +258,37 @@ export class PlayerManager {
    */
   private advanceTo(track: Track): void {
     const player = this.playerFor(track);
-    if (document.hidden && !player.supportsBackground) {
+    // v125 — aturan tunda ini dibuat untuk HP (Chrome Android melarang
+    // video baru mulai di tab tersembunyi), tapi dulu berlaku di semua
+    // perangkat, jadi di laptop/PC pun antrean berhenti begitu tab
+    // ditinggal. Sekarang tunda hanya untuk perangkat mobile; di
+    // desktop lagu berikutnya langsung dicoba mulai walau tab
+    // tersembunyi (mesin pemutar sudah punya jalur mute+watchdog).
+    const isMobileUa = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (document.hidden && !player.supportsBackground && isMobileUa) {
       this.pendingTrack = track;
       dbg(
         `adapter: DEFER next track "${track.title}" (${this.sourceOf(track)}) — hidden + no background support, waiting for visible`
       );
       return;
+    }
+    if (document.hidden && !player.supportsBackground) {
+      // Desktop, tab tersembunyi: coba mulai sekarang. Fallback aman —
+      // kalau beberapa detik kemudian posisinya belum bergerak sama
+      // sekali, parkir sebagai pendingTrack seperti aturan lama, jadi
+      // lagu tetap mulai begitu tab dibuka lagi (tidak lebih buruk).
+      window.setTimeout(() => {
+        if (
+          document.hidden &&
+          this.currentTrack?.id === track.id &&
+          this.api.getCurrentTimeSec() < 1
+        ) {
+          this.pendingTrack = track;
+          dbg(
+            `adapter: desktop hidden start did not take for "${track.title}" — parked until visible`
+          );
+        }
+      }, 8000);
     }
     this.pendingTrack = null;
     const idx = this.queue.findIndex((t) => t.id === track.id);
