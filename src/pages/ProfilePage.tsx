@@ -31,6 +31,7 @@ export interface ProfilePageProps {
   onEmailSignIn?: (email: string, password: string) => Promise<void> | void;
   onEmailSignUp?: (email: string, password: string) => Promise<void> | void;
   onPasswordReset?: (email: string) => Promise<void> | void;
+  cloudPlaylistCount?: number;
   isDark: boolean;
   onToggleTheme: () => void;
   currentTheme?: ThemeMode;
@@ -78,6 +79,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onSignIn,
   onSignOut,
   authBannerError,
+  cloudPlaylistCount,
   onEmailSignIn,
   onEmailSignUp,
   onPasswordReset,
@@ -133,6 +135,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           onEmailSignUp={onEmailSignUp}
           onEmailResetPassword={onPasswordReset}
           onSignOut={onSignOut || (() => {})}
+          cloudPlaylistCount={cloudPlaylistCount}
         />
       </section>
 

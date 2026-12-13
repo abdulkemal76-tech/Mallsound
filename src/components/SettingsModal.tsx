@@ -59,6 +59,7 @@ interface SettingsModalProps {
   onGoogleSignIn: () => void;
   onSignOut: () => void;
   authBannerError: string | null;
+  cloudPlaylistCount?: number;
   // v90 — login email (opsional): Masuk / Daftar / lupa password.
   onEmailSignIn?: (email: string, password: string) => Promise<void> | void;
   onEmailSignUp?: (email: string, password: string) => Promise<void> | void;
@@ -91,6 +92,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onGoogleSignIn,
   onSignOut,
   authBannerError,
+  cloudPlaylistCount,
   onEmailSignIn,
   onEmailSignUp,
   onEmailResetPassword,
@@ -467,6 +469,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <AccountSection
                 user={user}
                 authBannerError={authBannerError}
+                cloudPlaylistCount={cloudPlaylistCount}
                 onGoogleSignIn={onGoogleSignIn}
                 onEmailSignIn={onEmailSignIn}
                 onEmailSignUp={onEmailSignUp}

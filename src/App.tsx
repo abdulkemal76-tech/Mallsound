@@ -2848,6 +2848,7 @@ export function App() {
             onSignIn={handleGoogleSignIn}
             onSignOut={() => signOutUser()}
             authBannerError={authBannerError}
+            cloudPlaylistCount={cloudPlaylists.length}
             onEmailSignIn={handleEmailSignIn}
             onEmailSignUp={handleEmailSignUp}
             onPasswordReset={handleEmailResetPassword}
@@ -3159,6 +3160,7 @@ export function App() {
         onGoogleSignIn={handleGoogleSignIn}
         onSignOut={() => signOutUser()}
         authBannerError={authBannerError}
+            cloudPlaylistCount={cloudPlaylists.length}
         onEmailSignIn={handleEmailSignIn}
         onEmailSignUp={handleEmailSignUp}
         onEmailResetPassword={handleEmailResetPassword}

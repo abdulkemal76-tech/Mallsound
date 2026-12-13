@@ -9,6 +9,8 @@ export interface AccountSectionProps {
   onEmailSignUp?: (email: string, password: string) => Promise<void> | void;
   onEmailResetPassword?: (email: string) => Promise<void> | void;
   onSignOut: () => void;
+  /** v120 — jumlah playlist yang sudah tersimpan di akun (cloud). */
+  cloudPlaylistCount?: number;
 }
 
 /**
@@ -26,6 +28,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({
   onEmailSignUp,
   onEmailResetPassword,
   onSignOut,
+  cloudPlaylistCount,
 }) => {
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -66,7 +69,11 @@ export const AccountSection: React.FC<AccountSectionProps> = ({
             <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
               {user.displayName || user.email}
             </div>
-            <div className="text-[11px] text-emerald-500">Tersambung ke Awan</div>
+            <div className="text-[11px] text-emerald-500">
+              Tersambung ke Awan
+              {typeof cloudPlaylistCount === 'number' &&
+                ` • ${cloudPlaylistCount} playlist tersimpan di akun`}
+            </div>
           </div>
           <button
             type="button"
