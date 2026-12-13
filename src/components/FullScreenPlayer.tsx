@@ -692,7 +692,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               aria-label="Garis waktu pemutaran"
             />
             <div className="flex items-center justify-between text-xs font-mono text-white/60 tabular-nums">
-              <span>{formatTimeShort(currentTimeSec)}</span>
+              <span>{formatTimeShort(Math.min(currentTimeSec, Math.max(0, durationSec)))}</span>
               <span>{formatTimeShort(durationSec)}</span>
             </div>
           </div>
@@ -935,7 +935,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                 aria-label="Garis waktu pemutaran"
               />
               <div className="flex items-center justify-between text-xs font-mono text-white/70 tabular-nums">
-                <span>{formatTimeShort(currentTimeSec)}</span>
+                <span>{formatTimeShort(Math.min(currentTimeSec, Math.max(0, durationSec)))}</span>
                 <span>-{formatTimeShort(Math.max(0, durationSec - currentTimeSec))}</span>
               </div>
               <div className="flex items-center justify-center gap-10 pt-2">

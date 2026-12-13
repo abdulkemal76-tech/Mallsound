@@ -3122,9 +3122,13 @@ export function App() {
                   // tidak progress bar mentok di 3:30 padahal lagu jalan
                   // terus. Guard "prefer stored" hanya untuk lagu yang
                   // durasi tersimpannya dari metadata asli.
-                  const isImportedFallback =
-                    currentTrack.id.startsWith('imported_') &&
-                    currentTrack.durationSec === 210;
+                  // v116: 210 dtk = placeholder tebakan untuk id APA
+                  // PUN (mix panjang dari pencarian id-nya bukan
+                  // imported_* tapi durasinya tebakan 3:30 — kasus
+                  // "30:09 dari 3:30"). Lagu katalog yang memang
+                  // ±210 dtk tidak dirugikan, durasi YouTube-nya
+                  // memang sekitar itu.
+                  const isImportedFallback = currentTrack.durationSec === 210;
                   if (
                     !isImportedFallback &&
                     currentTrack.durationSec > 30 &&
@@ -3192,9 +3196,13 @@ export function App() {
                 setTimeThrottled(cur);
                 if (dur > 0) {
                   // v88: sama seperti player A — lagu impor fallback jangan dikunci di 210.
-                  const isImportedFallback =
-                    currentTrack.id.startsWith('imported_') &&
-                    currentTrack.durationSec === 210;
+                  // v116: 210 dtk = placeholder tebakan untuk id APA
+                  // PUN (mix panjang dari pencarian id-nya bukan
+                  // imported_* tapi durasinya tebakan 3:30 — kasus
+                  // "30:09 dari 3:30"). Lagu katalog yang memang
+                  // ±210 dtk tidak dirugikan, durasi YouTube-nya
+                  // memang sekitar itu.
+                  const isImportedFallback = currentTrack.durationSec === 210;
                   if (
                     !isImportedFallback &&
                     currentTrack.durationSec > 30 &&
