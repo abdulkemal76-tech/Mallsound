@@ -1106,6 +1106,11 @@ export function App() {
     [
       ...localSessionTracks,
       ...cloudCustomTracks,
+      // v115 — lagu impor WAJIB ikut: dulu tidak, jadi setelah refresh
+      // lagu playlist impor yang tidak ketemu lewat lookup iTunes
+      // tampil sebagai placeholder angka ("6773012352 / MallSound
+      // Studio"). Data impor lengkap tersimpan di localStorage.
+      ...importedTracks,
       ...catalogTracks,
       ...recentlyPlayed,
       ...Object.values(resolvedSavedTracks),
@@ -1140,7 +1145,7 @@ export function App() {
       map.set(t.id, t);
     });
     return Array.from(map.values());
-  }, [localSessionTracks, cloudCustomTracks, catalogTracks, recentlyPlayed, resolvedSavedTracks]);
+  }, [localSessionTracks, cloudCustomTracks, importedTracks, catalogTracks, recentlyPlayed, resolvedSavedTracks]);
 
   // Lookup saved iTunes IDs for Playlists & Favorites
   useEffect(() => {

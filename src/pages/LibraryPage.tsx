@@ -256,22 +256,32 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
   // Helper to resolve tracks for a given playlist (never drop songs!)
   const resolvePlaylistTracks = (playlist: Playlist): Track[] => {
-    const pool =
-      allTracks.length > 0
-        ? allTracks
-        : [...importedTracks, ...favoriteTracks, ...recentlyPlayed, ...resolvedCustomTracks];
+    // v115 — selalu gabungkan semua sumber (dulu lagu impor hanya
+    // dipakai kalau allTracks kosong, padahal allTracks tidak pernah
+    // kosong). allTracks terakhir supaya data kanonis menang.
+    const pool = [
+      ...importedTracks,
+      ...favoriteTracks,
+      ...recentlyPlayed,
+      ...resolvedCustomTracks,
+      ...allTracks,
+    ];
     const map = new Map<string, Track>();
     pool.forEach((t) => map.set(t.id, t));
 
     return playlist.trackIds.map((id) => {
       const found = map.get(id);
       if (found) return found;
-      // Graceful fallback track placeholder so song is never dropped
-      const cleanTitle = id.replace(/^itunes_|^yt_|^trk_/, '').replace(/[-_]/g, ' ') || 'Lagu Playlist';
+      // Graceful fallback track placeholder so song is never dropped.
+      // v115: jangan tampilkan ID angka mentah sebagai judul.
+      const cleanTitle = id.replace(/^itunes_|^yt_|^trk_/, '').replace(/[-_]/g, ' ').trim();
+      const isNumericId = /^\d+$/.test(cleanTitle);
       return {
         id,
-        title: cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1),
-        artist: 'MallSound Studio',
+        title: isNumericId || !cleanTitle
+          ? 'Lagu belum termuat'
+          : cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1),
+        artist: isNumericId ? '—' : 'MallSound Studio',
         album: playlist.title,
         genre: 'Pop',
         coverUrl: '',

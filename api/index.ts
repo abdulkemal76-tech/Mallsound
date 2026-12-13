@@ -212,8 +212,11 @@ app.get('/api/music/lookup', async (req, res) => {
       return;
     }
     const data = (await response.json()) as { results?: ItunesTrackItem[] };
+    // v115: previewUrl TIDAK wajib di lookup — lagu tanpa preview
+    // tetap harus ketemu metadata-nya (putar lewat YouTube), kalau
+    // tidak dia jadi placeholder angka di playlist selamanya.
     const tracks = (data.results || [])
-      .filter((item) => Boolean(item.trackId && item.trackName && item.previewUrl))
+      .filter((item) => Boolean(item.trackId && item.trackName))
       .map(mapItunesItemToTrack);
 
     res.json({ tracks });
