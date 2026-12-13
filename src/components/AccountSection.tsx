@@ -54,7 +54,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({
   };
 
   return (
-    <div className="p-4 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/50 space-y-3">
+    <div className="p-4 rounded-2xl border border-white/10 bg-white/5 space-y-3">
       <div className="text-xs font-bold text-slate-900 dark:text-white">
         Sinkronisasi Awan (Playlist & Favorit)
       </div>
