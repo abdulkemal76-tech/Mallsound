@@ -13,7 +13,7 @@ import {
   Download,
   X,
 } from 'lucide-react';
-import { Track, BUILT_IN_TRACKS } from '../types/music';
+import { Track, Playlist, BUILT_IN_TRACKS } from '../types/music';
 import { TRENDING_SECTIONS } from '../data/trending';
 import { GENRE_MOOD_CARDS } from '../data/genres';
 import { GLOBAL_ARTISTS, ArtistItem } from '../data/artists';
@@ -43,6 +43,9 @@ export interface HomePageProps {
   onStartRadio?: (track: Track) => void;
   onOpenArtist?: (artistName: string) => void;
   allTracks?: Track[];
+  /** v117 — playlist milik pengguna (buatan + impor) untuk seksi
+      "Playlist Kamu" di Beranda. */
+  userPlaylists?: Playlist[];
 }
 
 // v106 — rombak Beranda: bahasa desain rata & tenang (tanpa gradasi,
@@ -444,6 +447,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onStartRadio,
   onOpenArtist,
   allTracks,
+  userPlaylists,
 }) => {
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [recommendedTracks, setRecommendedTracks] = useState<Track[]>([]);
@@ -502,6 +506,18 @@ export const HomePage: React.FC<HomePageProps> = ({
       if (t?.coverUrl) return t.coverUrl;
     }
     return '';
+  };
+
+  // v117 — sampul kolase playlist pengguna: sampai 4 sampul lagu
+  // pertamanya yang berbeda (seperti kartu di Koleksi).
+  const userPlaylistCovers = (pl: Playlist): string[] => {
+    const covers: string[] = [];
+    for (const id of pl.trackIds) {
+      const cover = trackLookup.get(id)?.coverUrl;
+      if (cover && !covers.includes(cover)) covers.push(cover);
+      if (covers.length >= 4) break;
+    }
+    return covers;
   };
 
   // Dengar Lagi: riwayat putar terakhir dari penyimpanan lokal; kalau
@@ -897,6 +913,64 @@ export const HomePage: React.FC<HomePageProps> = ({
           })}
         </div>
       </section>
+
+      {/* =====================================================================
+          5b. PLAYLIST KAMU — playlist buatan & impor pengguna, langsung
+          dari Beranda tanpa mampir Koleksi (permintaan pengguna v117).
+          Ketuk kartu = buka detail playlistnya.
+      ===================================================================== */}
+      {userPlaylists && userPlaylists.length > 0 && (
+        <section className={`space-y-4 ${showSection('playlist') ? '' : 'hidden'}`}>
+          <SectionHeader
+            title="Playlist Kamu"
+            subtitle="Playlist buatan & impor kamu — ketuk untuk buka"
+          />
+          <div className="flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar snap-x">
+            {userPlaylists.map((pl) => {
+              const covers = userPlaylistCovers(pl);
+              return (
+                <button
+                  key={pl.id}
+                  type="button"
+                  onClick={() => onOpenPlaylist?.(pl.id)}
+                  className="group snap-start shrink-0 w-32 sm:w-36 text-left cursor-pointer"
+                >
+                  <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-900 border border-white/10">
+                    {covers.length >= 4 ? (
+                      <div className="grid grid-cols-2 grid-rows-2 w-full h-full">
+                        {covers.slice(0, 4).map((cover, i) => (
+                          <ResilientCoverImage
+                            key={i}
+                            src={cover}
+                            alt={pl.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ))}
+                      </div>
+                    ) : covers.length > 0 ? (
+                      <ResilientCoverImage
+                        src={covers[0]}
+                        alt={pl.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-4xl font-black text-white/40">
+                        {pl.title.trim().charAt(0).toUpperCase() || 'P'}
+                      </div>
+                    )}
+                  </div>
+                  <h4 className="mt-2 text-sm font-semibold text-white/90 truncate">
+                    {pl.title}
+                  </h4>
+                  <p className="text-xs text-white/50 truncate mt-0.5">
+                    {pl.trackIds.length} lagu
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* =====================================================================
           6. SPOTLIGHT ARTIS — satu kartu bersih, 3 artis bergantian,

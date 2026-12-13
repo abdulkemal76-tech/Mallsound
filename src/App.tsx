@@ -2592,6 +2592,7 @@ export function App() {
             allTracks={allKnownTracks}
             onStartRadio={handleStartRadio}
             onOpenArtist={(name) => setSelectedArtist(name)}
+            userPlaylists={userPlaylists}
           />
         )}
 
