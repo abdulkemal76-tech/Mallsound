@@ -37,7 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       aria-label="Navigasi Utama"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-neutral-950/95 backdrop-blur-xl border-t border-white/10 transition-all duration-300"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-neutral-950 border-t border-white/10 transition-all duration-300"
     >
       <div className="max-w-md mx-auto w-full px-2 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] flex items-center justify-around">
         {NAV_ITEMS.map((item) => {

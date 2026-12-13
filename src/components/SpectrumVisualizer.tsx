@@ -12,6 +12,11 @@ interface SpectrumVisualizerProps {
  * saat lagu diputar, mereda jadi garis rendah saat jeda.
  * Sengaja TIDAK membaca analyser audio: audio lagu YouTube diputar lewat
  * iframe dan tidak bisa disadap, jadi data frekuensi yang lama selalu kosong.
+ *
+ * v111 — mode ringan anti-panas: dibatasi 30fps, loop BERHENTI total saat
+ * jeda dan amplitudo sudah mereda (dulu requestAnimationFrame jalan
+ * 60fps selamanya selama pemutar terbuka), dan berhenti saat kanvas
+ * tidak terlihat di layar (IntersectionObserver).
  */
 export const SpectrumVisualizer: React.FC<SpectrumVisualizerProps> = ({
   isPlaying,
@@ -20,9 +25,11 @@ export const SpectrumVisualizer: React.FC<SpectrumVisualizerProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const playingRef = useRef(isPlaying);
+  const kickRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     playingRef.current = isPlaying;
+    kickRef.current?.();
   }, [isPlaying]);
 
   useEffect(() => {
@@ -32,11 +39,24 @@ export const SpectrumVisualizer: React.FC<SpectrumVisualizerProps> = ({
     if (!ctx) return;
 
     let animId = 0;
+    let running = false;
+    let visible = true;
+    let lastFrame = 0;
     let last = performance.now();
     // Amplitudo saat ini — naik halus saat putar, mereda saat jeda.
     let amp = playingRef.current ? 1 : 0.06;
 
     const render = (now: number) => {
+      if (!visible) {
+        running = false;
+        return;
+      }
+      // Batasi 30fps — gerakan gelombang lambat tidak butuh 60fps.
+      if (now - lastFrame < 33) {
+        animId = requestAnimationFrame(render);
+        return;
+      }
+      lastFrame = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const target = playingRef.current ? 1 : 0.06;
@@ -70,11 +90,41 @@ export const SpectrumVisualizer: React.FC<SpectrumVisualizerProps> = ({
         ctx.fill();
       }
 
+      // Jeda dan sudah mereda penuh: berhenti total, jangan bakar CPU
+      // menggambar garis diam 60x/detik. Loop dibangunkan lagi oleh
+      // kick() saat lagu diputar atau kanvas terlihat lagi.
+      if (!playingRef.current && amp <= 0.065) {
+        running = false;
+        return;
+      }
       animId = requestAnimationFrame(render);
     };
 
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
+    const kick = () => {
+      if (!running && visible) {
+        running = true;
+        last = performance.now();
+        lastFrame = 0;
+        animId = requestAnimationFrame(render);
+      }
+    };
+    kickRef.current = kick;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+        if (visible) kick();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(canvas);
+    kick();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      io.disconnect();
+      kickRef.current = null;
+    };
   }, [barCount]);
 
   return (

@@ -224,7 +224,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
   return (
     <div className="min-h-full pb-36 space-y-8 text-white">
       {/* 1. SEARCH BAR AT TOP */}
-      <div className="sticky top-0 z-30 pt-2 pb-4 bg-neutral-950/80 backdrop-blur-xl border-b border-white/5 space-y-3">
+      <div className="sticky top-0 z-30 pt-2 pb-4 bg-neutral-950/80 border-b border-white/5 space-y-3">
         <div className="relative flex items-center">
           {/* Search Icon */}
           <div className="absolute left-4.5 pointer-events-none text-white/40">
@@ -241,7 +241,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
             value={query}
             onChange={handleInputChange}
             placeholder="Cari lagu, artis, lirik, atau genre..."
-            className="w-full pl-12 pr-12 py-3.5 sm:py-4 bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.09] text-white placeholder-white/40 text-base sm:text-lg rounded-2xl border border-white/10 focus:border-violet-500/80 focus:ring-4 focus:ring-violet-500/20 backdrop-blur-xl transition-all duration-200 outline-none"
+            className="w-full pl-12 pr-12 py-3.5 sm:py-4 bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.09] text-white placeholder-white/40 text-base sm:text-lg rounded-2xl border border-white/10 focus:border-violet-500/80 focus:ring-4 focus:ring-violet-500/20 transition-all duration-200 outline-none"
             autoFocus={!initialQuery}
           />
 
@@ -417,7 +417,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                 <div
                   key={artist.id}
                   onClick={() => handleQuickSelect(artist.query || artist.name)}
-                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-sm"
+                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-sm"
                 >
                   <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-600 to-pink-500 p-0.5 shrink-0">
                     <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-xs uppercase">
@@ -526,7 +526,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                   <div
                     key={track.id}
                     onClick={() => onSelectTrack(track, searchResults)}
-                    className={`group flex sm:grid sm:grid-cols-[40px_1fr_160px_80px_40px_40px] items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl backdrop-blur-md transition-all duration-200 cursor-pointer ${
+                    className={`group flex sm:grid sm:grid-cols-[40px_1fr_160px_80px_40px_40px] items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl transition-all duration-200 cursor-pointer ${
                       isCurrent
                         ? 'bg-violet-950/40 border border-violet-500/40 shadow-md'
                         : 'bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/10'

@@ -74,7 +74,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
         }
       }}
       aria-label={`${track.title} oleh ${track.artist}`}
-      className={`group relative flex flex-col bg-white/5 backdrop-blur-sm border transition-all duration-300 cursor-pointer select-none outline-none hover:scale-[1.02] hover:bg-white/10 ${
+      className={`group relative flex flex-col bg-white/5 border transition-all duration-300 cursor-pointer select-none outline-none hover:scale-[1.02] hover:bg-white/10 ${
         sizeConfig.card
       } ${
         isCurrentTrack
@@ -101,7 +101,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
 
         {/* Hover / Active Gradient Play-Pause Overlay */}
         <div
-          className={`absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px] flex items-center justify-center transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-neutral-950/40 flex items-center justify-center transition-opacity duration-300 ${
             isPlayingCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
@@ -125,7 +125,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
               onToggleLike(track, e);
             }}
             aria-label={isLiked ? 'Hapus dari favorit' : 'Tambahkan ke favorit'}
-            className={`absolute ${sizeConfig.likeButton} rounded-full backdrop-blur-md transition-all duration-200 z-10 focus:outline-none ${
+            className={`absolute ${sizeConfig.likeButton} rounded-full transition-all duration-200 z-10 focus:outline-none ${
               isLiked
                 ? 'bg-neutral-950/70 text-pink-500 opacity-100 scale-105'
                 : 'bg-neutral-950/50 text-white/70 hover:text-white opacity-0 group-hover:opacity-100 hover:scale-110'
@@ -141,7 +141,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
 
         {/* Active Equalizer Playing Indicator */}
         {isPlayingCurrent && (
-          <div className="absolute bottom-2 left-2 z-10 flex items-end gap-0.5 px-2 py-1 rounded-md bg-neutral-950/80 backdrop-blur-md">
+          <div className="absolute bottom-2 left-2 z-10 flex items-end gap-0.5 px-2 py-1 rounded-md bg-neutral-950/80">
             <span className="w-0.5 h-3 bg-violet-400 rounded-full animate-pulse" />
             <span className="w-0.5 h-2 bg-fuchsia-400 rounded-full animate-pulse delay-75" />
             <span className="w-0.5 h-4 bg-pink-400 rounded-full animate-pulse delay-150" />

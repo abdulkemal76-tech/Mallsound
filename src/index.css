@@ -275,3 +275,11 @@ html.light .bg-black,
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* v111 — hemat baterai/panas: jeda animasi CSS saat tab tersembunyi
+   (kelas dipasang dari App.tsx lewat visibilitychange). */
+.animations-paused *,
+.animations-paused *::before,
+.animations-paused *::after {
+  animation-play-state: paused !important;
+}

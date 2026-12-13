@@ -197,6 +197,8 @@ const PlaylistCoverCollage: React.FC<{
         src={tracksWithCovers[0].coverUrl}
         alt={title}
         className={`${className} object-cover`}
+        loading="lazy"
+        decoding="async"
       />
     );
   }
@@ -413,7 +415,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
             {isCurrent && (
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center">
+              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                 {isPlaying ? (
                   <Pause className="w-4 h-4 text-white fill-current" />
                 ) : (
@@ -518,7 +520,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               setSelectedPlaylistId(null);
               onClearActivePlaylist?.();
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md border border-white/10 hover:border-white/20 transition-all cursor-pointer group"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold border border-white/10 hover:border-white/20 transition-all cursor-pointer group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             <span>Kembali ke Koleksi</span>
@@ -554,7 +556,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         {/* Hero Banner Header — v89: gradient dihapus (jangan dua warna),
             kini datar tanpa bayangan. */}
         <div
-          className="relative rounded-3xl overflow-hidden border border-white/15 bg-transparent p-6 sm:p-8 backdrop-blur-2xl"
+          className="relative rounded-3xl overflow-hidden border border-white/15 bg-white/5 p-6 sm:p-8"
         >
           <div className="relative z-10 flex flex-col md:flex-row md:items-end gap-6 sm:gap-8">
             {/* Playlist Artwork Cover */}
@@ -569,7 +571,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               {activePlaylistTracks.length > 0 && (
                 <div
                   onClick={() => handlePlayAll(activePlaylistTracks)}
-                  className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                  className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
                 >
                   <div className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center transform group-hover:scale-110 active:scale-95 transition-transform">
                     <Play className="w-6 h-6 fill-current translate-x-0.5" />
@@ -707,7 +709,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           <button
             type="button"
             onClick={() => setSelectedFolder(null)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md border border-white/10 hover:border-white/20 transition-all cursor-pointer group"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold border border-white/10 hover:border-white/20 transition-all cursor-pointer group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             <span>Kembali ke Semua Folder</span>
@@ -903,7 +905,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: importedTracks,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-violet-500/40"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-violet-500/40"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition-transform">
@@ -942,7 +944,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: favoriteTracks,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-pink-500/40"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-pink-500/40"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 group-hover:scale-105 transition-transform">
@@ -981,7 +983,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   tracks: recentlyPlayed,
                 })
               }
-              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40"
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-blue-500/40"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
@@ -1020,7 +1022,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                     setSelectedPlaylistId(pl.id);
                     onSelectPlaylist?.(pl.id);
                   }}
-                  className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25`}
+                  className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-white overflow-hidden">
@@ -1064,7 +1066,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       {activeTab === 'playlist' && (
         <div className="space-y-6">
           {userPlaylists.length === 0 ? (
-            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
+            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center">
               <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-fuchsia-400 mb-4">
                 <FolderPlus className="w-8 h-8" />
               </div>
@@ -1106,7 +1108,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                       setSelectedPlaylistId(playlist.id);
                       onSelectPlaylist?.(playlist.id);
                     }}
-                    className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-white/5 backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25`}
+                    className={`group relative rounded-3xl p-5 border border-white/10 ${theme.border} border-l-4 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-white/25`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="w-14 h-14 rounded-2xl overflow-hidden bg-neutral-900 border border-white/10 flex items-center justify-center text-white shrink-0">
@@ -1159,7 +1161,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       {activeTab === 'disukai' && (
         <div className="space-y-4">
           {favoriteTracks.length === 0 ? (
-            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
+            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center">
               <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-pink-400 mb-4">
                 <Heart className="w-8 h-8" />
               </div>
@@ -1213,7 +1215,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       {activeTab === 'baru-diputar' && (
         <div className="space-y-4">
           {recentlyPlayed.length === 0 ? (
-            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
+            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center">
               <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-indigo-400 mb-4">
                 <Clock className="w-8 h-8" />
               </div>
@@ -1289,7 +1291,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           </div>
 
           {resolvedCustomTracks.length === 0 ? (
-            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center backdrop-blur-md">
+            <div className="rounded-3xl bg-white/5 border border-white/10 p-8 sm:p-12 text-center flex flex-col items-center justify-center">
               <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-violet-400 mb-4">
                 <Upload className="w-8 h-8" />
               </div>

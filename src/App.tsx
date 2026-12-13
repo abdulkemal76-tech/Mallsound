@@ -242,6 +242,17 @@ export function App() {
   // Action Sheet Modal Track
   const [actionModalTrack, setActionModalTrack] = useState<Track | null>(null);
 
+  // v111 — jeda animasi CSS dekoratif saat tab tersembunyi (hemat
+  // baterai/panas). Kelasnya didefinisikan di index.css.
+  useEffect(() => {
+    const onVisibility = () => {
+      document.documentElement.classList.toggle('animations-paused', document.hidden);
+    };
+    onVisibility();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
   // Floating Toast Notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
@@ -352,6 +363,25 @@ export function App() {
     }
     return BUILT_IN_TRACKS[0].durationSec;
   });
+  // v111 — mode ringan anti-panas: poller progres jalan tiap 250ms,
+  // tapi state waktu hanya diperbarui per langkah 0,5 detik supaya
+  // seluruh pohon App tidak re-render 4x/detik selama lagu diputar.
+  // Deteksi akhir lagu tetap presisi di poller-nya sendiri.
+  const lastTimeStepRef = useRef(-1);
+  const lastDurationRef = useRef(0);
+  const setTimeThrottled = (cur: number) => {
+    const step = Math.round(cur * 2);
+    if (step !== lastTimeStepRef.current) {
+      lastTimeStepRef.current = step;
+      setCurrentTimeSec(cur);
+    }
+  };
+  const setDurationThrottled = (dur: number) => {
+    if (dur > 0 && Math.abs(dur - lastDurationRef.current) > 0.5) {
+      lastDurationRef.current = dur;
+      setDurationSec(dur);
+    }
+  };
   const [volume, setVolume] = useState(0.85);
   const [isMuted, setIsMuted] = useState(false);
   const [isShuffle, setIsShuffle] = useState<boolean>(() => {
@@ -530,7 +560,7 @@ export function App() {
   // Synchronize exact pixel bounding rect for persistent YouTube video stage
   useEffect(() => {
     if (stageMode !== 'video') {
-      setVideoStageRect(null);
+      setVideoStageRect((prev) => (prev === null ? prev : null));
       return;
     }
     const updateRect = () => {
@@ -545,27 +575,36 @@ export function App() {
         ? 'mallsound-dj-stage-target'
         : null;
       if (!targetId) {
-        setVideoStageRect(null);
+        setVideoStageRect((prev) => (prev === null ? prev : null));
         return;
       }
       const el = document.getElementById(targetId);
       if (el) {
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
-          setVideoStageRect({
+          const next = {
             top: Math.round(r.top),
             left: Math.round(r.left),
             width: Math.round(r.width),
             height: Math.round(r.height),
-          });
+          };
+          setVideoStageRect((prev) =>
+            prev &&
+            prev.top === next.top &&
+            prev.left === next.left &&
+            prev.width === next.width &&
+            prev.height === next.height
+              ? prev
+              : next
+          );
           return;
         }
       }
-      setVideoStageRect(null);
+      setVideoStageRect((prev) => (prev === null ? prev : null));
     };
 
     updateRect();
-    const interval = window.setInterval(updateRect, 200);
+    const interval = window.setInterval(updateRect, 400);
     window.addEventListener('resize', updateRect);
     window.addEventListener('scroll', updateRect);
     return () => {
@@ -752,8 +791,8 @@ export function App() {
       getNext: () => handlersRef.current.onNextTrack(),
       getPrev: () => handlersRef.current.onPrevTrack(),
       onTimeUpdate: (cur: number, dur: number) => {
-        setCurrentTimeSec(cur);
-        if (dur > 0) setDurationSec(dur);
+        setTimeThrottled(cur);
+        setDurationThrottled(dur);
       },
     };
     const mgrConfig: PlayerManagerConfig = {
@@ -2667,13 +2706,13 @@ export function App() {
       {activeTab !== 'dj' && currentTrack && (
         <aside
           aria-label="Pemutar Musik Cepat"
-          className="md:hidden fixed bottom-18 left-3 right-3 z-40 max-w-xl mx-auto bg-neutral-900/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:border-violet-500/40"
+          className="md:hidden fixed bottom-18 left-3 right-3 z-40 max-w-xl mx-auto bg-neutral-900/95 border border-white/10 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:border-violet-500/40"
           onClick={() => setIsFullScreenPlayerOpen(true)}
         >
           {/* Top border progress bar */}
           <div className="w-full h-1 bg-white/10">
             <div
-              className="h-full transition-all duration-300"
+              className="h-full transition-[width] duration-500 ease-linear"
               style={{
                 width: `${progressPercent}%`,
                 backgroundColor: accentColor || '#8b5cf6',
@@ -3056,7 +3095,7 @@ export function App() {
             seekRequest={activePlayer === 'A' ? ytSeekRequest : standbySeekRequest}
             onTimeUpdate={(cur, dur) => {
               if (activePlayer === 'A') {
-                setCurrentTimeSec(cur);
+                setTimeThrottled(cur);
                 if (dur > 0) {
                   // v88: lagu impor fallback (id imported_*) durasinya cuma
                   // tebakan 210 dtk (3:30) — JANGAN dikunci. Lagu sejam
@@ -3072,9 +3111,9 @@ export function App() {
                     currentTrack.durationSec > 30 &&
                     dur > currentTrack.durationSec * 2.2
                   ) {
-                    setDurationSec(currentTrack.durationSec);
+                    setDurationThrottled(currentTrack.durationSec);
                   } else {
-                    setDurationSec(dur);
+                    setDurationThrottled(dur);
                   }
                 }
               } else {
@@ -3131,7 +3170,7 @@ export function App() {
             seekRequest={activePlayer === 'B' ? ytSeekRequest : standbySeekRequest}
             onTimeUpdate={(cur, dur) => {
               if (activePlayer === 'B') {
-                setCurrentTimeSec(cur);
+                setTimeThrottled(cur);
                 if (dur > 0) {
                   // v88: sama seperti player A — lagu impor fallback jangan dikunci di 210.
                   const isImportedFallback =
@@ -3142,9 +3181,9 @@ export function App() {
                     currentTrack.durationSec > 30 &&
                     dur > currentTrack.durationSec * 2.2
                   ) {
-                    setDurationSec(currentTrack.durationSec);
+                    setDurationThrottled(currentTrack.durationSec);
                   } else {
-                    setDurationSec(dur);
+                    setDurationThrottled(dur);
                   }
                 }
               } else {
@@ -3213,7 +3252,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full border border-white/20 backdrop-blur-md flex items-center gap-2 pointer-events-none animate-fade-in"
+          className="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full border border-white/20 flex items-center gap-2 pointer-events-none animate-fade-in"
         >
           <Sparkles className="w-4 h-4 text-violet-400 shrink-0" />
           <span>{toastMessage}</span>

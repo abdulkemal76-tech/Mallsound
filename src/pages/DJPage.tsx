@@ -796,7 +796,15 @@ const NeonDJCanvasStage: React.FC<{
     let lastTimeMs = performance.now();
     let accumulatedTime = 0;
 
+    let lastDrawMs = 0;
     const render = (nowMs: number) => {
+      // v111 — batasi 30fps: animasi DJ tetap halus, GPU/CPU jauh
+      // lebih adem di HP kelas bawah.
+      if (nowMs - lastDrawMs < 33) {
+        animFrameId = requestAnimationFrame(render);
+        return;
+      }
+      lastDrawMs = nowMs;
       const deltaSec = Math.min((nowMs - lastTimeMs) * 0.001, 0.05);
       lastTimeMs = nowMs;
 
@@ -1873,7 +1881,7 @@ export const DJPage: React.FC<DJPageProps> = ({
                           <Music className="w-4 h-4 text-white/40" />
                         )}
                         {isSelected && (
-                          <div className="absolute inset-0 bg-violet-600/40 backdrop-blur-[1px] flex items-center justify-center">
+                          <div className="absolute inset-0 bg-violet-600/40 flex items-center justify-center">
                             <Disc3 className="w-4 h-4 text-white animate-spin" />
                           </div>
                         )}

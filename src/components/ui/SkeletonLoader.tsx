@@ -37,7 +37,7 @@ export const TrackListSkeleton: React.FC<TrackListSkeletonProps> = ({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-sm animate-pulse"
+          className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/5 animate-pulse"
         >
           {/* Index / Cover Thumbnail */}
           <div className="w-12 h-12 rounded-xl bg-white/10 shrink-0" />
@@ -80,7 +80,7 @@ export const CardGridSkeleton: React.FC<CardGridSkeletonProps> = ({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-3 flex flex-col animate-pulse"
+          className="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col animate-pulse"
         >
           {/* Cover Art Skeleton */}
           <div className="aspect-square w-full rounded-xl bg-white/10 mb-3" />
@@ -117,7 +117,7 @@ export const HeroSkeleton: React.FC<HeroSkeletonProps> = ({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="relative w-full h-56 sm:h-72 md:h-80 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md p-6 sm:p-8 overflow-hidden animate-pulse flex flex-col justify-end"
+          className="relative w-full h-56 sm:h-72 md:h-80 rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-8 overflow-hidden animate-pulse flex flex-col justify-end"
         >
           {/* Background Ambient Glow */}
           <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/60 to-transparent pointer-events-none" />
@@ -166,7 +166,7 @@ export const GenreGridSkeleton: React.FC<GenreGridSkeletonProps> = ({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="h-24 sm:h-28 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm p-4 relative overflow-hidden animate-pulse flex items-end justify-between"
+          className="h-24 sm:h-28 rounded-2xl bg-white/5 border border-white/10 p-4 relative overflow-hidden animate-pulse flex items-end justify-between"
         >
           {/* Genre Label Line */}
           <div className="h-4 bg-white/10 rounded-md w-2/3" />

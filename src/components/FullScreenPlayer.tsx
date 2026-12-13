@@ -298,7 +298,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover blur-3xl opacity-35 scale-125 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-125 pointer-events-none"
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/75 via-neutral-950/90 to-neutral-950 pointer-events-none" />
@@ -528,7 +528,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
 
 
             {overlayPanel === 'eq' && (
-              <div className="absolute inset-0 z-20 bg-neutral-950/90 backdrop-blur-md p-5 flex flex-col justify-between">
+              <div className="absolute inset-0 z-20 bg-neutral-950/95 p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                   <span className="text-xs font-semibold text-white/80">
                     Equalizer 5-Band & Volume
@@ -602,7 +602,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
             )}
 
             {overlayPanel === 'save' && (
-              <div className="absolute inset-0 z-20 bg-neutral-950/90 backdrop-blur-md p-5 flex flex-col justify-between">
+              <div className="absolute inset-0 z-20 bg-neutral-950/95 p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-3 border-b border-white/10">
                   <span className="text-xs font-semibold text-white/80 truncate pr-2">
                     Simpan "{currentTrack.title}" ke Playlist
@@ -816,7 +816,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-70 pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-70 pointer-events-none"
             />
           )}
           <div className="absolute inset-0 bg-black/45 pointer-events-none" />
@@ -978,7 +978,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
           so it covers the entire FullScreenPlayer (no cramped 300px box!)
       ================================================================ */}
       {overlayPanel === 'queue' && (
-        <div className="absolute inset-0 z-20 flex flex-col bg-neutral-950/98 backdrop-blur-xl animate-fade-in">
+        <div className="absolute inset-0 z-20 flex flex-col bg-neutral-950/98 animate-fade-in">
           {/* Ambient background carry-over */}
           {currentTrack.coverUrl && !imgFailed && (
             <img
@@ -986,7 +986,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover blur-3xl opacity-15 scale-125 pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-125 pointer-events-none"
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-b from-violet-950/40 via-neutral-950/85 to-neutral-950 pointer-events-none" />
@@ -1075,7 +1075,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-neutral-800">
-                            <img src={t.coverUrl} alt={t.title} className="w-full h-full object-cover" />
+                            <img src={t.coverUrl} alt={t.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-white truncate">{t.title}</div>
@@ -1162,7 +1162,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                         {idx + 1}
                       </span>
                       <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10">
-                        <img src={trk.coverUrl} alt={trk.title} className="w-full h-full object-cover" />
+                        <img src={trk.coverUrl} alt={trk.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-semibold text-white group-hover:text-violet-300 transition-colors truncate">

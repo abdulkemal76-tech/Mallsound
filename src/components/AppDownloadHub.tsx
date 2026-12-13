@@ -423,7 +423,7 @@ cd android && ./gradlew assembleDebug
       {/* Modal 1: Panduan Instalasi Langsung di Android & iOS */}
       {showManualInstallModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowManualInstallModal(false)}
         >
           <div
@@ -509,7 +509,7 @@ cd android && ./gradlew assembleDebug
       {/* Modal 2: In-App Android .APK Generator Wizard (No broken external 404 links!) */}
       {showApkBuilderModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowApkBuilderModal(false)}
         >
           <div
