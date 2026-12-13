@@ -783,22 +783,47 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
           </div>
 
           {/* =================================================================
-              6. BOTTOM HANDLE & "Antrean Putar" QUEUE DRAWER TRIGGER
+              6. BAR IKON BAWAH (v121) — kecil & bersih seperti referensi
+              pengguna: lirik di kiri bawah, bagikan + antrean di kanan.
+              Menggantikan bar "Antrean Putar N lagu" yang merusak
+              pemandangan.
           ================================================================= */}
-          <button
-            type="button"
-            onClick={() => togglePanel('queue')}
-            className="w-full pt-2 flex flex-col items-center gap-1.5 text-center cursor-pointer group"
-          >
-            <div className="w-10 h-1 rounded-full bg-white/30 group-hover:bg-white/60 transition-colors" />
-            <div className="flex items-center gap-2 text-xs font-semibold text-white/80 group-hover:text-white">
-              <ListMusic className="w-3.5 h-3.5 text-violet-400" />
-              <span>Antrean Putar</span>
-              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-white/60 font-mono">
-                {queueTracks.length} lagu
-              </span>
+          <div className="flex items-center justify-between px-1 pt-1">
+            <button
+              type="button"
+              onClick={() => togglePanel('lyrics')}
+              className="p-2 text-white/70 hover:text-white transition-colors cursor-pointer"
+              aria-label="Lirik"
+              title="Lirik"
+            >
+              <Quote className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleShareFromMenu}
+                className="p-2 text-white/70 hover:text-white transition-colors cursor-pointer"
+                aria-label="Bagikan"
+                title="Bagikan — salin link YouTube"
+              >
+                <Share2 className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => togglePanel('queue')}
+                className="relative p-2 text-white/70 hover:text-white transition-colors cursor-pointer"
+                aria-label={`Antrean Putar, ${queueTracks.length} lagu`}
+                title="Antrean Putar"
+              >
+                <ListMusic className="w-5 h-5" />
+                {queueTracks.length > 0 && (
+                  <span className="absolute top-0.5 right-0 min-w-4 h-4 px-1 rounded-full bg-white text-black text-[9px] font-bold flex items-center justify-center">
+                    {queueTracks.length}
+                  </span>
+                )}
+              </button>
             </div>
-          </button>
+          </div>
         </div>
       </div>
 
