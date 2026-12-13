@@ -293,7 +293,7 @@ async function searchYouTubeCandidates(
 
   const parseLength = (s?: string): number | null => {
     if (!s) return null;
-    const parts = s.split(':').map((x) => parseInt(x, 10));
+    const parts = s.split(/[:.]/).map((x) => parseInt(x, 10));
     if (parts.some((x) => Number.isNaN(x))) return null;
     return parts.reduce((acc, x) => acc * 60 + x, 0);
   };
@@ -314,7 +314,7 @@ async function searchYouTubeCandidates(
       /"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/,
     );
     const lengthMatch = chunk.match(
-      /"lengthText":\{"simpleText":"([0-9:]+)"/,
+      /"lengthText":\{.{0,200}?"simpleText":"([0-9.:]+)"/,
     );
     const ownerMatch = chunk.match(
       /"ownerText":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/,
