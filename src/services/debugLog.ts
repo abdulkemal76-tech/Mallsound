@@ -1,7 +1,7 @@
 // MallSound debug log — ring buffer persisted to localStorage so a background
 // playback failure on the user's phone can be inspected afterwards.
 // Enabled always (cheap); the on-screen panel only shows with ?debug=1.
-export const BUILD_VERSION = 'v118-sinkron-akun-playlist-histori';
+export const BUILD_VERSION = 'v119-pesan-popup-diblokir';
 
 const KEY = 'mallsound_debug_log';
 const MAX_ENTRIES = 120;

@@ -320,6 +320,13 @@ export async function signInWithGoogle() {
     ) {
       throw new Error('Login Google dibatalkan');
     }
+    if (code === 'auth/popup-blocked') {
+      // v119: browser (mis. Lemur) memblokir pop-up login. Pesan mentah
+      // Firebase tidak membantu; beri tahu cara mengizinkannya.
+      throw new Error(
+        'Pop-up login diblokir browser. Ketuk "Selalu tampilkan" pada pemberitahuan pop-up di atas, lalu ketuk Masuk dengan Google lagi.',
+      );
+    }
     throw err;
   }
 }
