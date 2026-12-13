@@ -470,18 +470,21 @@ app.get('/api/playlist/import', async (req, res) => {
     let playlistTitle = 'Playlist Impor';
     const candidates: Candidate[] = [];
 
-    // --- 1. SPOTIFY PLAYLIST IMPORT ---
-    if (rawUrl.includes('spotify.com/playlist/')) {
-      const match = rawUrl.match(/playlist\/([a-zA-Z0-9]+)/);
+    // --- 1. SPOTIFY PLAYLIST / ALBUM IMPORT ---
+    // v113: link album (open.spotify.com/album/...) juga diterima —
+    // embed/album punya struktur __NEXT_DATA__ yang sama persis.
+    if (rawUrl.includes('spotify.com/playlist/') || rawUrl.includes('spotify.com/album/')) {
+      const kind = rawUrl.includes('spotify.com/album/') ? 'album' : 'playlist';
+      const match = rawUrl.match(new RegExp(`${kind}/([a-zA-Z0-9]+)`));
       const playlistId = match ? match[1] : '';
 
       if (!playlistId) {
-        res.status(400).json({ error: 'ID playlist Spotify tidak valid' });
+        res.status(400).json({ error: `ID ${kind} Spotify tidak valid` });
         return;
       }
 
       try {
-        const embedRes = await fetch(`https://open.spotify.com/embed/playlist/${playlistId}`, {
+        const embedRes = await fetch(`https://open.spotify.com/embed/${kind}/${playlistId}`, {
           headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
           },
@@ -495,7 +498,13 @@ app.get('/api/playlist/import', async (req, res) => {
               const nextData = JSON.parse(nextDataMatch[1]);
               const entity = nextData?.props?.pageProps?.state?.data?.entity;
               if (entity) {
-                if (entity.name) playlistTitle = entity.name;
+                if (entity.name) {
+                  // Album: sertakan nama artisnya ("Melankolia Radikal — Dongker").
+                  playlistTitle =
+                    kind === 'album' && entity.subtitle
+                      ? `${entity.name} — ${entity.subtitle}`
+                      : entity.name;
+                }
                 const trackList = entity.trackList || [];
                 for (const t of trackList) {
                   if (t.name || t.title) {

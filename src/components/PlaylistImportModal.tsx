@@ -25,12 +25,16 @@ export interface PlaylistImportModalProps {
   onImportComplete: (tracks: Track[], playlistTitle: string, isSingleVideo?: boolean) => void;
 }
 
-type PlatformType = 'spotify' | 'ytmusic' | 'youtube' | 'youtube-video' | 'unknown';
+type PlatformType = 'spotify' | 'spotify-album' | 'ytmusic' | 'youtube' | 'youtube-video' | 'unknown';
 
 function detectPlatform(url: string): PlatformType {
   const trimmed = url.trim().toLowerCase();
   if (trimmed.includes('open.spotify.com/playlist/')) {
     return 'spotify';
+  }
+  // v113 — album Spotify: jadi playlist baru berisi semua lagu albumnya.
+  if (trimmed.includes('open.spotify.com/album/')) {
+    return 'spotify-album';
   }
   // YouTube Music: terima /playlist DAN /watch yang membawa ?list=...
   // (link yang dibagikan dari aplikasi YT Music sering berupa watch URL).
@@ -111,7 +115,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
 
     if (detectedPlatform === 'unknown') {
       setErrorMessage(
-        'Format URL tidak dikenali. Masukkan link playlist dari Spotify atau YouTube / YouTube Music — atau link SATU video YouTube (youtube.com/watch?v=... / youtu.be/...).'
+        'Format URL tidak dikenali. Masukkan link playlist/album dari Spotify atau playlist YouTube / YouTube Music — atau link SATU video YouTube (youtube.com/watch?v=... / youtu.be/...).'
       );
       return;
     }
@@ -142,6 +146,8 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
         String(data.title || data.playlistTitle || '').trim() ||
         (detectedPlatform === 'spotify'
           ? 'Playlist Impor Spotify'
+          : detectedPlatform === 'spotify-album'
+            ? 'Album Impor Spotify'
           : detectedPlatform === 'youtube-video'
             ? 'Lagu Impor'
             : 'Playlist Impor YouTube Music');
@@ -188,7 +194,7 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
             <div>
               <h2 className="text-lg font-bold text-white font-display">Import Playlist / Lagu</h2>
               <p className="text-xs text-white/60">
-                Impor playlist dari Spotify atau YouTube Music — atau SATU lagu dari link video YouTube
+                Impor playlist/album dari Spotify atau YouTube Music — atau SATU lagu dari link video YouTube
               </p>
             </div>
           </div>
@@ -240,6 +246,12 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                       Spotify Playlist
                     </span>
                   )}
+                  {detectedPlatform === 'spotify-album' && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      Spotify Album
+                    </span>
+                  )}
                   {detectedPlatform === 'ytmusic' && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium bg-red-500/20 text-red-400 border border-red-500/30">
                       <Youtube className="w-3.5 h-3.5" />
@@ -275,6 +287,9 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                 <ul className="list-disc list-inside space-y-1 pl-1 text-[11px]">
                   <li>
                     <span className="text-white/70 font-mono">open.spotify.com/playlist/...</span>
+                  </li>
+                  <li>
+                    <span className="text-white/70 font-mono">open.spotify.com/album/...</span>
                   </li>
                   <li>
                     <span className="text-white/70 font-mono">music.youtube.com/playlist?list=...</span>
@@ -317,7 +332,9 @@ export const PlaylistImportModal: React.FC<PlaylistImportModalProps> = ({
                       <span>
                         {detectedPlatform === 'youtube-video'
                           ? 'Mengimpor Lagu...'
-                          : 'Mengimpor Playlist...'}
+                          : detectedPlatform === 'spotify-album'
+                            ? 'Mengimpor Album...'
+                            : 'Mengimpor Playlist...'}
                       </span>
                     </>
                   ) : (
