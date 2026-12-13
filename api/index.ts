@@ -352,6 +352,11 @@ async function searchYouTubeCandidates(
     if (cand.owner.includes('topic')) s += 30;
     if (t.includes('official music video') || t.includes('music video')) s -= 25;
     if (/\blive\b/.test(t)) s -= 15;
+    // Rekaman live sering menyamar di nama channel ("Live Konser ...")
+    // dengan judul polos — timing vokalnya beda dari versi album.
+    if (/\blive\b|konser|concert/.test(cand.owner)) s -= 20;
+    // Judul polos tanpa embel-embel dalam kurung cenderung unggahan audio.
+    if (!t.includes('(') && !t.includes('[')) s += 10;
     if (t.includes('lyric')) s -= 10;
     if (t.includes('cover')) s -= 20;
     if (/sped up|slowed|nightcore|8d audio|karaoke|instrumental/.test(t)) s -= 30;
