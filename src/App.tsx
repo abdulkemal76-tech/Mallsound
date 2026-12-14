@@ -729,6 +729,44 @@ export function App() {
     backgroundAudioService.updateHandlers(handlersRef.current);
   });
 
+  // Kontrol dari notifikasi / lock screen APK Android. Shell native
+  // memanggil window.__mallsoundControl('play'|'pause'|'next'|'prev').
+  // Play/pause di sini eksplisit (bukan toggle buta) supaya tombol
+  // notifikasi tidak membalik keadaan yang sudah benar.
+  useEffect(() => {
+    // Status persis untuk notifikasi APK Android. Di dalam WebView,
+    // navigator.mediaSession tidak ada, jadi APK membaca ini (atau
+    // localStorage mallsound_saved_track) untuk judul/artis/cover.
+    (
+      window as unknown as {
+        __mallsoundState?: {
+          title: string;
+          artist: string;
+          coverUrl: string;
+          playing: boolean;
+        };
+      }
+    ).__mallsoundState = {
+      title: currentTrack.title,
+      artist: currentTrack.artist,
+      coverUrl: currentTrack.coverUrl,
+      playing: isPlaying,
+    };
+    (window as unknown as { __mallsoundControl?: (action: string) => void }).__mallsoundControl = (
+      action: string
+    ) => {
+      if (action === 'play') {
+        if (!isPlaying) handleTogglePlay();
+      } else if (action === 'pause') {
+        if (isPlaying) handleTogglePlay();
+      } else if (action === 'next') {
+        handleNextTrack();
+      } else if (action === 'prev') {
+        handlePrevTrack();
+      }
+    };
+  });
+
   // Keep the PlayerManager's callbacks pointing at the latest App functions.
   // (Same no-dep pattern as handlersRef above.)
   useEffect(() => {
@@ -1704,7 +1742,10 @@ export function App() {
       // berikutnya di laptop terdengar dari bagian akhir karena
       // standby sudah memutarnya (mute) sejak lagu sebelumnya mulai.
       const isMobileUa = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (!document.hidden || !isMobileUa) {
+      // Di APK Android halaman dijaga selalu aktif oleh shell native,
+      // sama seperti ekstensi Always Active Window di Lemur, jadi
+      // seek ke 0 aman dan lagu berikutnya mulai dari awal.
+      if (!document.hidden || !isMobileUa || /MallSoundAndroid/.test(navigator.userAgent)) {
         setYtSeekRequest({ sec: 0, nonce: Date.now() });
       }
       setStandbyVideoId(null);
@@ -3370,7 +3411,8 @@ export function App() {
                   dur > 0 &&
                   cur > dur - 15 &&
                   (!document.hidden ||
-                    !/android|iphone|ipad|ipod/i.test(navigator.userAgent))
+                    !/android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
+                    /MallSoundAndroid/.test(navigator.userAgent))
                 ) {
                   setStandbySeekRequest({ sec: 0, nonce: Date.now() });
                 }
@@ -3447,7 +3489,8 @@ export function App() {
                   dur > 0 &&
                   cur > dur - 15 &&
                   (!document.hidden ||
-                    !/android|iphone|ipad|ipod/i.test(navigator.userAgent))
+                    !/android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
+                    /MallSoundAndroid/.test(navigator.userAgent))
                 ) {
                   setStandbySeekRequest({ sec: 0, nonce: Date.now() });
                 }
