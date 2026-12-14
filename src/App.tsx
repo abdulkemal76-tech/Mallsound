@@ -23,6 +23,7 @@ import {
   auth,
   db,
   signInWithGoogle,
+  completeGoogleRedirectSignIn,
   signOutUser,
   signInWithEmail,
   signUpWithEmail,
@@ -1285,6 +1286,13 @@ export function App() {
 
   // Auth Listener
   useEffect(() => {
+    // Selesaikan login Google jalur redirect (dipakai di APK Android);
+    // onAuthStateChanged di bawah yang memuat user + datanya.
+    completeGoogleRedirectSignIn().catch((err: unknown) => {
+      const msg =
+        err instanceof Error ? err.message : 'Gagal masuk dengan Google';
+      setAuthBannerError(msg);
+    });
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setIsAuthReady(true);
