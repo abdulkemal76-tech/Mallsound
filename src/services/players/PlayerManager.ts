@@ -265,7 +265,13 @@ export class PlayerManager {
     // desktop lagu berikutnya langsung dicoba mulai walau tab
     // tersembunyi (mesin pemutar sudah punya jalur mute+watchdog).
     const isMobileUa = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (document.hidden && !player.supportsBackground && isMobileUa) {
+    // APK MallSound (WebView native) menjaga halaman + iframe YouTube
+    // selalu "terlihat" dan prosesnya hidup lewat foreground service,
+    // jadi lagu berikutnya boleh langsung mulai di latar belakang.
+    // Tanpa pengecualian ini antrean ditunda menunggu tab terlihat =
+    // stuck diam saja setelah lagu habis.
+    const isMallSoundAndroid = /MallSoundAndroid/.test(navigator.userAgent);
+    if (!isMallSoundAndroid && document.hidden && !player.supportsBackground && isMobileUa) {
       this.pendingTrack = track;
       dbg(
         `adapter: DEFER next track "${track.title}" (${this.sourceOf(track)}) — hidden + no background support, waiting for visible`
