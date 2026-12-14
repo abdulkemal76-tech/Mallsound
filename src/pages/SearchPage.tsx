@@ -55,7 +55,7 @@ const ResilientCoverImage: React.FC<{
   if (hasError || !src) {
     return (
       <div
-        className={`bg-gradient-to-br from-violet-900/60 via-fuchsia-950/50 to-neutral-900 flex items-center justify-center text-violet-400 ${className}`}
+        className={`bg-neutral-900 flex items-center justify-center text-white/50 ${className}`}
       >
         <Music2 className="w-5 h-5 opacity-60" />
       </div>
@@ -229,7 +229,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
           {/* Search Icon */}
           <div className="absolute left-4.5 pointer-events-none text-white/40">
             {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin text-violet-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-white/70" />
             ) : (
               <Search className="w-5 h-5 text-white/50" />
             )}
@@ -241,7 +241,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
             value={query}
             onChange={handleInputChange}
             placeholder="Cari lagu, artis, lirik, atau genre..."
-            className="w-full pl-12 pr-12 py-3.5 sm:py-4 bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.09] text-white placeholder-white/40 text-base sm:text-lg rounded-2xl border border-white/10 focus:border-violet-500/80 focus:ring-4 focus:ring-violet-500/20 transition-all duration-200 outline-none"
+            className="w-full pl-12 pr-12 py-3.5 sm:py-4 bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.09] text-white placeholder-white/40 text-base sm:text-lg rounded-2xl border border-white/10 focus:border-white/40 focus:ring-4 focus:ring-white/10 transition-all duration-200 outline-none"
             autoFocus={!initialQuery}
           />
 
@@ -259,13 +259,13 @@ export const SearchPage: React.FC<SearchPageProps> = ({
 
         {/* Autocorrect / Typo Correction Hint Display */}
         {correctedQuery && correctedQuery.toLowerCase() !== debouncedQuery.toLowerCase() && (
-          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-950/60 border border-violet-500/30 text-xs sm:text-sm text-white/90">
-            <Sparkles className="w-4 h-4 text-violet-400 shrink-0" />
+          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs sm:text-sm text-white/90">
+            <Sparkles className="w-4 h-4 text-white/70 shrink-0" />
             <span>
               Menampilkan hasil untuk{' '}
               <button
                 onClick={() => handleQuickSelect(correctedQuery)}
-                className="font-bold text-violet-300 underline hover:text-violet-200 transition-colors"
+                className="font-bold text-white underline hover:text-white/80 transition-colors"
               >
                 {correctedQuery}
               </button>
@@ -395,14 +395,14 @@ export const SearchPage: React.FC<SearchPageProps> = ({
             </div>
 
             {/* Category Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
               {ARTIST_CATEGORIES.map((category) => (
                 <button
                   key={category}
                   onClick={() => setSelectedCategory(category)}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                     selectedCategory === category
-                      ? 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 text-white'
+                      ? 'bg-white text-black'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10'
                   }`}
                 >
@@ -417,15 +417,15 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                 <div
                   key={artist.id}
                   onClick={() => handleQuickSelect(artist.query || artist.name)}
-                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-500/50 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                 >
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-600 to-pink-500 p-0.5 shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-white/25 p-0.5 shrink-0">
                     <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-xs uppercase">
                       {artist.name.slice(0, 2)}
                     </div>
                   </div>
                   <div className="overflow-hidden">
-                    <h4 className="font-semibold text-sm text-white group-hover:text-violet-300 transition-colors truncate">
+                    <h4 className="font-semibold text-sm text-white group-hover:text-white transition-colors truncate">
                       {artist.name}
                     </h4>
                     <p className="text-xs text-white/50 truncate">
@@ -446,7 +446,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <h3 className="font-display font-semibold text-base sm:text-lg text-white">
               Hasil Pencarian:{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-pink-400">
+              <span className="text-white">
                 "{debouncedQuery}"
               </span>
             </h3>
@@ -528,17 +528,17 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                     onClick={() => onSelectTrack(track, searchResults)}
                     className={`group flex sm:grid sm:grid-cols-[40px_1fr_160px_80px_40px_40px] items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl transition-all duration-200 cursor-pointer ${
                       isCurrent
-                        ? 'bg-violet-950/40 border border-violet-500/40'
+                        ? 'bg-white/10 border border-white/25'
                         : 'bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/10'
                     }`}
                   >
                     {/* Index / Play / Wave Indicator */}
                     <div className="w-8 sm:w-auto flex items-center justify-center shrink-0">
                       {isCurrentlyPlaying ? (
-                        <div className="flex items-end gap-0.5 h-4 text-violet-400">
-                          <span className="w-1 bg-violet-400 rounded-full animate-bounce h-3" />
-                          <span className="w-1 bg-violet-400 rounded-full animate-bounce h-4 [animation-delay:0.15s]" />
-                          <span className="w-1 bg-violet-400 rounded-full animate-bounce h-2 [animation-delay:0.3s]" />
+                        <div className="flex items-end gap-0.5 h-4 text-white">
+                          <span className="w-1 bg-white rounded-full animate-bounce h-3" />
+                          <span className="w-1 bg-white rounded-full animate-bounce h-4 [animation-delay:0.15s]" />
+                          <span className="w-1 bg-white rounded-full animate-bounce h-2 [animation-delay:0.3s]" />
                         </div>
                       ) : (
                         <>
@@ -572,8 +572,8 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                         <h4
                           className={`font-semibold text-sm sm:text-base truncate ${
                             isCurrent
-                              ? 'text-violet-400'
-                              : 'text-white group-hover:text-violet-300'
+                              ? 'text-white'
+                              : 'text-white group-hover:text-white'
                           } transition-colors`}
                           title={track.title}
                         >

@@ -846,7 +846,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       </div>
 
       {/* Sub-Tabs Pill Navigation Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
