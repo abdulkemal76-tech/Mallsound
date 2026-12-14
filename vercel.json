@@ -8,7 +8,7 @@
       "destination": "/api/index.ts"
     },
     {
-      "source": "/((?!api/|assets/|icon\\.svg|manifest\\.webmanifest|sw\\.js|pwa-.*|apple-touch-icon\\.png).*)",
+      "source": "/((?!api/|assets/|icon\\.svg|manifest\\.webmanifest|sw\\.js|pwa-.*|apple-touch-icon\\.png|MallSound\\.apk).*)",
       "destination": "/index.html"
     }
   ],
@@ -19,6 +19,23 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/MallSound.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"MallSound.apk\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }
