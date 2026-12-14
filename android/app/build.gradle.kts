@@ -11,8 +11,8 @@ android {
         applicationId = "id.mallsound.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 6
+        versionName = "1.5.0"
     }
 
     buildTypes {
@@ -37,4 +37,8 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    // addDocumentStartJavaScript + addWebMessageListener:
+    // suntik script always-active ke frame utama DAN iframe YouTube
+    // sebelum script halaman jalan (pengganti ekstensi Lemur).
+    implementation("androidx.webkit:webkit:1.12.1")
 }
