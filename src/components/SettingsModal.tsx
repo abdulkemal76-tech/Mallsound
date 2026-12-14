@@ -25,6 +25,12 @@ import { AccountSection } from './AccountSection';
 import { ThemeMode } from '../theme/themeConfig';
 
 type PlaybackEngineMode = 'hifi-eq' | 'yt-music';
+
+// APK Android resmi MallSound, disajikan dari folder public/ situs ini
+// sehingga bisa diunduh langsung di https://mallz12.my.id/MallSound.apk
+const APK_DOWNLOAD_URL = '/MallSound.apk';
+const APK_VERSION_LABEL = 'v1.4.0';
+const APK_SIZE_LABEL = '3,6 MB';
 type SettingsTab = 'audio' | 'general' | 'apk';
 
 const EQ_BAND_LABELS = [
@@ -111,13 +117,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       ? window.location.origin
       : 'https://mallz12.my.id';
 
+  const apkAbsoluteUrl = `${currentUrl}${APK_DOWNLOAD_URL}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&bgcolor=09090b&color=fbbf24&data=${encodeURIComponent(
-    currentUrl
+    apkAbsoluteUrl
   )}`;
+
+  // Sedang dibuka dari dalam APK Android MallSound?
+  const isInsideApk =
+    typeof navigator !== 'undefined' &&
+    navigator.userAgent.includes('MallSoundAndroid');
 
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(currentUrl);
+      await navigator.clipboard.writeText(`${currentUrl}${APK_DOWNLOAD_URL}`);
       setCopiedUrl(true);
       setTimeout(() => setCopiedUrl(false), 2000);
     } catch {
@@ -492,10 +504,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center p-4 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/50">
                 <div className="sm:col-span-7 space-y-2.5">
                   <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    Aplikasi Android MallSound (APK)
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                    Unduh APK resmi MallSound {APK_VERSION_LABEL} ({APK_SIZE_LABEL}, Android 6.0+).
+                    Musik tetap bunyi di latar belakang dan ganti lagu otomatis, tanpa ekstensi
+                    tambahan.
+                  </p>
+
+                  <div className="space-y-2 pt-1">
+                    {isInsideApk ? (
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Kamu sedang memakai aplikasi Android MallSound</span>
+                      </div>
+                    ) : (
+                      <a
+                        href={APK_DOWNLOAD_URL}
+                        download="MallSound.apk"
+                        className="w-full flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition-colors cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Unduh APK MallSound {APK_VERSION_LABEL}</span>
+                      </a>
+                    )}
+                    <p className="text-[10px] text-slate-400 dark:text-zinc-500 leading-relaxed">
+                      Setelah terunduh, buka file MallSound.apk untuk memasang. Jika HP meminta
+                      izin, izinkan &quot;Instal aplikasi tidak dikenal&quot; untuk browser kamu.
+                      Di dalam aplikasi, izinkan notifikasi dan pemakaian baterai tanpa batasan
+                      agar musik tidak berhenti di latar belakang.
+                    </p>
+                  </div>
+
+                  <div className="text-xs font-bold text-slate-900 dark:text-white pt-2">
                     Pasang MallSound di HP & Desktop
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
-                    Pasang langsung sebagai aplikasi layar penuh (WebAPK) atau unduh peluncur
+                    Atau pasang langsung sebagai aplikasi layar penuh (WebAPK) / unduh peluncur
                     mandiri ke perangkat Anda.
                   </p>
 
@@ -551,7 +596,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                   <span className="mt-1.5 text-[10px] text-zinc-400 flex items-center gap-1">
                     <QrCode className="w-3 h-3 text-amber-400" />
-                    <span>Scan di HP</span>
+                    <span>Scan untuk unduh APK</span>
                   </span>
                 </div>
               </div>
@@ -561,7 +606,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <input
                   type="text"
                   readOnly
-                  value={currentUrl}
+                  value={apkAbsoluteUrl}
                   className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 font-mono text-xs text-slate-700 dark:text-zinc-300"
                 />
                 <button
