@@ -39,7 +39,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-violet-500/20 text-violet-400 border border-violet-500/30">
+              <div className="p-1.5 rounded-lg bg-white/5 text-white/80 border border-white/10">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
@@ -75,7 +75,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
                   onClick={() => onSelectTheme(preset.id)}
                   className={`relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden group ${
                     isSelected
-                      ? 'border-violet-400 scale-[1.02]'
+                      ? 'border-white/70 scale-[1.02]'
                       : 'border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/10'
                   }`}
                   style={{
@@ -90,7 +90,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
                       {preset.isLight ? (
                         <Sun className="w-3.5 h-3.5 text-amber-500" />
                       ) : (
-                        <Moon className="w-3.5 h-3.5 text-violet-300" />
+                        <Moon className="w-3.5 h-3.5 text-white/80" />
                       )}
                       <span
                         className="w-2 h-2 rounded-full"
@@ -98,7 +98,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
                       />
                     </div>
                     {isSelected && (
-                      <span className="w-4 h-4 rounded-full bg-violet-500 text-white flex items-center justify-center">
+                      <span className="w-4 h-4 rounded-full bg-white text-black flex items-center justify-center">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     )}
@@ -222,7 +222,7 @@ export const ThemeColorPicker: React.FC<ThemeColorPickerProps> = ({
                   onSelectAccent(val);
                 }
               }}
-              className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-violet-500 uppercase"
+              className="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-white/50 uppercase"
             />
             <input
               type="color"

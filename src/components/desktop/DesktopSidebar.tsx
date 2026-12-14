@@ -144,7 +144,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             }}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
           >
-            <FolderDown className="w-4 h-4 text-fuchsia-400 shrink-0" />
+            <FolderDown className="w-4 h-4 text-white/70 shrink-0" />
             <span className="truncate">Lagu Diimpor (Spotify/YT)</span>
           </button>
 

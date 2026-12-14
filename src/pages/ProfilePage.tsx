@@ -105,7 +105,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {/* Header Banner */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-white flex items-center gap-2.5">
-          <Palette className="w-6 h-6 text-fuchsia-400" />
+          <Palette className="w-6 h-6 text-white/70" />
           Tema & Pengaturan Studio
         </h1>
         <p className="text-sm text-white/60 mt-1">
@@ -143,7 +143,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       <section className="rounded-2xl bg-transparent border border-white/10 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-violet-500/20 text-violet-400 border border-violet-500/30">
+            <div className="p-2.5 rounded-2xl bg-white/5 text-white/80 border border-white/10">
               {isDark ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5 text-amber-400" />}
             </div>
             <div>
@@ -158,7 +158,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             type="button"
             onClick={onToggleTheme}
             className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-              isDark ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600' : 'bg-amber-500'
+              isDark ? 'bg-white/25' : 'bg-amber-500'
             }`}
             title="Ganti Tema Terang/Gelap"
           >
@@ -194,7 +194,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       <section className="rounded-2xl bg-transparent border border-white/10 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-violet-500/20 text-violet-400 border border-violet-500/30">
+            <div className="p-2 rounded-xl bg-white/5 text-white/80 border border-white/10">
               <Sliders className="w-5 h-5" />
             </div>
             <div>
@@ -210,7 +210,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           {/* Active Preset Indicator */}
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <span className="text-xs text-white/50">Preset:</span>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 font-semibold border border-violet-500/30">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white font-semibold border border-white/15">
               {EQUALIZER_PRESETS.find((p) => p.id === activeEqPreset)?.name || 'Kustom'}
             </span>
           </div>
@@ -227,7 +227,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 onClick={() => onApplyEqPreset(preset.id)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white scale-[1.02]'
+                    ? 'bg-white text-black scale-[1.02]'
                     : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10'
                 }`}
               >
@@ -244,15 +244,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             return (
               <div
                 key={meta.label}
-                className="flex flex-col items-center p-3 rounded-2xl bg-white/[0.03] border border-white/5 hover:border-violet-500/30 transition-all group"
+                className="flex flex-col items-center p-3 rounded-2xl bg-white/[0.03] border border-white/5 hover:border-white/25 transition-all group"
               >
                 {/* Gain value badge */}
                 <span
                   className={`text-[11px] font-mono font-bold mb-3 ${
                     gainVal > 0
-                      ? 'text-fuchsia-400'
+                      ? 'text-white'
                       : gainVal < 0
-                      ? 'text-violet-400'
+                      ? 'text-white/60'
                       : 'text-white/50'
                   }`}
                 >
@@ -274,7 +274,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                       direction: 'rtl',
                       WebkitAppearance: 'slider-vertical',
                     }}
-                    className="w-4 h-full accent-fuchsia-500 cursor-pointer"
+                    className="w-4 h-full accent-white cursor-pointer"
                   />
                 </div>
 
@@ -309,10 +309,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <label className="text-xs sm:text-sm font-semibold text-white/90 flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-violet-400" />
+              <Gauge className="w-4 h-4 text-white/70" />
               <span>Kecepatan Pemutaran Audio</span>
             </label>
-            <span className="text-xs font-mono font-bold text-violet-300">
+            <span className="text-xs font-mono font-bold text-white">
               {playbackRate}x
             </span>
           </div>
@@ -327,7 +327,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onClick={() => onPlaybackRateChange(speed)}
                   className={`flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
+                      ? 'bg-white text-black'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5'
                   }`}
                 >
@@ -342,10 +342,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <label className="text-xs sm:text-sm font-semibold text-white/90 flex items-center gap-2">
-              <Timer className="w-4 h-4 text-fuchsia-400" />
+              <Timer className="w-4 h-4 text-white/70" />
               <span>Pengatur Waktu Tidur (Sleep Timer)</span>
             </label>
-            <span className="text-xs font-mono font-bold text-fuchsia-300">
+            <span className="text-xs font-mono font-bold text-white">
               {sleepTimerMinutes !== null ? `${sleepTimerMinutes} menit tersisa` : 'Mati'}
             </span>
           </div>
@@ -360,7 +360,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onClick={() => onSetSleepTimer(opt.value)}
                   className={`flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white'
+                      ? 'bg-white text-black'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5'
                   }`}
                 >
@@ -396,7 +396,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onClick={() => onCrossfadeChange(step)}
                   className={`flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white'
+                      ? 'bg-white text-black'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5'
                   }`}
                 >
@@ -462,22 +462,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 name: 'Lemur Browser',
                 sub: 'Paling disarankan • dukung ekstensi',
                 url: 'https://play.google.com/store/search?q=lemur+browser&c=apps',
-                color: 'from-sky-500 to-cyan-500',
-                shadow: 'shadow-cyan-500/25',
               },
               {
                 name: 'Brave Browser',
                 sub: 'Privat & bebas iklan',
                 url: 'https://play.google.com/store/apps/details?id=com.brave.browser',
-                color: 'from-orange-500 to-amber-500',
-                shadow: 'shadow-orange-500/25',
               },
               {
                 name: 'Kiwi Browser',
                 sub: 'Mendukung ekstensi Chrome',
                 url: 'https://play.google.com/store/apps/details?id=com.kiwibrowser.browser',
-                color: 'from-green-500 to-emerald-500',
-                shadow: 'shadow-green-500/25',
               },
             ].map((browser) => (
               <a
@@ -485,7 +479,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 href={browser.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-gradient-to-r ${browser.color} ${browser.shadow} text-white hover:opacity-90 active:opacity-80 transition-all`}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all"
               >
                 <Download className="w-4 h-4 flex-shrink-0" />
                 <div className="min-w-0">
@@ -530,10 +524,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             href="https://chromewebstore.google.com/detail/always-active-window-alwa/ehllkhjndgnlokhomdlhgbineffifcbj"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600/30 via-purple-600/30 to-violet-700/30 hover:from-violet-600/40 hover:to-purple-600/40 border border-violet-500/50 text-white transition-all group"
+            className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white transition-all group"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 rounded-xl bg-violet-500/20 text-violet-300 border border-violet-500/30 flex-shrink-0 group-hover:scale-105 transition-transform">
+              <div className="p-2.5 rounded-xl bg-white/10 text-white/80 border border-white/15 flex-shrink-0 group-hover:scale-105 transition-transform">
                 <Puzzle className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -541,16 +535,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   <h4 className="text-xs sm:text-sm font-bold text-white truncate">
                     Always Active Window
                   </h4>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-200 border border-violet-500/40 font-mono font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/20 font-mono font-bold">
                     Ekstensi Chrome
                   </span>
                 </div>
-                <p className="text-[11px] text-violet-200/80 break-words">
+                <p className="text-[11px] text-white/60 break-words">
                   Bikin tab Lemur selalu aktif, supaya musik tetap jalan saat layar mati &bull; Pasang dari Chrome Web Store
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-violet-500 text-white font-bold text-xs flex-shrink-0 group-hover:bg-violet-400 transition-colors">
+            <div className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white text-black font-bold text-xs flex-shrink-0 group-hover:bg-white/85 transition-colors">
               <Download className="w-3.5 h-3.5" />
               <span>Pasang Ekstensi</span>
             </div>
@@ -580,7 +574,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       <section className="rounded-2xl bg-transparent border border-white/10 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-fuchsia-500/20 text-fuchsia-400 border border-fuchsia-500/30">
+            <div className="p-2 rounded-xl bg-white/5 text-white/80 border border-white/10">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -589,7 +583,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             </div>
           </div>
 
-          <span className="text-xs px-2.5 py-1 rounded-full font-mono bg-violet-500/20 text-violet-300 border border-violet-500/30">
+          <span className="text-xs px-2.5 py-1 rounded-full font-mono bg-white/10 text-white border border-white/15">
             Versi Web Stabil
           </span>
         </div>
@@ -605,7 +599,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             href="https://mallz12.my.id"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-fuchsia-400 hover:text-fuchsia-300 transition-colors font-medium self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-white/80 hover:text-white transition-colors font-medium self-start sm:self-auto"
           >
             <span>mallz12.my.id</span>
             <ExternalLink className="w-3.5 h-3.5" />
