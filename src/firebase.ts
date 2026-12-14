@@ -4,6 +4,8 @@ import {
   GoogleAuthProvider,
   signInWithCredential,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -276,7 +278,29 @@ function tryTokenClient(): Promise<string | null> {
   });
 }
 
+// Di dalam APK Android (WebView), pop-up login Google tidak bisa
+// diandalkan: keyboard tidak muncul di jendela pop-up dan hasil login
+// dari pop-up gagal kembali ke halaman utama (error setelah masuk),
+// sehingga data playlist/favorit tidak termuat. Jalur yang benar di
+// WebView adalah redirect satu jendela: halaman berpindah ke Google
+// lalu kembali ke MallSound, dan hasilnya diambil getRedirectResult.
+export const isInMallSoundApk =
+  typeof navigator !== 'undefined' &&
+  navigator.userAgent.includes('MallSoundAndroid');
+
+export async function completeGoogleRedirectSignIn() {
+  // Dipanggil sekali saat aplikasi dimuat; no-op kalau tidak ada
+  // hasil redirect yang menunggu.
+  return getRedirectResult(auth);
+}
+
 export async function signInWithGoogle() {
+  if (isInMallSoundApk) {
+    await signInWithRedirect(auth, googleProvider);
+    // Halaman sedang berpindah ke Google; jangan selesaikan promise
+    // ini supaya tidak ada banner error sesaat sebelum navigasi.
+    return new Promise<never>(() => {});
+  }
   const gisOk = await loadGisScript();
   if (gisOk && window.google?.accounts) {
     // 1) One Tap (ID token).
