@@ -2876,6 +2876,7 @@ export function App() {
             onToggleLike={handleToggleLike}
             onOpenActions={(trk) => setActionModalTrack(trk)}
             initialQuery={searchQueryFromExternal}
+            onOpenArtist={(artistName) => setSelectedArtist(artistName)}
             onOpenPlaylist={(plId) => {
               setActivePlaylistId(plId);
               setActiveTab('library');
