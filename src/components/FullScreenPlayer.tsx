@@ -26,7 +26,6 @@ import {
   ListMusic,
   GripVertical,
   ChevronUp,
-  ChevronDown,
   Plus,
   Activity,
   Moon,
