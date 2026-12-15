@@ -167,6 +167,12 @@ export function App() {
 
   // Firebase Auth & Cloud Sync
   const [user, setUser] = useState<User | null>(null);
+  // Link undangan sosial (?collab= / ?party=) langsung membuka Pengaturan.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('collab') || params.get('party')) setActiveTab('profile');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [authBannerError, setAuthBannerError] = useState<string | null>(null);
 
@@ -2008,6 +2014,46 @@ export function App() {
     } catch {}
   };
 
+  // Autoplay cerdas: saat antrean hampir habis, tambahkan lagu mirip
+  // (artis sama / genre sama) supaya musik tidak berhenti diam.
+  const autoplaySeedRef = useRef<string>('');
+  useEffect(() => {
+    if (!isPlaying || playbackQueue.length > 2) return;
+    if (!currentTrack?.id || autoplaySeedRef.current === currentTrack.id) return;
+    autoplaySeedRef.current = currentTrack.id;
+    let cancelled = false;
+    (async () => {
+      try {
+        const queries = [currentTrack.artist, currentTrack.genre || 'Pop Indonesia'];
+        const results = await Promise.all(
+          queries.map((q) =>
+            searchCatalogWithMeta(q, 12).then((r) => r.tracks).catch(() => [] as Track[])
+          )
+        );
+        if (cancelled) return;
+        setPlaybackQueue((prev) => {
+          const known = new Set([currentTrack.id, ...prev.map((t) => t.id)]);
+          const fresh = results
+            .flat()
+            .filter((t) => !known.has(t.id))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 10);
+          if (fresh.length === 0) return prev;
+          const updated = [...prev, ...fresh];
+          try {
+            localStorage.setItem('mallsound_playback_queue', JSON.stringify(updated));
+          } catch {}
+          return updated;
+        });
+      } catch {
+        // Autoplay gagal: antrean lama tetap jalan seperti biasa.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isPlaying, playbackQueue.length, currentTrack?.id]);
+
   const handleNextTrack = (fromEnded = false) => {
     // Adapter path (v52): for YouTube/Audius playback the PlayerManager
     // owns the advance (queue walk + background defer rule). The legacy
@@ -2969,6 +3015,12 @@ export function App() {
             onEmailSignUp={handleEmailSignUp}
             onPasswordReset={handleEmailResetPassword}
             onOpenArtist={(artistName) => setSelectedArtist(artistName)}
+            currentTrack={currentTrack}
+            isPlaying={isPlaying}
+            currentTimeSec={currentTimeSec}
+            onSelectTrack={(trk, ctx) => handleSelectTrack(trk, undefined, false, ctx)}
+            onSeek={handleSeek}
+            onShowToast={showToast}
             isDark={isDark}
             onToggleTheme={() => handleThemeChange(isDark ? 'light' : 'dark')}
             currentTheme={appTheme}
@@ -3229,6 +3281,10 @@ export function App() {
         queueTracks={playbackQueue}
         onSelectTrack={(trk) => handleSelectTrack(trk, undefined, true)}
         onRemoveFromQueue={handleRemoveFromQueue}
+        onReorderQueue={(tracks) => {
+          setPlaybackQueue(tracks);
+          try { localStorage.setItem('mallsound_playback_queue', JSON.stringify(tracks)); } catch {}
+        }}
         onClearQueue={handleClearQueue}
         onAddToQueue={handleAddToQueue}
         allAvailableTracks={allKnownTracks}
