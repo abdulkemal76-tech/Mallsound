@@ -2968,6 +2968,7 @@ export function App() {
             onEmailSignIn={handleEmailSignIn}
             onEmailSignUp={handleEmailSignUp}
             onPasswordReset={handleEmailResetPassword}
+            onOpenArtist={(artistName) => setSelectedArtist(artistName)}
             isDark={isDark}
             onToggleTheme={() => handleThemeChange(isDark ? 'light' : 'dark')}
             currentTheme={appTheme}
