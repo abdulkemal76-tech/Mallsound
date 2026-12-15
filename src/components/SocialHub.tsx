@@ -14,6 +14,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
@@ -41,6 +43,7 @@ export interface SocialHubProps {
   onSelectTrack: (track: Track, context?: Track[]) => void;
   onSeek: (sec: number) => void;
   onShowToast: (message: string) => void;
+  onOpenUserProfile?: (uid: string) => void;
 }
 
 interface PublicProfile {
@@ -90,6 +93,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
   onSelectTrack,
   onSeek,
   onShowToast,
+  onOpenUserProfile,
 }) => {
   const [profiles, setProfiles] = useState<PublicProfile[]>([]);
   const [following, setFollowing] = useState<string[]>(() => {
@@ -232,6 +236,17 @@ export const SocialHub: React.FC<SocialHubProps> = ({
   }, [session?.id, user?.uid, currentTrack.id, isPlaying]);
 
   const toggleFollowUser = (uid: string) => {
+    const wasFollowing = following.includes(uid);
+    if (user) {
+      updateDoc(doc(db, 'publicProfiles', uid), {
+        followerIds: wasFollowing ? arrayRemove(user.uid) : arrayUnion(user.uid),
+      }).catch(() => {});
+      setDoc(
+        doc(db, 'publicProfiles', user.uid),
+        { followingIds: wasFollowing ? arrayRemove(uid) : arrayUnion(uid) },
+        { merge: true }
+      ).catch(() => {});
+    }
     setFollowing((prev) => {
       const next = prev.includes(uid)
         ? prev.filter((id) => id !== uid)
@@ -465,7 +480,8 @@ export const SocialHub: React.FC<SocialHubProps> = ({
               return (
                 <div
                   key={profile.uid}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.03] border border-white/5"
+                  onClick={() => onOpenUserProfile?.(profile.uid)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.03] border border-white/5 cursor-pointer hover:bg-white/[0.06]"
                 >
                   <span className="w-11 h-11 rounded-full bg-neutral-900 border border-white/10 overflow-hidden flex items-center justify-center text-base font-bold text-white/70 shrink-0">
                     {profile.photoURL ? (
@@ -486,7 +502,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => toggleFollowUser(profile.uid)}
+                    onClick={(e) => { e.stopPropagation(); toggleFollowUser(profile.uid); }}
                     className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[11px] font-bold shrink-0 cursor-pointer ${
                       followed
                         ? 'border-emerald-400 text-emerald-400'
