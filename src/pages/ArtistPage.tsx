@@ -9,6 +9,7 @@ import {
   Pause,
   Play,
   Plus,
+  Radio,
   Search,
   Shuffle,
 } from 'lucide-react';
@@ -64,6 +65,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
   const [fetchedTracks, setFetchedTracks] = useState<Track[]>([]);
   const [albums, setAlbums] = useState<ArtistAlbum[]>([]);
   const [genre, setGenre] = useState('');
+  const [bio, setBio] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [showAllPopular, setShowAllPopular] = useState(false);
   const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
@@ -99,6 +101,30 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
       .finally(() => {
         if (!cancelled) setIsLoading(false);
       });
+    // Bacaan tentang artis dari Wikipedia Indonesia (ringkasan).
+    setBio('');
+    (async () => {
+      try {
+        const searchRes = await fetch(
+          `https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+            artist + ' musisi'
+          )}&format=json&origin=*&srlimit=3`
+        ).then((r) => r.json());
+        const hits = searchRes?.query?.search || [];
+        const exactHit =
+          hits.find(
+            (h: { title: string }) =>
+              h.title.toLowerCase() === artist.toLowerCase()
+          ) || hits[0];
+        const title = exactHit?.title || artist;
+        const summary = await fetch(
+          `https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`
+        ).then((r) => r.json());
+        if (!cancelled && summary?.extract) setBio(String(summary.extract));
+      } catch {
+        // Tanpa bio Wikipedia, teks cadangan di bawah tetap tampil.
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -329,6 +355,20 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => {
+                if (allTracks.length === 0) return;
+                const radioQueue = [...allTracks].sort(() => Math.random() - 0.5);
+                onSelectTrack(radioQueue[0], radioQueue);
+              }}
+              disabled={allTracks.length === 0}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/30 text-white hover:border-white disabled:opacity-40 text-xs font-bold transition-colors cursor-pointer"
+              title={`Radio ${artist}: campuran lagunya tanpa henti`}
+            >
+              <Radio className="w-3.5 h-3.5" />
+              Radio
+            </button>
+            <button
+              type="button"
               onClick={toggleFollow}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
                 isFollowed
@@ -523,13 +563,39 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
                   <p className="text-xs text-white/50 mt-1">Total Durasi</p>
                 </div>
               </div>
-              {genre && (
-                <p className="text-sm text-white/60 mt-4">
-                  {artist} adalah artis {genre} dengan {allTracks.length} lagu
-                  yang bisa kamu dengarkan di MallSound
-                  {debutYear ? `, berkarya sejak ${debutYear}` : ''}.
+              <div className="mt-5 space-y-3 text-sm leading-relaxed text-white/70">
+                {bio ? (
+                  <p>{bio}</p>
+                ) : (
+                  <p>
+                    {artist} adalah artis {genre || 'musik'} dengan{' '}
+                    {allTracks.length} lagu yang bisa kamu dengarkan di
+                    MallSound
+                    {debutYear ? `, berkarya sejak ${debutYear}` : ''}.
+                  </p>
+                )}
+                <p>
+                  Di MallSound kamu bisa mendengarkan {allTracks.length} lagu{' '}
+                  {artist}
+                  {albums.length > 0
+                    ? ` dari ${albums.length} album dan single`
+                    : ''}
+                  {allTracks[0]
+                    ? `, termasuk "${allTracks[0].title}"${
+                        allTracks[1] ? `, "${allTracks[1].title}"` : ''
+                      }${allTracks[2] ? `, dan "${allTracks[2].title}"` : ''}`
+                    : ''}
+                  . Tekan tombol putar untuk mendengarkan yang populer, acak
+                  untuk campuran kejutan, atau Radio untuk dengar tanpa henti.
+                  Ikuti {artist} supaya rilis terbarunya muncul di Beranda
+                  dan rekomendasi MallSound makin sesuai seleramu.
                 </p>
-              )}
+                {bio && (
+                  <p className="text-xs text-white/35">
+                    Ringkasan biografi dari Wikipedia.
+                  </p>
+                )}
+              </div>
             </section>
           </>
         )}

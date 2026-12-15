@@ -24,6 +24,14 @@ import {
 import { EQUALIZER_PRESETS } from '../types/music';
 import { ThemeColorPicker } from '../components/ThemeColorPicker';
 import { AccountSection } from '../components/AccountSection';
+import { SocialHub } from '../components/SocialHub';
+import { Track } from '../types/music';
+import {
+  OfflineTrackRecord,
+  listOfflineTracks,
+  offlinePlayableTrack,
+  removeOfflineTrack,
+} from '../services/offlineTracks';
 import { ThemeMode, getThemeConfig } from '../theme/themeConfig';
 import {
   FOLLOWED_ARTISTS_EVENT,
@@ -32,7 +40,7 @@ import {
 } from '../services/followedArtists';
 
 export interface ProfilePageProps {
-  user?: { displayName: string | null; email: string | null; photoURL: string | null } | null;
+  user?: { uid: string; displayName: string | null; email: string | null; photoURL: string | null } | null;
   onSignIn?: () => void;
   onSignOut?: () => void;
   // v91 — login email + pesan error auth (diteruskan ke AccountSection).
@@ -61,6 +69,12 @@ export interface ProfilePageProps {
   crossfadeSec: number;
   onCrossfadeChange: (sec: number) => void;
   onOpenArtist?: (artistName: string) => void;
+  currentTrack?: Track;
+  isPlaying?: boolean;
+  currentTimeSec?: number;
+  onSelectTrack?: (track: Track, context?: Track[]) => void;
+  onSeek?: (sec: number) => void;
+  onShowToast?: (message: string) => void;
 }
 
 const EQ_BAND_METAS = [
@@ -110,6 +124,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   crossfadeSec,
   onCrossfadeChange,
   onOpenArtist,
+  currentTrack,
+  isPlaying,
+  currentTimeSec,
+  onSelectTrack,
+  onSeek,
+  onShowToast,
 }) => {
   const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
     getFollowedArtists()
@@ -119,6 +139,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     window.addEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
     return () => window.removeEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
   }, []);
+  const [offlineTracks, setOfflineTracks] = useState<OfflineTrackRecord[]>([]);
+  const refreshOffline = () => {
+    listOfflineTracks().then(setOfflineTracks).catch(() => {});
+  };
+  useEffect(refreshOffline, []);
   return (
     <div className="space-y-6 pb-28 sm:pb-24 max-w-4xl mx-auto px-4 sm:px-6 pt-2">
       {/* Header Banner */}
@@ -210,6 +235,73 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             ))}
           </div>
         )}
+      </section>
+
+      {currentTrack && onSelectTrack && onSeek && onShowToast && (
+        <SocialHub
+          user={user ?? null}
+          currentTrack={currentTrack}
+          isPlaying={Boolean(isPlaying)}
+          currentTimeSec={currentTimeSec || 0}
+          onSelectTrack={onSelectTrack}
+          onSeek={onSeek}
+          onShowToast={onShowToast}
+        />
+      )}
+
+      {/* Unduhan offline */}
+      <section className="rounded-2xl bg-transparent border border-white/10 p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-white font-display">
+            Unduhan Offline
+          </h2>
+          <p className="text-xs text-white/60 mt-1">
+            {offlineTracks.length > 0
+              ? `${offlineTracks.length} lagu tersimpan di perangkat ini, bisa diputar tanpa kuota.`
+              : 'Belum ada lagu offline. Lagu Audius dan unggahan sendiri bisa diunduh dari menu titik tiga lagu.'}
+          </p>
+        </div>
+        {offlineTracks.map((record) => (
+          <div
+            key={record.track.id}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.03] border border-white/5"
+          >
+            <button
+              type="button"
+              onClick={() =>
+                onSelectTrack?.(
+                  offlinePlayableTrack(record),
+                  offlineTracks.map(offlinePlayableTrack)
+                )
+              }
+              className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+            >
+              <img
+                src={record.track.coverUrl}
+                alt=""
+                className="w-11 h-11 rounded-xl object-cover shrink-0"
+              />
+              <span className="min-w-0">
+                <span className="block font-semibold text-sm text-white truncate">
+                  {record.track.title}
+                </span>
+                <span className="block text-xs text-white/50 truncate">
+                  {record.track.artist} • {(record.blob.size / 1024 / 1024).toFixed(1)} MB
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await removeOfflineTrack(record.track.id).catch(() => {});
+                refreshOffline();
+              }}
+              className="px-3 py-2 rounded-full border border-white/15 text-white/60 text-xs font-bold hover:text-rose-300 hover:border-rose-400/50 cursor-pointer shrink-0"
+            >
+              Hapus
+            </button>
+          </div>
+        ))}
       </section>
 
       {/* SECTION 1: Theme & Appearance */}
@@ -507,7 +599,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 Aplikasi Android MallSound (APK)
               </h4>
               <p className="text-[11px] text-white/60 leading-relaxed break-words">
-                Cara paling gampang: pasang APK resmi MallSound v1.6.0 (3,6 MB,
+                Cara paling gampang: pasang APK resmi MallSound v1.7.0 (3,6 MB,
                 Android 6.0+). Musik tetap bunyi di latar belakang dan ganti
                 lagu otomatis, tanpa browser dan tanpa ekstensi.
               </p>
@@ -526,7 +618,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-sm font-bold transition-colors"
             >
               <Download className="w-4 h-4" />
-              <span>Unduh APK MallSound v1.6.0</span>
+              <span>Unduh APK MallSound v1.7.0</span>
             </a>
           )}
           <p className="text-[10px] text-white/40 leading-relaxed">
