@@ -7,7 +7,7 @@ import {
   Disc,
   Sparkles,
 } from 'lucide-react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged, updateProfile, User } from 'firebase/auth';
 import {
   collection,
   doc,
@@ -167,6 +167,49 @@ export function App() {
 
   // Firebase Auth & Cloud Sync
   const [user, setUser] = useState<User | null>(null);
+  const [profileOverride, setProfileOverride] = useState<{
+    displayName?: string;
+    photoURL?: string;
+  }>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('mallsound_profile_override') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const effectiveUser = user
+    ? {
+        uid: user.uid,
+        displayName: profileOverride.displayName || user.displayName,
+        email: user.email,
+        photoURL: profileOverride.photoURL || user.photoURL,
+      }
+    : null;
+  const handleUpdateProfile = async (displayName: string, photoURL: string) => {
+    const override = { displayName, photoURL };
+    setProfileOverride(override);
+    try {
+      localStorage.setItem('mallsound_profile_override', JSON.stringify(override));
+    } catch {}
+    if (auth.currentUser) {
+      try {
+        await updateProfile(auth.currentUser, {
+          displayName,
+          // Foto data URL disimpan lokal + profil publik; Firebase Auth
+          // hanya menerima URL pendek.
+          photoURL: photoURL.startsWith('http') ? photoURL : auth.currentUser.photoURL,
+        });
+      } catch {}
+      try {
+        await setDoc(
+          doc(db, 'publicProfiles', auth.currentUser.uid),
+          { displayName, photoURL, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+      } catch {}
+    }
+    showToast('Profil diperbarui');
+  };
   // Link undangan sosial (?collab= / ?party=) langsung membuka Pengaturan.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -3006,7 +3049,7 @@ export function App() {
         {activeTab === 'profile' && (
           <Suspense fallback={<TabLoading />}>
             <ProfilePage
-            user={user}
+            user={effectiveUser}
             onSignIn={handleGoogleSignIn}
             onSignOut={() => signOutUser()}
             authBannerError={authBannerError}
@@ -3021,6 +3064,7 @@ export function App() {
             onSelectTrack={(trk, ctx) => handleSelectTrack(trk, undefined, false, ctx)}
             onSeek={handleSeek}
             onShowToast={showToast}
+            onUpdateProfile={handleUpdateProfile}
             isDark={isDark}
             onToggleTheme={() => handleThemeChange(isDark ? 'light' : 'dark')}
             currentTheme={appTheme}
