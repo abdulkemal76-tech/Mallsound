@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Sliders,
   Gauge,
@@ -18,11 +18,18 @@ import {
   User as UserIcon,
   Smartphone,
   CheckCircle2,
+  Users,
+  Check,
 } from 'lucide-react';
 import { EQUALIZER_PRESETS } from '../types/music';
 import { ThemeColorPicker } from '../components/ThemeColorPicker';
 import { AccountSection } from '../components/AccountSection';
 import { ThemeMode, getThemeConfig } from '../theme/themeConfig';
+import {
+  FOLLOWED_ARTISTS_EVENT,
+  getFollowedArtists,
+  toggleFollowArtist,
+} from '../services/followedArtists';
 
 export interface ProfilePageProps {
   user?: { displayName: string | null; email: string | null; photoURL: string | null } | null;
@@ -53,6 +60,7 @@ export interface ProfilePageProps {
   // Crossfade
   crossfadeSec: number;
   onCrossfadeChange: (sec: number) => void;
+  onOpenArtist?: (artistName: string) => void;
 }
 
 const EQ_BAND_METAS = [
@@ -101,7 +109,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onSetSleepTimer,
   crossfadeSec,
   onCrossfadeChange,
+  onOpenArtist,
 }) => {
+  const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
+    getFollowedArtists()
+  );
+  useEffect(() => {
+    const onChange = () => setFollowedArtists(getFollowedArtists());
+    window.addEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+    return () => window.removeEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+  }, []);
   return (
     <div className="space-y-6 pb-28 sm:pb-24 max-w-4xl mx-auto px-4 sm:px-6 pt-2">
       {/* Header Banner */}
@@ -139,6 +156,60 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           onSignOut={onSignOut || (() => {})}
           cloudPlaylistCount={cloudPlaylistCount}
         />
+      </section>
+
+      {/* Artis yang diikuti: kelola daftar Ikuti dari Pengaturan. */}
+      <section className="rounded-2xl bg-transparent border border-white/10 p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-white font-display">
+              Artis yang Kamu Ikuti
+            </h2>
+            <p className="text-xs text-white/60">
+              {followedArtists.length > 0
+                ? `${followedArtists.length} artis diikuti — rekomendasi Beranda menyesuaikan dengan mereka.`
+                : 'Belum ada artis yang diikuti. Tekan tombol Ikuti di halaman artis atau hasil pencarian.'}
+            </p>
+          </div>
+        </div>
+        {followedArtists.length > 0 && (
+          <div className="space-y-2">
+            {followedArtists.map((name) => (
+              <div
+                key={name}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.03] border border-white/5"
+              >
+                <button
+                  type="button"
+                  onClick={() => onOpenArtist?.(name)}
+                  className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                >
+                  <span className="w-11 h-11 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center text-base font-bold text-white/70 shrink-0">
+                    {name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-sm text-white truncate">
+                      {name}
+                    </span>
+                    <span className="block text-xs text-white/50">Artis</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleFollowArtist(name)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-emerald-400 text-emerald-400 text-xs font-bold hover:border-rose-400 hover:text-rose-400 transition-colors cursor-pointer shrink-0"
+                  title={`Berhenti mengikuti ${name}`}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Mengikuti
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* SECTION 1: Theme & Appearance */}
