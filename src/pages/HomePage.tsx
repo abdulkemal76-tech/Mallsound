@@ -25,7 +25,7 @@ import {
 import { MOOD_CARD_TO_PLAYLIST, MOOD_PLAYLISTS, MOOD_TRACKS } from '../data/moodPlaylists';
 import { GENRE_CARD_TO_PLAYLIST, GENRE_PLAYLISTS, GENRE_TRACKS } from '../data/genrePlaylists';
 import { RECOMMENDED_POOL, RECOMMENDED_SHOW_COUNT } from '../data/recommendedTracks';
-import { searchCatalogWithMeta } from '../services/musicApi';
+import { fetchArtistDiscography, searchCatalogWithMeta } from '../services/musicApi';
 import {
   FOLLOWED_ARTISTS_EVENT,
   getFollowedArtists,
@@ -484,6 +484,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [recListSeed]);
 
   const [homeFilter, setHomeFilter] = useState<HomeFilter>('semua');
+  // Rilis terbaru dari artis yang diikuti.
+  const [latestReleases, setLatestReleases] = useState<Track[]>([]);
   // Artis yang diikuti (tombol Ikuti di halaman artis): tampil sebagai
   // seksi sendiri dan jadi prioritas rekomendasi Beranda.
   const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
@@ -751,6 +753,42 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   useEffect(() => {
+    let cancelled = false;
+    if (followedArtists.length === 0) {
+      setLatestReleases([]);
+      return;
+    }
+    Promise.all(
+      followedArtists.slice(0, 6).map((name) =>
+        fetchArtistDiscography(name)
+          .then((r) => r.tracks)
+          .catch(() => [] as Track[])
+      )
+    ).then((lists) => {
+      if (cancelled) return;
+      const seen = new Set<string>();
+      const all = lists
+        .flat()
+        .filter((t) => {
+          const key = `${t.title.toLowerCase()}|${t.artist.toLowerCase()}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+        .sort((a, b) => {
+          const da = a.releaseDate ? Date.parse(a.releaseDate) : (a.releaseYear || 0) * 1e10;
+          const db = b.releaseDate ? Date.parse(b.releaseDate) : (b.releaseYear || 0) * 1e10;
+          return db - da;
+        })
+        .slice(0, 12);
+      setLatestReleases(all);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [followedArtists.join('|')]);
+
+  useEffect(() => {
     loadDiverseRecommendations();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [followedArtists.join('|')]);
@@ -921,6 +959,70 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {name}
                   </h4>
                   <p className="text-xs text-white/50">Artis</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Rilis terbaru dari artis yang diikuti. */}
+      {latestReleases.length > 0 && (
+        <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
+          <SectionHeader
+            title="Rilis Terbaru"
+            subtitle={`Lagu paling baru dari ${followedArtists.slice(0, 3).join(', ')}${followedArtists.length > 3 ? ' & lainnya' : ''}`}
+          />
+          <div className="flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar snap-x">
+            {latestReleases.map((track) => {
+              const isCurrent = currentTrack?.id === track.id;
+              const releaseTime = track.releaseDate
+                ? Date.parse(track.releaseDate)
+                : NaN;
+              const isNew =
+                Number.isFinite(releaseTime) &&
+                Date.now() - releaseTime < 90 * 24 * 60 * 60 * 1000;
+              const dateLabel = Number.isFinite(releaseTime)
+                ? new Date(releaseTime).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : String(track.releaseYear || '');
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => onSelectTrack(track, latestReleases)}
+                  className="group snap-start shrink-0 w-32 sm:w-36 text-left cursor-pointer"
+                >
+                  <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-900 border border-white/10">
+                    <ResilientCoverImage
+                      src={track.coverUrl}
+                      alt={track.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    {isNew && (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emerald-500 text-black text-[10px] font-black">
+                        BARU
+                      </span>
+                    )}
+                    {isCurrent && (
+                      <span className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-white text-black flex items-center justify-center">
+                        {isPlaying ? (
+                          <Pause className="w-4 h-4 fill-current" />
+                        ) : (
+                          <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                        )}
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="mt-2 text-sm font-semibold text-white/90 truncate">
+                    {track.title}
+                  </h4>
+                  <p className="text-xs text-white/50 truncate mt-0.5">
+                    {track.artist} • {dateLabel}
+                  </p>
                 </button>
               );
             })}
