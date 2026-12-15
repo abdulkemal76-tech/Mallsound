@@ -41,6 +41,7 @@ export interface Track {
   source?: 'audius' | 'youtube';
   bitrateLabel: string;
   releaseYear: number;
+  releaseDate?: string;
   playsCount: number;
   lyrics: LyricLine[];
   synthConfig?: SynthComposition;
