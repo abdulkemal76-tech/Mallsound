@@ -76,6 +76,7 @@ export interface ProfilePageProps {
   onSeek?: (sec: number) => void;
   onShowToast?: (message: string) => void;
   onUpdateProfile?: (displayName: string, photoURL: string) => Promise<void> | void;
+  onOpenUserProfile?: (uid: string) => void;
 }
 
 const EQ_BAND_METAS = [
@@ -132,6 +133,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onSeek,
   onShowToast,
   onUpdateProfile,
+  onOpenUserProfile,
 }) => {
   const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
     getFollowedArtists()
@@ -249,6 +251,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           onSelectTrack={onSelectTrack}
           onSeek={onSeek}
           onShowToast={onShowToast}
+          onOpenUserProfile={onOpenUserProfile}
         />
       )}
 
