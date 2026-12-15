@@ -75,6 +75,7 @@ export interface ProfilePageProps {
   onSelectTrack?: (track: Track, context?: Track[]) => void;
   onSeek?: (sec: number) => void;
   onShowToast?: (message: string) => void;
+  onUpdateProfile?: (displayName: string, photoURL: string) => Promise<void> | void;
 }
 
 const EQ_BAND_METAS = [
@@ -130,6 +131,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onSelectTrack,
   onSeek,
   onShowToast,
+  onUpdateProfile,
 }) => {
   const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
     getFollowedArtists()
@@ -180,6 +182,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           onEmailResetPassword={onPasswordReset}
           onSignOut={onSignOut || (() => {})}
           cloudPlaylistCount={cloudPlaylistCount}
+          onUpdateProfile={onUpdateProfile}
         />
       </section>
 
@@ -201,18 +204,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </div>
         </div>
         {followedArtists.length > 0 && (
-          <div className="space-y-2">
+          <div className="divide-y divide-white/5">
             {followedArtists.map((name) => (
               <div
                 key={name}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.03] border border-white/5"
+                className="flex items-center gap-2.5 py-2"
               >
                 <button
                   type="button"
                   onClick={() => onOpenArtist?.(name)}
-                  className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                  className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                 >
-                  <span className="w-11 h-11 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center text-base font-bold text-white/70 shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center text-sm font-bold text-white/70 shrink-0">
                     {name.trim().charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0">
@@ -225,7 +228,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 <button
                   type="button"
                   onClick={() => toggleFollowArtist(name)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-emerald-400 text-emerald-400 text-xs font-bold hover:border-rose-400 hover:text-rose-400 transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-emerald-400/70 text-emerald-400 text-[11px] font-bold hover:border-rose-400 hover:text-rose-400 transition-colors cursor-pointer shrink-0"
                   title={`Berhenti mengikuti ${name}`}
                 >
                   <Check className="w-3.5 h-3.5" />
@@ -264,7 +267,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         {offlineTracks.map((record) => (
           <div
             key={record.track.id}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.03] border border-white/5"
+            className="flex items-center gap-2.5 py-2"
           >
             <button
               type="button"
@@ -274,7 +277,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   offlineTracks.map(offlinePlayableTrack)
                 )
               }
-              className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+              className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
             >
               <img
                 src={record.track.coverUrl}
