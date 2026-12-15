@@ -17,6 +17,10 @@ import {
   ArtistAlbum,
   fetchArtistDiscography,
 } from '../services/musicApi';
+import {
+  isFollowingArtist,
+  toggleFollowArtist,
+} from '../services/followedArtists';
 
 export interface ArtistPageProps {
   artist: string;
@@ -65,15 +69,12 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
   const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
   const [filterQuery, setFilterQuery] = useState('');
   const [photoFailed, setPhotoFailed] = useState(false);
-  const [isFollowed, setIsFollowed] = useState<boolean>(() => {
-    try {
-      const raw = localStorage.getItem('mallsound_followed_artists');
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      return list.includes(artist);
-    } catch {
-      return false;
-    }
-  });
+  const [isFollowed, setIsFollowed] = useState<boolean>(() =>
+    isFollowingArtist(artist)
+  );
+  useEffect(() => {
+    setIsFollowed(isFollowingArtist(artist));
+  }, [artist]);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,23 +152,8 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
   );
 
   const toggleFollow = () => {
-    setIsFollowed((prev) => {
-      const next = !prev;
-      try {
-        const raw = localStorage.getItem('mallsound_followed_artists');
-        const list: string[] = raw ? JSON.parse(raw) : [];
-        const updated = next
-          ? Array.from(new Set([...list, artist]))
-          : list.filter((name) => name !== artist);
-        localStorage.setItem(
-          'mallsound_followed_artists',
-          JSON.stringify(updated)
-        );
-      } catch {
-        // localStorage tidak tersedia: abaikan.
-      }
-      return next;
-    });
+    // Beranda mendengar event ini dan menyesuaikan rekomendasinya.
+    setIsFollowed(toggleFollowArtist(artist));
   };
 
   const playAll = () => {

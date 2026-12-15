@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Search,
   X,
@@ -17,6 +17,9 @@ import {
   AlertCircle,
   Volume2,
   MoreVertical,
+  BadgeCheck,
+  Check,
+  Plus,
 } from 'lucide-react';
 import { Track } from '../types/music';
 import { MOOD_CARDS, GENRE_CARDS, GenreMoodCard } from '../data/genres';
@@ -28,6 +31,11 @@ import { searchCatalogWithMeta } from '../services/musicApi';
 // Audius tracks play through AudiusPlayer (<audio>) and CAN start while
 // the tab is hidden — unlike the YouTube catalog tracks.
 import { searchAudiusTracks } from '../services/players/audiusApi';
+import {
+  FOLLOWED_ARTISTS_EVENT,
+  getFollowedArtists,
+  toggleFollowArtist,
+} from '../services/followedArtists';
 
 export interface SearchPageProps {
   onSelectTrack: (track: Track, contextTracks?: Track[]) => void;
@@ -38,6 +46,7 @@ export interface SearchPageProps {
   onOpenActions?: (track: Track, e?: React.MouseEvent) => void;
   initialQuery?: string;
   onOpenPlaylist?: (playlistId: string) => void;
+  onOpenArtist?: (artistName: string) => void;
 }
 
 // Fallback image component with graceful degradation
@@ -74,6 +83,13 @@ const ResilientCoverImage: React.FC<{
   );
 };
 
+// Warna tile jelajah: solid, gelap, tenang — tanpa gradasi dan emoji.
+const TILE_COLORS = [
+  '#3f2d20', '#1e2a4a', '#4a1f24', '#2b2340',
+  '#40243a', '#1c2b33', '#24382c', '#17323b',
+  '#3a2430', '#33270f', '#1f2d2a', '#2a1f3d',
+];
+
 // Formats duration in seconds to MM:SS string
 function formatDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
@@ -91,6 +107,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
   onOpenActions,
   initialQuery = '',
   onOpenPlaylist,
+  onOpenArtist,
 }) => {
   const [query, setQuery] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
@@ -219,6 +236,49 @@ export const SearchPage: React.FC<SearchPageProps> = ({
     return artist.category === selectedCategory;
   });
 
+  const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
+    getFollowedArtists()
+  );
+  useEffect(() => {
+    const onChange = () => setFollowedArtists(getFollowedArtists());
+    window.addEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+    return () => window.removeEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+  }, []);
+  const isFollowed = (name: string) =>
+    followedArtists.some(
+      (n) => n.trim().toLowerCase() === name.trim().toLowerCase()
+    );
+
+  // Hasil artis dari lagu yang ditemukan: kelompokkan per artis,
+  // yang namanya paling cocok dengan query naik ke atas.
+  const artistResults = useMemo(() => {
+    const q = debouncedQuery.trim().toLowerCase();
+    if (!q) return [] as { name: string; coverUrl: string; count: number }[];
+    const map = new Map<string, { name: string; coverUrl: string; count: number }>();
+    for (const track of searchResults) {
+      const primary = (track.artist || '')
+        .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.\s+/i)[0]
+        .trim();
+      if (!primary) continue;
+      const key = primary.toLowerCase();
+      const cur = map.get(key) || { name: primary, coverUrl: track.coverUrl, count: 0 };
+      cur.count += 1;
+      if (!cur.coverUrl && track.coverUrl) cur.coverUrl = track.coverUrl;
+      map.set(key, cur);
+    }
+    const score = (name: string) => {
+      const n = name.toLowerCase();
+      if (n === q) return 0;
+      if (n.startsWith(q)) return 1;
+      if (n.includes(q)) return 2;
+      return 3;
+    };
+    return [...map.values()]
+      .filter((a) => score(a.name) < 3 || a.count >= 3)
+      .sort((a, b) => score(a.name) - score(b.name) || b.count - a.count)
+      .slice(0, 8);
+  }, [searchResults, debouncedQuery]);
+
   const isSearching = Boolean(debouncedQuery);
 
   return (
@@ -288,17 +348,17 @@ export const SearchPage: React.FC<SearchPageProps> = ({
       {/* 2. WHEN NO SEARCH QUERY: MOODS, GENRES & ARTISTS */}
       {!isSearching && (
         <div className="space-y-10">
+          <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-white">
+            Jelajahi
+          </h1>
           {/* Section: Cari Berdasarkan Mood */}
           <section className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">✨</span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Cari Berdasarkan Mood
-              </h2>
-            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Mood
+            </h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-              {MOOD_CARDS.map((card: GenreMoodCard) => {
+              {MOOD_CARDS.map((card: GenreMoodCard, cardIndex: number) => {
                 const playlistId = MOOD_CARD_TO_PLAYLIST[card.id];
                 const trackCount = playlistId
                   ? MOOD_PLAYLISTS.find((p) => p.id === playlistId)?.trackIds.length ?? 0
@@ -314,18 +374,14 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                       handleQuickSelect(card.query);
                     }
                   }}
-                  className={`group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
+                  style={{ backgroundColor: TILE_COLORS[cardIndex % TILE_COLORS.length] }} className="group relative p-4 rounded-2xl cursor-pointer border border-white/5 hover:border-white/25 active:scale-[0.98] transition-all duration-200 flex flex-col justify-end h-24 sm:h-28 overflow-hidden"
                 >
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
-                  <div className="relative z-10 text-3xl filter drop-shadow">
-                    {card.icon}
-                  </div>
                   <div className="relative z-10">
-                    <span className="font-display font-bold text-sm sm:text-base text-white drop-shadow-sm group-hover:text-amber-200 transition-colors">
+                    <span className="font-display font-bold text-base sm:text-lg text-white">
                       {card.label}
                     </span>
                     {trackCount > 0 && (
-                      <span className="block text-[11px] text-white/70 font-medium">
+                      <span className="block text-xs text-white/55 font-medium mt-0.5">
                         {trackCount} lagu
                       </span>
                     )}
@@ -338,15 +394,12 @@ export const SearchPage: React.FC<SearchPageProps> = ({
 
           {/* Section: Jelajahi Genre */}
           <section className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🎸</span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Jelajahi Genre
-              </h2>
-            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Genre
+            </h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-              {GENRE_CARDS.map((card: GenreMoodCard) => {
+              {GENRE_CARDS.map((card: GenreMoodCard, cardIndex: number) => {
                 // Kartu genre membuka playlist terkurasi (v82), seperti kartu
                 // mood — fallback ke pencarian kalau playlist tidak ada.
                 const playlistId = GENRE_CARD_TO_PLAYLIST[card.id];
@@ -363,18 +416,14 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                       handleQuickSelect(card.query);
                     }
                   }}
-                  className={`group relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${card.gradient} cursor-pointer border border-white/10 hover:border-white/30 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 flex flex-col justify-between h-28 sm:h-32 overflow-hidden`}
+                  style={{ backgroundColor: TILE_COLORS[cardIndex % TILE_COLORS.length] }} className="group relative p-4 rounded-2xl cursor-pointer border border-white/5 hover:border-white/25 active:scale-[0.98] transition-all duration-200 flex flex-col justify-end h-24 sm:h-28 overflow-hidden"
                 >
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
-                  <div className="relative z-10 text-3xl filter drop-shadow">
-                    {card.icon}
-                  </div>
                   <div className="relative z-10">
-                    <span className="font-display font-bold text-sm sm:text-base text-white drop-shadow-sm group-hover:text-amber-200 transition-colors">
+                    <span className="font-display font-bold text-base sm:text-lg text-white">
                       {card.label}
                     </span>
                     {trackCount > 0 && (
-                      <span className="block text-[11px] text-white/70 font-medium">
+                      <span className="block text-xs text-white/55 font-medium mt-0.5">
                         {trackCount} lagu
                       </span>
                     )}
@@ -387,12 +436,9 @@ export const SearchPage: React.FC<SearchPageProps> = ({
 
           {/* Section: Artis Berdasarkan Kategori */}
           <section className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🎤</span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Jelajahi Artis Populer
-              </h2>
-            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Artis Populer
+            </h2>
 
             {/* Category Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
@@ -411,29 +457,62 @@ export const SearchPage: React.FC<SearchPageProps> = ({
               ))}
             </div>
 
-            {/* Artist Chips Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {filteredArtists.map((artist: ArtistItem) => (
-                <div
-                  key={artist.id}
-                  onClick={() => handleQuickSelect(artist.query || artist.name)}
-                  className="group flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
-                >
-                  <div className="w-10 h-10 rounded-full bg-white/25 p-0.5 shrink-0">
-                    <div className="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-white font-bold text-xs uppercase">
-                      {artist.name.slice(0, 2)}
+            {/* Kartu artis melingkar ala Spotify: ketuk = halaman artis,
+                tombol Ikuti langsung dari sini. */}
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              {filteredArtists.map((artist: ArtistItem) => {
+                const followed = isFollowed(artist.name);
+                return (
+                  <div
+                    key={artist.id}
+                    onClick={() =>
+                      onOpenArtist
+                        ? onOpenArtist(artist.name)
+                        : handleQuickSelect(artist.query || artist.name)
+                    }
+                    className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/15 cursor-pointer transition-colors text-center"
+                  >
+                    <div className="w-full aspect-square rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center overflow-hidden mb-2.5">
+                      {artist.avatarUrl ? (
+                        <ResilientCoverImage
+                          src={artist.avatarUrl}
+                          alt={artist.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-2xl font-bold text-white/60">
+                          {artist.name.trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                  <div className="overflow-hidden">
-                    <h4 className="font-semibold text-sm text-white group-hover:text-white transition-colors truncate">
+                    <h4 className="font-semibold text-sm text-white truncate">
                       {artist.name}
                     </h4>
-                    <p className="text-xs text-white/50 truncate">
+                    <p className="text-xs text-white/45 truncate mt-0.5">
                       {artist.subtitle || artist.category}
                     </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFollowArtist(artist.name);
+                      }}
+                      className={`mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer ${
+                        followed
+                          ? 'border-emerald-400 text-emerald-400'
+                          : 'border-white/25 text-white/80 hover:border-white hover:text-white'
+                      }`}
+                    >
+                      {followed ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Plus className="w-3 h-3" />
+                      )}
+                      {followed ? 'Mengikuti' : 'Ikuti'}
+                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         </div>
@@ -452,7 +531,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
             </h3>
             {!isLoading && (
               <span className="text-xs sm:text-sm text-white/50">
-                {searchResults.length} lagu ditemukan
+                {searchResults.length} lagu{artistResults.length > 0 ? ` • ${artistResults.length} artis` : ''} ditemukan
               </span>
             )}
           </div>
@@ -503,9 +582,67 @@ export const SearchPage: React.FC<SearchPageProps> = ({
             </div>
           )}
 
+          {/* Hasil artis: ketuk = halaman artis, Ikuti langsung bisa. */}
+          {!isLoading && artistResults.length > 0 && (
+            <section className="space-y-3">
+              <h3 className="font-display text-lg font-bold text-white">Artis</h3>
+              <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                {artistResults.map((artist) => {
+                  const followed = isFollowed(artist.name);
+                  return (
+                    <div
+                      key={artist.name}
+                      onClick={() =>
+                        onOpenArtist
+                          ? onOpenArtist(artist.name)
+                          : handleQuickSelect(artist.name)
+                      }
+                      className="group shrink-0 w-36 p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/15 cursor-pointer transition-colors text-center"
+                    >
+                      <div className="w-full aspect-square rounded-full bg-neutral-900 border border-white/10 overflow-hidden mb-2.5 relative">
+                        <ResilientCoverImage
+                          src={artist.coverUrl}
+                          alt={artist.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <h4 className="font-semibold text-sm text-white truncate flex items-center justify-center gap-1">
+                        <span className="truncate">{artist.name}</span>
+                        <BadgeCheck className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                      </h4>
+                      <p className="text-xs text-white/45 mt-0.5">
+                        Artis • {artist.count} lagu di hasil ini
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFollowArtist(artist.name);
+                        }}
+                        className={`mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer ${
+                          followed
+                            ? 'border-emerald-400 text-emerald-400'
+                            : 'border-white/25 text-white/80 hover:border-white hover:text-white'
+                        }`}
+                      >
+                        {followed ? (
+                          <Check className="w-3 h-3" />
+                        ) : (
+                          <Plus className="w-3 h-3" />
+                        )}
+                        {followed ? 'Mengikuti' : 'Ikuti'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {/* Search Results Track List */}
           {!isLoading && searchResults.length > 0 && (
             <div className="space-y-1.5">
+              <h3 className="font-display text-lg font-bold text-white pb-1">Lagu</h3>
               {/* Header row on tablet/desktop */}
               <div className="hidden sm:grid grid-cols-[40px_1fr_160px_80px_40px_40px] gap-4 px-4 py-2 text-xs font-semibold text-white/40 uppercase tracking-wider">
                 <span>#</span>

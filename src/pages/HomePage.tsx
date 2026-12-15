@@ -26,6 +26,10 @@ import { MOOD_CARD_TO_PLAYLIST, MOOD_PLAYLISTS, MOOD_TRACKS } from '../data/mood
 import { GENRE_CARD_TO_PLAYLIST, GENRE_PLAYLISTS, GENRE_TRACKS } from '../data/genrePlaylists';
 import { RECOMMENDED_POOL, RECOMMENDED_SHOW_COUNT } from '../data/recommendedTracks';
 import { searchCatalogWithMeta } from '../services/musicApi';
+import {
+  FOLLOWED_ARTISTS_EVENT,
+  getFollowedArtists,
+} from '../services/followedArtists';
 
 export interface HomePageProps {
   onSelectTrack: (track: Track, contextTracks?: Track[]) => void;
@@ -480,6 +484,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [recListSeed]);
 
   const [homeFilter, setHomeFilter] = useState<HomeFilter>('semua');
+  // Artis yang diikuti (tombol Ikuti di halaman artis): tampil sebagai
+  // seksi sendiri dan jadi prioritas rekomendasi Beranda.
+  const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
+    getFollowedArtists()
+  );
+  useEffect(() => {
+    const onChange = () => setFollowedArtists(getFollowedArtists());
+    window.addEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+    return () => window.removeEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+  }, []);
   const catalog = useMemo(
     () => (allTracks && allTracks.length > 0 ? allTracks : BUILT_IN_TRACKS),
     [allTracks]
@@ -645,8 +659,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         console.warn('Failed to parse listening history:', err);
       }
 
+      const followed = getFollowedArtists();
       const queryList: string[] = [];
-      if (topArtists.length >= 2) {
+      if (followed.length > 0) {
+        // Rekomendasi disesuaikan dengan artis yang diikuti.
+        queryList.push(...followed.slice(0, 3));
+        if (followed.length < 3) queryList.push('Top Hits Indonesia');
+        setRecommendationSubtitle(
+          `Karena kamu mengikuti ${followed.slice(0, 3).join(', ')}`
+        );
+      } else if (topArtists.length >= 2) {
         queryList.push(topArtists[0]);
         queryList.push(topArtists[1]);
         queryList.push('Top Hits Indonesia');
@@ -730,7 +752,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   useEffect(() => {
     loadDiverseRecommendations();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [followedArtists.join('|')]);
 
   const indonesianArtists = GLOBAL_ARTISTS.filter(
     (artist: ArtistItem) =>
@@ -863,6 +886,47 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
       </section>
+
+      {/* Artis yang kamu ikuti — ketuk = halaman artisnya. */}
+      {followedArtists.length > 0 && (
+        <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
+          <SectionHeader
+            title="Artis yang Kamu Ikuti"
+            subtitle="Rekomendasi Beranda menyesuaikan dengan mereka"
+          />
+          <div className="flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar snap-x">
+            {followedArtists.map((name) => {
+              const photo = artistPhotoOf(catalog, name);
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => openArtistPage(name)}
+                  className="group snap-start shrink-0 w-28 sm:w-32 text-center cursor-pointer"
+                >
+                  <div className="relative aspect-square w-full rounded-full overflow-hidden bg-neutral-900 border border-white/10">
+                    {photo ? (
+                      <ResilientCoverImage
+                        src={photo}
+                        alt={name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-white/60">
+                        {name.trim().charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                  <h4 className="mt-2 text-sm font-semibold text-white/90 truncate">
+                    {name}
+                  </h4>
+                  <p className="text-xs text-white/50">Artis</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* =====================================================================
           5. DENGAR LAGI — riwayat putar terakhir (atau pool viral).
