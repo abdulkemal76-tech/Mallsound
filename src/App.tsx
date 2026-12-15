@@ -55,6 +55,7 @@ import {
 // Component imports
 import { YouTubeMusicPlayer } from './components/YouTubeMusicPlayer';
 import { DebugPanel } from './components/DebugPanel';
+import { UserProfile } from './components/UserProfile';
 import { dbg } from './services/debugLog';
 // Player adapter layer (v52): MusicPlayer interface + YouTube/Audius
 // adapters + PlayerManager (queue advance + background defer rule).
@@ -164,6 +165,7 @@ export function App() {
   // v90 — halaman artis: nama artis yang sedang dibuka (null = tidak ada).
   // activeTab TIDAK diubah supaya bottom nav / sidebar tetap menunjuk tab benar.
   const [selectedArtist, setSelectedArtist] = useState<string | null>(null);
+  const [selectedUserProfile, setSelectedUserProfile] = useState<string | null>(null);
 
   // Firebase Auth & Cloud Sync
   const [user, setUser] = useState<User | null>(null);
@@ -2910,10 +2912,50 @@ export function App() {
         />
 
         {/* Main Page Body (Scrollable container with bottom padding for mini player & nav) */}
+        {/* Avatar profil kiri atas (mobile) — hanya kalau sudah masuk. */}
+        {effectiveUser && !selectedUserProfile && (
+          <div className="md:hidden px-4 pt-3">
+            <button
+              type="button"
+              onClick={() => setSelectedUserProfile(effectiveUser.uid)}
+              className="flex items-center gap-2.5 cursor-pointer"
+              title="Profil kamu"
+            >
+              <span className="w-10 h-10 rounded-full overflow-hidden bg-neutral-800 border border-white/20 flex items-center justify-center text-sm font-bold text-white shrink-0">
+                {effectiveUser.photoURL ? (
+                  <img src={effectiveUser.photoURL} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  (effectiveUser.displayName || effectiveUser.email || '?')
+                    .trim()
+                    .charAt(0)
+                    .toUpperCase()
+                )}
+              </span>
+              <span className="text-left min-w-0">
+                <span className="block text-sm font-bold text-white truncate max-w-[180px]">
+                  {effectiveUser.displayName || effectiveUser.email}
+                </span>
+                <span className="block text-[11px] text-white/45">Lihat profil</span>
+              </span>
+            </button>
+          </div>
+        )}
         <main className="flex-1 pb-36 md:pb-24">
         {/* v90 — halaman artis menggantikan cabang tab (activeTab tidak diubah,
             supaya bottom nav / sidebar tetap menunjuk tab yang benar). */}
-        {selectedArtist ? (
+        {selectedUserProfile ? (
+          <UserProfile
+            profileUid={selectedUserProfile}
+            currentUser={effectiveUser}
+            onBack={() => setSelectedUserProfile(null)}
+            onSelectTrack={(trk, ctx) => handleSelectTrack(trk, undefined, false, ctx)}
+            onShowToast={showToast}
+            onEditProfile={() => {
+              setSelectedUserProfile(null);
+              setActiveTab('profile');
+            }}
+          />
+        ) : selectedArtist ? (
           <Suspense fallback={<TabLoading />}>
             <ArtistPage
               artist={selectedArtist}
@@ -3065,6 +3107,7 @@ export function App() {
             onSeek={handleSeek}
             onShowToast={showToast}
             onUpdateProfile={handleUpdateProfile}
+            onOpenUserProfile={(uid) => setSelectedUserProfile(uid)}
             isDark={isDark}
             onToggleTheme={() => handleThemeChange(isDark ? 'light' : 'dark')}
             currentTheme={appTheme}
