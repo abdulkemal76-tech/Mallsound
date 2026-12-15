@@ -331,6 +331,167 @@ export async function searchCatalogTracks(queryStr: string, limit = 28): Promise
   return res.tracks;
 }
 
+
+// =====================================================================
+// Diskografi artis penuh (halaman band/penyanyi ala Spotify).
+// Katalog lokal MallSound hanya memuat sebagian lagu tiap artis, jadi
+// halaman artis dulu kosong (Nidji cuma 1 lagu, HIVI! cuma 3). Di sini
+// daftar lagu diambil lengkap dari iTunes: cari artistId yang namanya
+// cocok persis, lalu lookup semua lagunya (maks 200) + albumnya.
+// Urutan "Populer" memakai hasil pencarian katalog (relevansi iTunes),
+// sisanya mengikuti urutan lookup. Berlaku untuk SEMUA artis.
+// =====================================================================
+export interface ArtistAlbum {
+  id: string;
+  title: string;
+  coverUrl: string;
+  releaseYear: number;
+  trackCount: number;
+}
+
+export interface ArtistDiscography {
+  tracks: Track[];
+  albums: ArtistAlbum[];
+  genre: string;
+}
+
+function normalizeArtistName(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function artistNameMatches(trackArtist: string, target: string): boolean {
+  const t = normalizeArtistName(target);
+  if (normalizeArtistName(trackArtist) === t) return true;
+  return trackArtist
+    .split(/\s+x\s+|\s*,\s*|\s+&\s+|\s+feat\.?\s+/i)
+    .some((part) => normalizeArtistName(part) === t);
+}
+
+function mapItunesSong(item: Record<string, unknown>): Track {
+  return {
+    id: `itunes_${item.trackId}`,
+    title: String(item.trackName || 'Tanpa Judul'),
+    artist: String(item.artistName || 'Artis'),
+    album: String(item.collectionName || 'Single'),
+    genre: String(item.primaryGenreName || 'Pop'),
+    durationSec: item.trackTimeMillis
+      ? Math.max(30, Math.round(Number(item.trackTimeMillis) / 1000))
+      : 210,
+    previewDurationSec: 30,
+    coverUrl: String(item.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
+    audioUrl: String(item.previewUrl || ''),
+    rawPreviewUrl: String(item.previewUrl || ''),
+    bitrateLabel: '256kbps AAC / YT Full',
+    releaseYear: item.releaseDate
+      ? new Date(String(item.releaseDate)).getFullYear()
+      : 2024,
+    playsCount: 120000,
+    lyrics: [],
+  };
+}
+
+export async function fetchArtistDiscography(
+  artist: string
+): Promise<ArtistDiscography> {
+  const empty: ArtistDiscography = { tracks: [], albums: [], genre: '' };
+  try {
+    const [popular, artistRes] = await Promise.all([
+      searchCatalogTracks(artist, 40).catch(() => [] as Track[]),
+      fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(
+          artist
+        )}&country=ID&media=music&entity=musicArtist&limit=8`
+      ).then((r) => r.json()),
+    ]);
+    const candidates: Array<Record<string, unknown>> = artistRes.results || [];
+    const exact = candidates.find(
+      (c) => normalizeArtistName(String(c.artistName || '')) === normalizeArtistName(artist)
+    );
+    const chosen = exact || candidates[0];
+    if (!chosen?.artistId) {
+      return {
+        tracks: popular.filter((t) => artistNameMatches(t.artist, artist)),
+        albums: [],
+        genre: '',
+      };
+    }
+    const [songsRes, albumsRes] = await Promise.all([
+      fetch(
+        `https://itunes.apple.com/lookup?id=${chosen.artistId}&country=ID&entity=song&limit=200`
+      ).then((r) => r.json()),
+      fetch(
+        `https://itunes.apple.com/lookup?id=${chosen.artistId}&country=ID&entity=album&limit=60`
+      ).then((r) => r.json()),
+    ]);
+
+    const lookupTracks: Track[] = (songsRes.results || [])
+      .filter(
+        (item: Record<string, unknown>) =>
+          item.wrapperType === 'track' &&
+          Boolean(item.trackId && item.previewUrl) &&
+          (artistNameMatches(String(item.artistName || ''), artist) ||
+            normalizeArtistName(String(item.trackName || '')).includes(
+              `feat ${normalizeArtistName(artist)}`
+            ))
+      )
+      .map(mapItunesSong);
+
+    // Gabung: populer dulu (urutan relevansi), lalu sisanya dari lookup.
+    // Dedupe per id dan per judul ternormalisasi (versi single vs album).
+    const seenIds = new Set<string>();
+    const seenTitles = new Set<string>();
+    const merged: Track[] = [];
+    const pushTrack = (t: Track) => {
+      const titleKey = normalizeArtistName(t.title);
+      if (seenIds.has(t.id) || seenTitles.has(titleKey)) return;
+      seenIds.add(t.id);
+      seenTitles.add(titleKey);
+      merged.push(t);
+    };
+    popular
+      .filter((t) => artistNameMatches(t.artist, artist))
+      .forEach(pushTrack);
+    lookupTracks.forEach(pushTrack);
+
+    const seenAlbums = new Set<string>();
+    const albums: ArtistAlbum[] = (albumsRes.results || [])
+      .filter(
+        (item: Record<string, unknown>) =>
+          item.wrapperType === 'collection' && item.collectionId
+      )
+      .map((item: Record<string, unknown>) => ({
+        id: String(item.collectionId),
+        title: String(item.collectionName || 'Album'),
+        coverUrl: String(item.artworkUrl100 || '').replace(
+          '100x100bb',
+          '600x600bb'
+        ),
+        releaseYear: item.releaseDate
+          ? new Date(String(item.releaseDate)).getFullYear()
+          : 0,
+        trackCount: Number(item.trackCount || 0),
+      }))
+      .filter((album: ArtistAlbum) => {
+        const key = normalizeArtistName(album.title);
+        if (seenAlbums.has(key)) return false;
+        seenAlbums.add(key);
+        return true;
+      })
+      .sort((a: ArtistAlbum, b: ArtistAlbum) => b.releaseYear - a.releaseYear);
+
+    return {
+      tracks: merged,
+      albums,
+      genre: String(chosen.primaryGenreName || ''),
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export async function lookupCatalogTracksByIds(trackIds: string[]): Promise<Track[]> {
   const itunesIds = trackIds.filter((id) => id.startsWith('itunes_'));
   if (itunesIds.length === 0) return [];
