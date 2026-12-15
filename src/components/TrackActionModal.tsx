@@ -18,6 +18,10 @@ import {
 } from 'lucide-react';
 import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
 import { resolveYouTubeVideoId } from '../services/musicApi';
+import {
+  downloadTrackOffline,
+  isDownloadableOffline,
+} from '../services/offlineTracks';
 
 export interface TrackActionModalProps {
   isOpen: boolean;
@@ -120,10 +124,22 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
     onShowToast(nextPin ? `📌 "${track.title}" disematkan ke pintasan cepat` : 'Dilepas dari pintasan');
   };
 
-  const handleDownload = () => {
-    setDownloaded(true);
-    onShowToast(`✓ "${track.title}" siap diputar offline!`);
-    onClose();
+  const handleDownload = async () => {
+    if (!isDownloadableOffline(track)) {
+      onShowToast(
+        'Lagu katalog ini tidak bisa diunduh offline. Yang bisa: lagu Audius & lagu unggahan sendiri.'
+      );
+      return;
+    }
+    onShowToast(`Mengunduh "${track.title}" untuk offline…`);
+    try {
+      await downloadTrackOffline(track);
+      setDownloaded(true);
+      onShowToast(`✓ "${track.title}" tersimpan offline. Buka di Pengaturan > Unduhan Offline.`);
+      onClose();
+    } catch {
+      onShowToast('Gagal mengunduh lagu ini. Coba lagi saat koneksi stabil.');
+    }
   };
 
   const handleCreateNewPlaylist = (e: React.FormEvent) => {
@@ -295,7 +311,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
                 <Download className="w-5 h-5 text-emerald-400 shrink-0" />
                 <div className="flex-1">
                   <span className="font-medium text-white/90">Download / Offline</span>
-                  <span className="block text-[11px] text-white/50">Simpan untuk didengarkan tanpa kuota</span>
+                  <span className="block text-[11px] text-white/50">Lagu Audius & unggahan sendiri, dengar tanpa kuota</span>
                 </div>
                 {downloaded && <Check className="w-4 h-4 text-emerald-400" />}
               </button>

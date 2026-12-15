@@ -24,6 +24,9 @@ import {
   Search,
   X,
   ListMusic,
+  GripVertical,
+  ChevronUp,
+  ChevronDown,
   Plus,
   Activity,
   Moon,
@@ -61,6 +64,7 @@ interface FullScreenPlayerProps {
   queueTracks: Track[];
   onSelectTrack: (track: Track) => void;
   onRemoveFromQueue?: (trackId: string) => void;
+  onReorderQueue?: (tracks: Track[]) => void;
   onClearQueue?: () => void;
   onAddToQueue?: (track: Track) => void;
   allAvailableTracks?: Track[];
@@ -120,6 +124,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   queueTracks,
   onSelectTrack,
   onRemoveFromQueue,
+  onReorderQueue,
   onClearQueue,
   onAddToQueue,
   allAvailableTracks = [],
@@ -143,6 +148,14 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const [savedToast, setSavedToast] = useState<string | null>(null);
   const [searchQueueQuery, setSearchQueueQuery] = useState('');
+  const [dragQueueIndex, setDragQueueIndex] = useState<number | null>(null);
+  const moveQueueTrack = (from: number, to: number) => {
+    if (!onReorderQueue || to < 0 || to >= queueTracks.length || from === to) return;
+    const next = [...queueTracks];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onReorderQueue(next);
+  };
   const [isSearchingQueue, setIsSearchingQueue] = useState(false);
 
   // Auto-scroll lirik: ikuti baris lirik yang sedang jalan.
@@ -893,6 +906,9 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               </button>
             </div>
 
+            <p className="text-center text-[11px] text-white/40 shrink-0">
+              Ketuk baris lirik untuk lompat ke bagian itu
+            </p>
             {/* Area lirik */}
             {(currentTrack.lyrics || []).length > 0 ? (
               <div
@@ -1028,7 +1044,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                 <div>
                   <div className="text-base font-bold text-white leading-tight">Antrean Putar</div>
                   <div className="text-xs text-white/50 font-mono">
-                    {queueTracks.length} lagu · Terkunci & Otomatis Lanjut
+                    {queueTracks.length} lagu · Geser untuk atur urutan
                   </div>
                 </div>
               </div>
@@ -1176,8 +1192,24 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                 {queueTracks.map((trk, idx) => (
                   <div
                     key={`${trk.id}-${idx}`}
-                    className="group w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/15 transition-all"
+                    draggable={Boolean(onReorderQueue)}
+                    onDragStart={() => setDragQueueIndex(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (dragQueueIndex !== null) moveQueueTrack(dragQueueIndex, idx);
+                      setDragQueueIndex(null);
+                    }}
+                    onDragEnd={() => setDragQueueIndex(null)}
+                    className={`group w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl border transition-all ${
+                      dragQueueIndex === idx
+                        ? 'bg-white/[0.12] border-emerald-400/50 opacity-70'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.06] hover:border-white/15'
+                    }`}
                   >
+                    <span className="text-white/30 shrink-0 cursor-grab active:cursor-grabbing" title="Geser untuk mengubah urutan">
+                      <GripVertical className="w-4 h-4" />
+                    </span>
                     <button
                       type="button"
                       onClick={() => { onSelectTrack(trk); setOverlayPanel('none'); }}
@@ -1210,6 +1242,16 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                       <span className="font-mono text-xs text-white/40 tabular-nums">
                         {formatTimeShort(trk.durationSec)}
                       </span>
+                      {onReorderQueue && (
+                        <span className="flex flex-col shrink-0">
+                          <button type="button" disabled={idx === 0} onClick={() => moveQueueTrack(idx, idx - 1)} className="p-0.5 text-white/40 hover:text-white disabled:opacity-20 cursor-pointer" title="Naikkan urutan">
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button type="button" disabled={idx === queueTracks.length - 1} onClick={() => moveQueueTrack(idx, idx + 1)} className="p-0.5 text-white/40 hover:text-white disabled:opacity-20 cursor-pointer" title="Turunkan urutan">
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </button>
+                        </span>
+                      )}
                       {onRemoveFromQueue && (
                         <button
                           type="button"
