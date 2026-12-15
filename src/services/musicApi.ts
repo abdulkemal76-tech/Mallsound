@@ -388,6 +388,7 @@ function mapItunesSong(item: Record<string, unknown>): Track {
     releaseYear: item.releaseDate
       ? new Date(String(item.releaseDate)).getFullYear()
       : 2024,
+    releaseDate: item.releaseDate ? String(item.releaseDate) : undefined,
     playsCount: 120000,
     lyrics: [],
   };
