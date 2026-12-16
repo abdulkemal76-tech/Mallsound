@@ -239,6 +239,59 @@ export const SearchPage: React.FC<SearchPageProps> = ({
   const [followedArtists, setFollowedArtists] = useState<string[]>(() =>
     getFollowedArtists()
   );
+
+  // Foto artis asli dari katalog (sampul lagu teratasnya), bukan huruf.
+  const [artistPhotos, setArtistPhotos] = useState<Record<string, string>>(
+    () => {
+      try {
+        return JSON.parse(
+          localStorage.getItem('mallsound_artist_photos') || '{}'
+        );
+      } catch {
+        return {};
+      }
+    }
+  );
+  useEffect(() => {
+    const missing = filteredArtists
+      .map((a) => a.name)
+      .filter((name) => !artistPhotos[name])
+      .slice(0, 24);
+    if (missing.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      const found: Record<string, string> = {};
+      await Promise.all(
+        missing.map(async (name) => {
+          try {
+            const res = await fetch(
+              `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&country=ID&media=music&entity=song&limit=1`
+            );
+            const data = await res.json();
+            const art = data?.results?.[0]?.artworkUrl100 as
+              | string
+              | undefined;
+            if (art) found[name] = art.replace(/\d+x\d+bb/, '400x400bb');
+          } catch {}
+        })
+      );
+      if (cancelled || Object.keys(found).length === 0) return;
+      setArtistPhotos((prev) => {
+        const next = { ...prev, ...found };
+        try {
+          localStorage.setItem(
+            'mallsound_artist_photos',
+            JSON.stringify(next)
+          );
+        } catch {}
+        return next;
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory]);
   useEffect(() => {
     const onChange = () => setFollowedArtists(getFollowedArtists());
     window.addEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
@@ -473,9 +526,9 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                     className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/15 cursor-pointer transition-colors text-center"
                   >
                     <div className="w-full aspect-square rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center overflow-hidden mb-2.5">
-                      {artist.avatarUrl ? (
+                      {artist.avatarUrl || artistPhotos[artist.name] ? (
                         <ResilientCoverImage
-                          src={artist.avatarUrl}
+                          src={artist.avatarUrl || artistPhotos[artist.name]}
                           alt={artist.name}
                           className="w-full h-full object-cover"
                         />
