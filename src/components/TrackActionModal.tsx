@@ -6,7 +6,6 @@ import {
   CornerDownRight,
   ListPlus,
   Radio,
-  Download,
   Pin,
   Ban,
   Check,
@@ -18,8 +17,6 @@ import {
 } from 'lucide-react';
 import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
 import { resolveYouTubeVideoId } from '../services/musicApi';
-import { saveAudioBlob, sanitizeFileName } from '../offlineCache';
-import { resolveTrackUrl } from '../services/players/remoteAudioApi';
 import {
   downloadTrackOffline,
   isDownloadableOffline,
@@ -124,47 +121,6 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
     const nextPin = !pinned;
     setPinned(nextPin);
     onShowToast(nextPin ? `📌 "${track.title}" disematkan ke pintasan cepat` : 'Dilepas dari pintasan');
-  };
-
-  const handleDownload = async () => {
-    // Semua lagu boleh diunduh selama streamUrl-nya bisa didapat:
-    // file audio langsung yang sudah ada, atau hasil resolveTrackUrl
-    // dari backend sendiri. Tidak ada filter berdasarkan sumber.
-    onShowToast(`Mengunduh "${track.title}" untuk offline…`);
-    try {
-      let streamUrl =
-        track.audioUrl && track.audioUrl.startsWith('http')
-          ? track.audioUrl
-          : '';
-      if (!streamUrl) {
-        const resolved = await resolveTrackUrl(track);
-        streamUrl = resolved.streamUrl;
-      }
-      if (window.AndroidBridge?.downloadAudio) {
-        window.AndroidBridge.downloadAudio(
-          streamUrl,
-          sanitizeFileName(track.title)
-        );
-        onShowToast('Mengunduh ke penyimpanan HP...');
-        onClose();
-        return;
-      }
-      await saveAudioBlob(track.id, streamUrl, {
-        title: track.title,
-        artist: track.artist,
-        artwork: track.coverUrl || '',
-      });
-      if (isDownloadableOffline(track)) {
-        await downloadTrackOffline(track).catch(() => {});
-      }
-      setDownloaded(true);
-      onShowToast('Tersimpan Offline');
-      onClose();
-    } catch {
-      onShowToast(
-        'Lagu ini belum tersedia di server untuk diunduh. Coba lagi nanti.'
-      );
-    }
   };
 
   const handleCreateNewPlaylist = (e: React.FormEvent) => {
@@ -326,19 +282,6 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
               >
                 <ListPlus className="w-5 h-5 text-white/70 shrink-0" />
                 <span className="font-medium text-white/90">Tambahkan ke antrean</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl hover:bg-white/10 text-white transition-colors cursor-pointer text-left"
-              >
-                <Download className="w-5 h-5 text-emerald-400 shrink-0" />
-                <div className="flex-1">
-                  <span className="font-medium text-white/90">Download / Offline</span>
-                  <span className="block text-[11px] text-white/50">Lagu Audius & unggahan sendiri, dengar tanpa kuota</span>
-                </div>
-                {downloaded && <Check className="w-4 h-4 text-emerald-400" />}
               </button>
 
               <button
