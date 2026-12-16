@@ -17,6 +17,7 @@
 // handlers (play/pause/previoustrack/nexttrack) delegating to App's
 // engine-aware handlers, playbackState synced on play/pause/ended.
 import { dbg } from '../debugLog';
+import { getCachedBlob } from '../../offlineCache';
 import type { MusicPlayer, PlayerTrack } from './MusicPlayer';
 
 export interface RemoteTrackMetadata {
@@ -132,6 +133,19 @@ export class RemoteAudioPlayer implements MusicPlayer {
     dbg(`adapter: RemoteAudioPlayer load "${track.title}" -> ${url}`);
     this.ensureMediaSessionHandlers();
     this.setMetadata(metadata);
+    // Hybrid offline: kalau sudah tersimpan di IndexedDB, putar dari
+    // situ tanpa internet; kalau belum, stream seperti biasa.
+    const trackId = (track as { id?: string }).id;
+    if (trackId) {
+      getCachedBlob(trackId)
+        .then((blob) => {
+          if (blob && this.current === track) {
+            this.audio.src = URL.createObjectURL(blob);
+            try { this.audio.load(); } catch {}
+          }
+        })
+        .catch(() => {});
+    }
     this.audio.src = url;
     try {
       this.audio.load();
