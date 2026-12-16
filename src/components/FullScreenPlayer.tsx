@@ -905,9 +905,6 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
               </button>
             </div>
 
-            <p className="text-center text-[11px] text-white/40 shrink-0">
-              Ketuk baris lirik untuk lompat ke bagian itu
-            </p>
             {/* Area lirik */}
             {(currentTrack.lyrics || []).length > 0 ? (
               <div
