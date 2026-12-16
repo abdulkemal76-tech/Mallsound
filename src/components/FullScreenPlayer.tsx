@@ -435,15 +435,6 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => openPanelFromMenu('eq')}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
-                  >
-                    <Sliders className="w-4 h-4 text-white/60" />
-                    <span>Equalizer (EQ)</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
                     onClick={() => setSleepMenuOpen((v) => !v)}
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/90 hover:bg-white/5 transition-colors cursor-pointer text-left"
                     aria-expanded={sleepMenuOpen}
@@ -538,89 +529,6 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                 overlay layar penuh di bawah, bukan di kotak sampul. */}
 
 
-
-            {overlayPanel === 'eq' && (
-              <div className="absolute inset-0 z-20 bg-neutral-950/95 p-5 flex flex-col justify-between">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                  <span className="text-xs font-semibold text-white/80">
-                    Equalizer 5-Band & Volume
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setOverlayPanel('none')}
-                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer shrink-0"
-                    aria-label="Tutup equalizer"
-                    title="Tutup equalizer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                  <div className="flex items-center gap-1">
-                    {EQUALIZER_PRESETS.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => onApplyEqPreset(p.id)}
-                        className={`px-2 py-0.5 text-[10px] rounded-md transition-colors cursor-pointer ${
-                          activeEqPreset === p.id
-                            ? 'bg-amber-500 text-neutral-950 font-semibold'
-                            : 'bg-white/10 text-white/70 hover:text-white'
-                        }`}
-                      >
-                        {p.name.split(' ')[0]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-5 gap-2 my-auto py-2">
-                  {EQ_BAND_SHORT.map((lbl, idx) => (
-                    <div key={lbl} className="flex flex-col items-center gap-2">
-                      <span className="font-mono text-[10px] text-amber-400 tabular-nums">
-                        {eqGains[idx] > 0 ? `+${eqGains[idx]}` : eqGains[idx]}
-                      </span>
-                      <div className="h-28 flex items-center justify-center">
-                        <input
-                          type="range"
-                          min={-12}
-                          max={12}
-                          step={0.5}
-                          value={eqGains[idx]}
-                          onChange={(e) => onEqBandChange(idx, Number(e.target.value))}
-                          className="w-24 -rotate-90 accent-amber-500 cursor-pointer"
-                        />
-                      </div>
-                      <span className="font-mono text-[10px] text-white/60">{lbl}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pt-2 border-t border-white/10 space-y-2">
-                  <SpectrumVisualizer isPlaying={isPlaying} height={36} barCount={24} />
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={onToggleMute}
-                      className="text-white/70 hover:text-white cursor-pointer"
-                    >
-                      {isMuted || volume === 0 ? (
-                        <VolumeX className="w-4 h-4 text-rose-400" />
-                      ) : (
-                        <Volume2 className="w-4 h-4" />
-                      )}
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={isMuted ? 0 : volume}
-                      onChange={onVolumeChange}
-                      className="flex-1 h-1.5 bg-white/20 rounded-lg accent-white cursor-pointer"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
 
             {overlayPanel === 'save' && (
               <div className="absolute inset-0 z-20 bg-neutral-950/95 p-5 flex flex-col justify-between">
