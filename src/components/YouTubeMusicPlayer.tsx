@@ -50,6 +50,7 @@ export interface YTPlayerInstance {
   getDuration: () => number;
   getVideoData: () => { video_id?: string; title?: string; author?: string } | undefined;
   loadVideoById: (videoId: string) => void;
+  setPlaybackQuality?: (quality: string) => void;
   cueVideoById: (videoId: string) => void;
   destroy: () => void;
 }
@@ -270,6 +271,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
             } catch {
               // ignore
             }
+            try { e.target.setPlaybackQuality?.('small'); } catch {}
             e.target.setVolume(Math.round(volume * 100));
             if (isMuted) {
               e.target.mute();
@@ -309,6 +311,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
               }
             } else if (e.data === 1) {
               // State 1 = PLAYING
+              try { e.target.setPlaybackQuality?.('small'); } catch {}
               onPlayingChangeRef.current(true);
               // v70 — JANGAN pakai isMuted/volume dari closure: callback ini
               // dibuat sekali saat player di-init, jadi nilainya STALE
