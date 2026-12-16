@@ -205,5 +205,46 @@ service cloud.firestore {
         isValidId(trackId) &&
         existing().ownerId == request.auth.uid;
     }
+    // 4. Profil publik (/publicProfiles/{uid}) — untuk ikuti/chat/sosial
+    match /publicProfiles/{uid} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isSignedIn() && (
+        uid == request.auth.uid ||
+        // Pengguna lain hanya boleh mengubah daftar pengikut/mengikuti
+        incoming().diff(existing()).affectedKeys().hasOnly(['followerIds', 'followingIds'])
+      );
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+
+    // 5. Playlist bareng (/collabPlaylists/{id})
+    match /collabPlaylists/{playlistId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid;
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    // 6. Dengarkan bareng (/listenSessions/{id})
+    match /listenSessions/{sessionId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && incoming().hostId == request.auth.uid;
+      allow update, delete: if isSignedIn() && existing().hostId == request.auth.uid;
+    }
+
+    // 7. Chat antar pengguna (/chats/{chatId}/messages/{messageId})
+    match /chats/{chatId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isSignedIn() &&
+        request.auth.uid in incoming().memberIds;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() &&
+          incoming().senderId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
   }
 }
