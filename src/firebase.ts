@@ -297,43 +297,11 @@ export async function completeGoogleRedirectSignIn() {
 export async function signInWithGoogle() {
   if (isInMallSoundApk) {
     await signInWithRedirect(auth, googleProvider);
-    // Halaman sedang berpindah ke Google; jangan selesaikan promise
-    // ini supaya tidak ada banner error sesaat sebelum navigasi.
     return new Promise<never>(() => {});
   }
-  const gisOk = await loadGisScript();
-  if (gisOk && window.google?.accounts) {
-    // 1) One Tap (ID token).
-    const idToken = await tryOneTap().catch(() => null);
-    if (idToken) {
-      return signInWithCredential(
-        auth,
-        GoogleAuthProvider.credential(idToken)
-      );
-    }
-    // 2) Pop-up OAuth2 GIS (access token) — kalau One Tap tidak tampil.
-    try {
-      const accessToken = await tryTokenClient();
-      if (accessToken) {
-        return signInWithCredential(
-          auth,
-          GoogleAuthProvider.credential(null, accessToken)
-        );
-      }
-    } catch (err) {
-      // Pengguna menutup pop-up GIS — sampaikan dengan ramah, jangan
-      // fallback ke pop-up lain (pengguna sudah jelas membatalkan).
-      throw err;
-    }
-    // GIS tersedia tapi tidak menghasilkan kredensial (mis. origin aplikasi
-    // belum terdaftar di OAuth client) — jatuh ke cara lama supaya login
-    // tetap bisa.
-    dbg('GIS tidak menghasilkan kredensial, fallback ke signInWithPopup');
-  } else {
-    dbg('Script GIS gagal dimuat, fallback ke signInWithPopup');
-  }
-  // 3) Fallback terakhir: cara lama (pop-up Firebase; nama yang tampil
-  // domain authDomain, tapi login tetap berfungsi).
+  // Cara resmi Firebase saja. Jalur GIS/One Tap lama bikin halaman
+  // Google error 400 di percobaan pertama, lalu percobaan kedua
+  // tiba-tiba masuk sendiri — membingungkan pengguna.
   try {
     return await signInWithPopup(auth, googleProvider);
   } catch (err) {
@@ -345,11 +313,10 @@ export async function signInWithGoogle() {
       throw new Error('Login Google dibatalkan');
     }
     if (code === 'auth/popup-blocked') {
-      // v119: browser (mis. Lemur) memblokir pop-up login. Pesan mentah
-      // Firebase tidak membantu; beri tahu cara mengizinkannya.
-      throw new Error(
-        'Pop-up login diblokir browser. Ketuk "Selalu tampilkan" pada pemberitahuan pop-up di atas, lalu ketuk Masuk dengan Google lagi.',
-      );
+      // Pop-up diblokir browser: pindah halaman penuh ke Google,
+      // balik lagi sudah masuk.
+      await signInWithRedirect(auth, googleProvider);
+      return new Promise<never>(() => {});
     }
     throw err;
   }
