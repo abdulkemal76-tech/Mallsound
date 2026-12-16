@@ -358,7 +358,12 @@ async function searchYouTubeCandidates(
     // Judul polos tanpa embel-embel dalam kurung cenderung unggahan audio.
     if (!t.includes('(') && !t.includes('[')) s += 10;
     if (t.includes('lyric')) s -= 10;
-    if (t.includes('cover')) s -= 20;
+    if (t.includes('cover')) s -= 80;
+    if (/akustik|acoustic|gitar|guitar|fingerstyle|tutorial|chord|kunci|tab\b|lesson|reaction|shorts/.test(t)) s -= 80;
+    if (/cover|akustik|gitar|guitar/.test(cand.owner)) s -= 60;
+    const artistName = query.split(' - ')[0]?.trim().toLowerCase();
+    if (artistName && cand.owner.includes(artistName)) s += 50;
+    if (artistName && t.includes(artistName)) s += 20;
     if (/sped up|slowed|nightcore|8d audio|karaoke|instrumental/.test(t)) s -= 30;
     if (knownDuration && cand.durationSec) {
       const diff = Math.abs(cand.durationSec - knownDuration);
