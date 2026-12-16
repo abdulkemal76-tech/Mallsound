@@ -351,7 +351,7 @@ async function searchYouTubeCandidates(
     if (t.includes('official audio')) s += 30;
     if (cand.owner.includes('topic')) s += 30;
     if (t.includes('official music video') || t.includes('music video')) s -= 25;
-    if (/\blive\b/.test(t)) s -= 15;
+    if (/\blive\b|fancam|fan cam|konser|concert|panggung|stage/.test(t)) s -= 80;
     // Rekaman live sering menyamar di nama channel ("Live Konser ...")
     // dengan judul polos — timing vokalnya beda dari versi album.
     if (/\blive\b|konser|concert/.test(cand.owner)) s -= 20;
