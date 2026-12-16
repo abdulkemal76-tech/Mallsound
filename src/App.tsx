@@ -3594,6 +3594,7 @@ export function App() {
           >
           <YouTubeMusicPlayer
             label="A"
+            videoQuality={activePlayer === 'A' && stageMode === 'video' ? 'hd720' : 'small'}
             videoId={activePlayer === 'A' ? currentYtVideoId : standbyVideoId}
             candidateIds={activePlayer === 'A' ? currentYtCandidates : standbyCandidates}
             isPlaying={activePlayer === 'A' ? (isPlaying && ytActive) : ((isPlaying || !hasPlayedOnce) && ytActive)}
@@ -3679,6 +3680,7 @@ export function App() {
           >
           <YouTubeMusicPlayer
             label="B"
+            videoQuality={activePlayer === 'B' && stageMode === 'video' ? 'hd720' : 'small'}
             videoId={activePlayer === 'B' ? currentYtVideoId : standbyVideoId}
             candidateIds={activePlayer === 'B' ? currentYtCandidates : standbyCandidates}
             isPlaying={activePlayer === 'B' ? (isPlaying && ytActive) : ((isPlaying || !hasPlayedOnce) && ytActive)}
