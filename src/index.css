@@ -706,3 +706,165 @@ html.light .bg-black,
 [data-theme="cartoon"] .fixed.inset-0 {
   background: linear-gradient(170deg, #fff7ed, #ffe4f1 52%, #e0f2fe) !important;
 }
+
+/* ===== Audit tema pemutar: perbaikan kontras & kotak putih =====
+   Pemutar layar penuh = .fixed.inset-0.bg-neutral-950.
+   Selector .fixed.inset-0 yang lama ikut mengenai modal lain dan
+   tombol penutup menu, jadi latarnya dikembalikan di sini. */
+
+/* Modal lain: latar peredup, bukan gradasi tema pemutar */
+.fixed.inset-0:not(.bg-neutral-950) {
+  background: rgba(0, 0, 0, 0.65) !important;
+}
+/* Tombol penutup menu di dalam pemutar: transparan */
+.fixed.inset-0.cursor-default {
+  background: transparent !important;
+}
+
+/* Panel lirik & antrean mengikuti tema (sebelumnya antrean tetap
+   hitam di tema cerah sehingga judul lagu gelap hilang) */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950,
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950\/98,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950\/98 {
+  background: linear-gradient(180deg, #ffffff, #eef2f7) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950\/98 {
+  background: linear-gradient(170deg, #fff7ed, #ffe4f1 52%, #e0f2fe) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950,
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950\/98 {
+  background: radial-gradient(ellipse at 50% -10%, rgba(255,215,120,0.4), transparent 55%),
+    linear-gradient(180deg, #3a280e, #1a1206) !important;
+  border: none !important;
+}
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950,
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.bg-neutral-950\/98 {
+  background: repeating-linear-gradient(0deg, rgba(74,222,128,0.06) 0 1px, transparent 1px 4px), #050805 !important;
+  border: none !important;
+}
+/* Blur sampul & lapisan gelap di panel lirik/antrean tema cerah */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img,
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .bg-black\/45,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .bg-black\/45,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 {
+  display: none !important;
+}
+
+/* Tombol ikon polos (atas, bawah kiri/kanan, lirik, artis):
+   tanpa kotak putih/bingkai/bayangan bawaan tema */
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 button,
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 button,
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 button {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* Acak & ulangi (nonaktif): tetap berkotak sesuai tema */
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 button[class*="bg-white/5"] {
+  background-color: #ffe4f1 !important;
+  border: 3px solid #f9a8d4 !important;
+  box-shadow: 0 4px 0 rgba(244,114,182,0.4) !important;
+  color: #be185d !important;
+}
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 button[class*="bg-white/5"] {
+  background-color: rgba(212,175,55,0.16) !important;
+  border: 1px solid rgba(212,175,55,0.55) !important;
+  color: #ffe9a8 !important;
+}
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 button[class*="bg-white/5"] {
+  background-color: #0b140b !important;
+  border: 2px solid rgba(74,222,128,0.6) !important;
+  box-shadow: 4px 4px 0 rgba(34,197,94,0.55) !important;
+  color: #86efac !important;
+}
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 button[class*="bg-white/5"],
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 button[class*="bg-white/5"] {
+  background-color: rgba(15,23,42,0.07) !important;
+  color: #0f172a !important;
+}
+
+/* Tombol play besar per tema */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-20,
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-16,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-20,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-16 {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(15,23,42,0.35) !important;
+}
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-20,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-16 {
+  background: #ec4899 !important;
+  border: 3px solid #f9a8d4 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 0 rgba(190,24,93,0.45) !important;
+}
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-20,
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-16 {
+  background: linear-gradient(180deg, #ffe9a8, #d4af37) !important;
+  border: 1px solid rgba(255,233,168,0.8) !important;
+  color: #241806 !important;
+  box-shadow: 0 12px 30px rgba(212,175,55,0.45) !important;
+}
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-20,
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 button.bg-white.w-16 {
+  background: #22c55e !important;
+  border: 3px solid #14532d !important;
+  color: #052e16 !important;
+  box-shadow: 5px 5px 0 rgba(34,197,94,0.55) !important;
+}
+
+/* Isi ikon skip/play mengikuti tema (kelas fill bawaan) */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .fill-white,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .fill-white { fill: #0f172a !important; }
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .fill-white { fill: #be185d !important; }
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 .fill-white { fill: #ffe9a8 !important; }
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 .fill-white { fill: #4ade80 !important; }
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .fill-neutral-950,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .fill-neutral-950,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .fill-neutral-950 { fill: #ffffff !important; }
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 .fill-neutral-950 { fill: #241806 !important; }
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 .fill-neutral-950 { fill: #052e16 !important; }
+
+/* Lencana jumlah antrean & tombol aktif bg-white di menu pemutar */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 span.bg-white,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 span.bg-white,
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 button.bg-white:not(.w-20):not(.w-16),
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 button.bg-white:not(.w-20):not(.w-16) {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 span.bg-white,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 button.bg-white:not(.w-20):not(.w-16) {
+  background: #ec4899 !important;
+  color: #ffffff !important;
+}
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 span.bg-white,
+[data-theme="gold"] .fixed.inset-0.bg-neutral-950 button.bg-white:not(.w-20):not(.w-16) {
+  background: linear-gradient(180deg, #ffe9a8, #d4af37) !important;
+  color: #241806 !important;
+}
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 span.bg-white,
+[data-theme="pixel"] .fixed.inset-0.bg-neutral-950 button.bg-white:not(.w-20):not(.w-16) {
+  background: #22c55e !important;
+  color: #052e16 !important;
+}
+
+/* Garis waktu tema cerah: jalur & pegangan kelihatan */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 input[type="range"],
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 input[type="range"] {
+  background-color: rgba(15,23,42,0.22) !important;
+  accent-color: #0f172a !important;
+}
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 input[type="range"] {
+  background-color: rgba(190,24,93,0.25) !important;
+  accent-color: #ec4899 !important;
+}
