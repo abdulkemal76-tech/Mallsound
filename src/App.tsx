@@ -187,6 +187,24 @@ export function App() {
         photoURL: profileOverride.photoURL || user.photoURL,
       }
     : null;
+  // Profil publik dibuat otomatis begitu masuk, supaya halaman profil
+  // tidak kosong walau belum pernah membuka Pengaturan.
+  useEffect(() => {
+    if (!user) return;
+    setDoc(
+      doc(db, 'publicProfiles', user.uid),
+      {
+        displayName:
+          profileOverride.displayName || user.displayName || user.email || 'Pengguna MallSound',
+        email: user.email || '',
+        photoURL: profileOverride.photoURL || user.photoURL || '',
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    ).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
+
   const handleUpdateProfile = async (displayName: string, photoURL: string) => {
     const override = { displayName, photoURL };
     setProfileOverride(override);
@@ -2912,34 +2930,6 @@ export function App() {
         />
 
         {/* Main Page Body (Scrollable container with bottom padding for mini player & nav) */}
-        {/* Avatar profil kiri atas (mobile) — hanya kalau sudah masuk. */}
-        {effectiveUser && !selectedUserProfile && (
-          <div className="md:hidden px-4 pt-3">
-            <button
-              type="button"
-              onClick={() => setSelectedUserProfile(effectiveUser.uid)}
-              className="flex items-center gap-2.5 cursor-pointer"
-              title="Profil kamu"
-            >
-              <span className="w-10 h-10 rounded-full overflow-hidden bg-neutral-800 border border-white/20 flex items-center justify-center text-sm font-bold text-white shrink-0">
-                {effectiveUser.photoURL ? (
-                  <img src={effectiveUser.photoURL} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  (effectiveUser.displayName || effectiveUser.email || '?')
-                    .trim()
-                    .charAt(0)
-                    .toUpperCase()
-                )}
-              </span>
-              <span className="text-left min-w-0">
-                <span className="block text-sm font-bold text-white truncate max-w-[180px]">
-                  {effectiveUser.displayName || effectiveUser.email}
-                </span>
-                <span className="block text-[11px] text-white/45">Lihat profil</span>
-              </span>
-            </button>
-          </div>
-        )}
         <main className="flex-1 pb-36 md:pb-24">
         {/* v90 — halaman artis menggantikan cabang tab (activeTab tidak diubah,
             supaya bottom nav / sidebar tetap menunjuk tab yang benar). */}
@@ -2994,6 +2984,12 @@ export function App() {
             onStartRadio={handleStartRadio}
             onOpenArtist={(name) => setSelectedArtist(name)}
             userPlaylists={userPlaylists}
+            profileUser={effectiveUser}
+            onOpenOwnProfile={
+              effectiveUser
+                ? () => setSelectedUserProfile(effectiveUser.uid)
+                : undefined
+            }
           />
         )}
 
