@@ -2944,6 +2944,17 @@ export function App() {
               setSelectedUserProfile(null);
               setActiveTab('profile');
             }}
+            playlists={userPlaylists}
+            allTracks={allKnownTracks}
+            onOpenPlaylist={(plId) => {
+              setSelectedUserProfile(null);
+              setActivePlaylistId(plId);
+              setActiveTab('library');
+            }}
+            onOpenArtist={(name) => {
+              setSelectedUserProfile(null);
+              setSelectedArtist(name);
+            }}
           />
         ) : selectedArtist ? (
           <Suspense fallback={<TabLoading />}>
