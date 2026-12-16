@@ -68,6 +68,7 @@ interface YouTubeMusicPlayerProps {
   onFallbackToPreview?: () => void;
   label?: string;
   onStateChange?: (state: number) => void;
+  videoQuality?: string;
 }
 
 export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
@@ -83,6 +84,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   onFallbackToPreview,
   label = '',
   onStateChange,
+  videoQuality = 'small',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
@@ -94,6 +96,11 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   const isPlayingPropRef = useRef<boolean>(isPlaying);
   const isMutedPropRef = useRef<boolean>(isMuted);
   const volumePropRef = useRef<number>(volume);
+  const videoQualityRef = useRef<string>(videoQuality);
+  videoQualityRef.current = videoQuality;
+  useEffect(() => {
+    try { playerRef.current?.setPlaybackQuality?.(videoQuality); } catch {}
+  }, [videoQuality]);
 
   // === STALE CLOSURE FIX ===
   // The YouTube player's onStateChange is a closure created once at player init.
@@ -271,7 +278,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
             } catch {
               // ignore
             }
-            try { e.target.setPlaybackQuality?.('small'); } catch {}
+            try { e.target.setPlaybackQuality?.(videoQualityRef.current); } catch {}
             e.target.setVolume(Math.round(volume * 100));
             if (isMuted) {
               e.target.mute();
@@ -311,7 +318,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
               }
             } else if (e.data === 1) {
               // State 1 = PLAYING
-              try { e.target.setPlaybackQuality?.('small'); } catch {}
+              try { e.target.setPlaybackQuality?.(videoQualityRef.current); } catch {}
               onPlayingChangeRef.current(true);
               // v70 — JANGAN pakai isMuted/volume dari closure: callback ini
               // dibuat sekali saat player di-init, jadi nilainya STALE
