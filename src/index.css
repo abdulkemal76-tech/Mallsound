@@ -935,3 +935,38 @@ html.light .bg-black,
   background: linear-gradient(160deg, rgba(40,8,8,0.72), rgba(12,4,4,0.78)) !important;
   backdrop-filter: blur(6px);
 }
+
+/* ===== THE BATMAN TOTAL ===== */
+[data-theme="batman"] {
+  --font-display: 'Oswald', 'Bricolage Grotesque', sans-serif;
+  --font-sans: 'Oswald', 'Plus Jakarta Sans', sans-serif;
+}
+[data-theme="batman"] body {
+  background-image:
+    repeating-linear-gradient(105deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 90px),
+    radial-gradient(ellipse at 50% -8%, rgba(220,38,38,0.5), transparent 52%),
+    linear-gradient(180deg, rgba(5,2,2,0.62), rgba(5,2,2,0.86)),
+    url('/batman-bg.jpg') !important;
+}
+[data-theme="batman"] h1, [data-theme="batman"] h2, [data-theme="batman"] h3,
+[data-theme="batman"] .font-display {
+  font-family: 'Oswald', sans-serif !important;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+[data-theme="batman"] .rounded-3xl, [data-theme="batman"] .rounded-2xl,
+[data-theme="batman"] .rounded-xl {
+  border-radius: 4px !important;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+[data-theme="batman"] .rounded-full { border-radius: 999px !important; }
+[data-theme="batman"] nav, [data-theme="batman"] footer {
+  background: linear-gradient(180deg, rgba(20,4,4,0.92), #050202) !important;
+  border-top: 2px solid rgba(220,38,38,0.65) !important;
+}
+[data-theme="batman"] .fixed.inset-0.bg-neutral-950 {
+  background:
+    radial-gradient(ellipse at 50% -6%, rgba(220,38,38,0.55), transparent 55%),
+    linear-gradient(180deg, rgba(5,2,2,0.78), rgba(5,2,2,0.94)),
+    url('/batman-bg.jpg') center/cover !important;
+}
