@@ -43,3 +43,19 @@ export function toggleFollowArtist(artist: string): boolean {
   );
   return !exists;
 }
+
+export function setFollowedArtists(names: string[]): void {
+  const clean = Array.from(
+    new Map(
+      names
+        .filter((n) => typeof n === 'string' && n.trim())
+        .map((n) => [n.trim().toLowerCase(), n.trim()])
+    ).values()
+  );
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+  } catch {}
+  window.dispatchEvent(
+    new CustomEvent(FOLLOWED_ARTISTS_EVENT, { detail: clean })
+  );
+}
