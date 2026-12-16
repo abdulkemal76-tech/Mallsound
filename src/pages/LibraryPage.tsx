@@ -792,10 +792,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
           {selectedFolder.id === 'offline' && (
             <label className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-500 text-black text-sm font-bold cursor-pointer shrink-0">
-              <Upload className="w-4 h-4" /> Upload File MP3
+              <Upload className="w-4 h-4" /> Upload File Musik
               <input
                 type="file"
-                accept="audio/*,.mp3,.m4a,.ogg,.wav"
+                accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac"
                 multiple
                 className="hidden"
                 onChange={async (e) => {
@@ -1063,10 +1063,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 onClick={(e) => e.stopPropagation()}
                 className="mt-3 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold cursor-pointer"
               >
-                <Upload className="w-4 h-4" /> Upload MP3 Offline
+                <Upload className="w-4 h-4" /> Upload Musik Offline
                 <input
                   type="file"
-                  accept="audio/*,.mp3,.m4a,.ogg,.wav"
+                  accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac"
                   multiple
                   className="hidden"
                   onChange={async (e) => {
