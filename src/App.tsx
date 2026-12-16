@@ -18,6 +18,7 @@ import {
   query,
   where,
   serverTimestamp,
+  getDoc,
 } from 'firebase/firestore';
 import {
   auth,
@@ -56,6 +57,11 @@ import {
 import { YouTubeMusicPlayer } from './components/YouTubeMusicPlayer';
 import { DebugPanel } from './components/DebugPanel';
 import { UserProfile } from './components/UserProfile';
+import {
+  FOLLOWED_ARTISTS_EVENT,
+  getFollowedArtists,
+  setFollowedArtists,
+} from './services/followedArtists';
 import { dbg } from './services/debugLog';
 // Player adapter layer (v52): MusicPlayer interface + YouTube/Audius
 // adapters + PlayerManager (queue advance + background defer rule).
@@ -211,6 +217,51 @@ export function App() {
       { merge: true }
     ).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
+
+  // Artis yang diikuti tersimpan di akun (awan), bukan cuma di HP ini:
+  // gabungkan daftar lokal + awan saat masuk, lalu setiap perubahan
+  // diunggah. Jadi buka di APK/browser lain tetap sama.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'publicProfiles', user.uid));
+        const cloud: string[] = Array.isArray(snap.data()?.followedArtists)
+          ? snap.data()!.followedArtists
+          : [];
+        const merged = Array.from(
+          new Map(
+            [...cloud, ...getFollowedArtists()].map((n) => [
+              n.trim().toLowerCase(),
+              n.trim(),
+            ])
+          ).values()
+        );
+        if (!cancelled && merged.length > 0) {
+          setFollowedArtists(merged);
+          await setDoc(
+            doc(db, 'publicProfiles', user.uid),
+            { followedArtists: merged, updatedAt: serverTimestamp() },
+            { merge: true }
+          );
+        }
+      } catch {}
+    })();
+    const onChange = (e: Event) => {
+      const list = (e as CustomEvent<string[]>).detail || getFollowedArtists();
+      setDoc(
+        doc(db, 'publicProfiles', user.uid),
+        { followedArtists: list, updatedAt: serverTimestamp() },
+        { merge: true }
+      ).catch(() => {});
+    };
+    window.addEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(FOLLOWED_ARTISTS_EVENT, onChange);
+    };
   }, [user?.uid]);
 
   const handleUpdateProfile = async (displayName: string, photoURL: string) => {
