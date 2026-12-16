@@ -868,3 +868,55 @@ html.light .bg-black,
   background-color: rgba(190,24,93,0.25) !important;
   accent-color: #ec4899 !important;
 }
+
+/* ===== TEMA EKSKLUSIF: THE BATMAN ===== */
+[data-theme="batman"] {
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+}
+[data-theme="batman"] body {
+  background-color: #0a0505;
+  background-image:
+    linear-gradient(180deg, rgba(10,5,5,0.82), rgba(10,5,5,0.94)),
+    url('/batman-bg.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  color: #fef2f2;
+}
+[data-theme="batman"] h1, [data-theme="batman"] h2, [data-theme="batman"] h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffffff !important;
+  text-shadow: 0 0 18px rgba(220,38,38,0.65), 2px 2px 0 rgba(0,0,0,0.8);
+}
+[data-theme="batman"] .bg-neutral-950, [data-theme="batman"] .bg-neutral-900,
+[data-theme="batman"] .bg-zinc-950, [data-theme="batman"] .bg-black {
+  background: linear-gradient(160deg, rgba(40,8,8,0.92), rgba(12,4,4,0.94)) !important;
+  box-shadow: inset 0 0 0 1px rgba(220,38,38,0.4), 0 16px 36px rgba(0,0,0,0.7);
+}
+[data-theme="batman"] [class*="bg-white/"] {
+  background-color: rgba(220,38,38,0.14) !important;
+  color: #fef2f2 !important;
+}
+[data-theme="batman"] [class*="text-white/"] { color: rgba(254,226,226,0.75) !important; }
+[data-theme="batman"] .text-white { color: #ffffff !important; }
+[data-theme="batman"] [class*="border-white/"] { border-color: rgba(220,38,38,0.45) !important; }
+[data-theme="batman"] button {
+  border: 1px solid rgba(220,38,38,0.4);
+  transition: all 0.2s ease;
+}
+[data-theme="batman"] button:active { transform: scale(0.96); }
+[data-theme="batman"] .bg-white {
+  background: linear-gradient(180deg, #ef4444, #991b1b) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(220,38,38,0.55);
+}
+[data-theme="batman"] img {
+  outline: 1px solid rgba(220,38,38,0.4);
+  outline-offset: -1px;
+}
+[data-theme="batman"] input[type="range"] { accent-color: #dc2626; }
+[data-theme="batman"] .fixed.inset-0.bg-neutral-950 {
+  background: linear-gradient(180deg, rgba(30,5,5,0.96), #050202) !important;
+}
+[data-theme="batman"] .fixed.inset-0 button { color: #fecaca !important; }
