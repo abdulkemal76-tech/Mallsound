@@ -69,6 +69,11 @@ interface CollabPlaylist {
   tracks: Track[];
 }
 
+// Firestore menolak field undefined; lagu dari katalog sering punya
+// field opsional kosong, jadi bersihkan dulu sebelum disimpan.
+const cleanTrack = (track: Track): Track =>
+  JSON.parse(JSON.stringify(track)) as Track;
+
 interface ListenSession {
   id: string;
   hostId: string;
@@ -226,7 +231,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
     if (!session || !user || session.hostId !== user.uid) return;
     const timer = window.setInterval(() => {
       updateDoc(doc(db, 'listenSessions', session.id), {
-        track: currentTrack,
+        track: cleanTrack(currentTrack),
         positionSec: Math.floor(currentTimeSec),
         playing: isPlaying,
         updatedAt: Date.now(),
@@ -321,7 +326,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
     }
     try {
       await updateDoc(doc(db, 'collabPlaylists', pl.id), {
-        tracks: [...(pl.tracks || []), currentTrack].slice(0, 100),
+        tracks: [...(pl.tracks || []), cleanTrack(currentTrack)].slice(0, 100),
       });
       onShowToast(`"${currentTrack.title}" ditambahkan ke ${pl.title}`);
     } catch {
@@ -338,7 +343,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
         id,
         hostId: user.uid,
         hostName: user.displayName || user.email || 'Pengguna',
-        track: currentTrack,
+        track: cleanTrack(currentTrack),
         positionSec: Math.floor(currentTimeSec),
         playing: isPlaying,
         updatedAt: Date.now(),
@@ -350,7 +355,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
         'Link dengarkan bareng'
       );
     } catch {
-      onShowToast('Gagal memulai sesi. Pastikan sudah login.');
+      onShowToast('Gagal memulai sesi. Coba lagi sebentar lagi.');
     } finally {
       setBusy('');
     }
