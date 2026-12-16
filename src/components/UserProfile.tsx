@@ -6,6 +6,7 @@ import {
   MessageCircle,
   Play,
   Send,
+  Share2,
   UserPlus,
 } from 'lucide-react';
 import {
@@ -42,6 +43,8 @@ export interface UserProfileProps {
   allTracks?: Track[];
   onOpenPlaylist?: (playlistId: string) => void;
   onOpenArtist?: (artistName: string) => void;
+  recentlyPlayed?: Track[];
+  favoriteCount?: number;
 }
 
 interface ProfileData {
@@ -79,6 +82,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   allTracks,
   onOpenPlaylist,
   onOpenArtist,
+  recentlyPlayed,
+  favoriteCount,
 }) => {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -302,13 +307,35 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               </div>
               <div className="flex items-center gap-2.5 mt-6 flex-wrap">
                 {isOwn ? (
-                  <button
-                    type="button"
-                    onClick={onEditProfile}
-                    className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-black cursor-pointer"
-                  >
-                    Edit Profil
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={onEditProfile}
+                      className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-black cursor-pointer"
+                    >
+                      Edit Profil
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const url = `${window.location.origin}/?user=${profileUid}`;
+                        try {
+                          if (navigator.share) {
+                            await navigator.share({
+                              title: `Profil ${profile.displayName} di MallSound`,
+                              url,
+                            });
+                          } else {
+                            await navigator.clipboard.writeText(url);
+                            onShowToast('Link profil disalin, bagikan ke temanmu');
+                          }
+                        } catch {}
+                      }}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-white/40 text-white text-xs font-bold cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" /> Bagikan Profil
+                    </button>
+                  </>
                 ) : (
                   <>
                     <button
@@ -345,6 +372,72 @@ export const UserProfile: React.FC<UserProfileProps> = ({
       </div>
 
       <div className="px-4 sm:px-6 max-w-3xl mx-auto space-y-6 mt-2">
+        {profile && (
+          <section className="grid grid-cols-4 gap-2">
+            {[
+              {
+                label: 'Pengikut',
+                value: (profile.followerIds || []).length,
+              },
+              {
+                label: 'Mengikuti',
+                value:
+                  (profile.followingIds || []).length +
+                  (isOwn ? followedArtists.length : 0),
+              },
+              {
+                label: 'Playlist',
+                value: isOwn && playlists ? playlists.length : 0,
+              },
+              {
+                label: 'Favorit',
+                value: isOwn ? favoriteCount || 0 : 0,
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-2xl bg-white/[0.04] border border-white/10 py-3 text-center"
+              >
+                <p className="text-lg font-black text-white">{stat.value}</p>
+                <p className="text-[11px] text-white/50">{stat.label}</p>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {isOwn && recentlyPlayed && recentlyPlayed.length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold text-white mb-3">
+              Terakhir Didengar
+            </h2>
+            <div className="divide-y divide-white/5">
+              {recentlyPlayed.slice(0, 5).map((track) => (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => onSelectTrack(track, recentlyPlayed)}
+                  className="w-full flex items-center gap-3 py-2.5 text-left cursor-pointer hover:bg-white/[0.04] rounded-xl px-2"
+                >
+                  <img
+                    src={track.coverUrl}
+                    alt=""
+                    className="w-11 h-11 rounded-lg object-cover shrink-0"
+                    loading="lazy"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-white truncate">
+                      {track.title}
+                    </span>
+                    <span className="block text-xs text-white/50 truncate">
+                      {track.artist}
+                    </span>
+                  </span>
+                  <Play className="w-4 h-4 text-white/60 shrink-0" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
         {isOwn && playlists && playlists.length > 0 && (
           <section>
             <h2 className="text-lg font-bold text-white mb-3">
