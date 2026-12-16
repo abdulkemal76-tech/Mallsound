@@ -93,15 +93,47 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     const unsub = onSnapshot(
       doc(db, 'publicProfiles', profileUid),
       (snap) => {
-        setProfile(
-          snap.exists() ? (snap.data() as ProfileData) : null
-        );
+        if (snap.exists()) {
+          setProfile(snap.data() as ProfileData);
+        } else if (currentUser && currentUser.uid === profileUid) {
+          // Profil sendiri belum ada di awan: tampilkan dari akun login
+          // dan buat dokumennya sekarang juga.
+          const own: ProfileData = {
+            displayName:
+              currentUser.displayName || currentUser.email || 'Pengguna MallSound',
+            email: currentUser.email || '',
+            photoURL: currentUser.photoURL || '',
+            followerIds: [],
+            followingIds: [],
+            nowPlaying: null,
+          };
+          setProfile(own);
+          setDoc(doc(db, 'publicProfiles', profileUid), own, {
+            merge: true,
+          }).catch(() => {});
+        } else {
+          setProfile(null);
+        }
         setLoading(false);
       },
-      () => setLoading(false)
+      () => {
+        if (currentUser && currentUser.uid === profileUid) {
+          setProfile({
+            displayName:
+              currentUser.displayName || currentUser.email || 'Pengguna MallSound',
+            email: currentUser.email || '',
+            photoURL: currentUser.photoURL || '',
+            followerIds: [],
+            followingIds: [],
+            nowPlaying: null,
+          });
+        }
+        setLoading(false);
+      }
     );
     return () => unsub();
-  }, [profileUid]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileUid, currentUser?.uid]);
 
   useEffect(() => {
     if (!chatOpen || !chatId) return;
