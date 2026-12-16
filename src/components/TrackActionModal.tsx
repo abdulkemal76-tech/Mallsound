@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
 import { resolveYouTubeVideoId } from '../services/musicApi';
+import { saveAudioBlob, sanitizeFileName } from '../offlineCache';
+import { resolveTrackUrl } from '../services/players/remoteAudioApi';
 import {
   downloadTrackOffline,
   isDownloadableOffline,
@@ -125,20 +127,43 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
   };
 
   const handleDownload = async () => {
-    if (!isDownloadableOffline(track)) {
-      onShowToast(
-        'Lagu katalog ini tidak bisa diunduh offline. Yang bisa: lagu Audius & lagu unggahan sendiri.'
-      );
-      return;
-    }
+    // Semua lagu boleh diunduh selama streamUrl-nya bisa didapat:
+    // file audio langsung yang sudah ada, atau hasil resolveTrackUrl
+    // dari backend sendiri. Tidak ada filter berdasarkan sumber.
     onShowToast(`Mengunduh "${track.title}" untuk offline…`);
     try {
-      await downloadTrackOffline(track);
+      let streamUrl =
+        track.audioUrl && track.audioUrl.startsWith('http')
+          ? track.audioUrl
+          : '';
+      if (!streamUrl) {
+        const resolved = await resolveTrackUrl(track);
+        streamUrl = resolved.streamUrl;
+      }
+      if (window.AndroidBridge?.downloadAudio) {
+        window.AndroidBridge.downloadAudio(
+          streamUrl,
+          sanitizeFileName(track.title)
+        );
+        onShowToast('Mengunduh ke penyimpanan HP...');
+        onClose();
+        return;
+      }
+      await saveAudioBlob(track.id, streamUrl, {
+        title: track.title,
+        artist: track.artist,
+        artwork: track.coverUrl || '',
+      });
+      if (isDownloadableOffline(track)) {
+        await downloadTrackOffline(track).catch(() => {});
+      }
       setDownloaded(true);
-      onShowToast(`✓ "${track.title}" tersimpan offline. Buka di Pengaturan > Unduhan Offline.`);
+      onShowToast('Tersimpan Offline');
       onClose();
     } catch {
-      onShowToast('Gagal mengunduh lagu ini. Coba lagi saat koneksi stabil.');
+      onShowToast(
+        'Lagu ini belum tersedia di server untuk diunduh. Coba lagi nanti.'
+      );
     }
   };
 
