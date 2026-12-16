@@ -2,6 +2,9 @@ package id.mallsound.app
 
 import android.Manifest
 import android.app.AlertDialog
+import android.app.DownloadManager
+import android.os.Environment
+import android.webkit.JavascriptInterface
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -97,6 +100,7 @@ class MainActivity : AppCompatActivity() {
 
         webView = BackgroundWebView(this)
         configureWebView(webView)
+        webView.addJavascriptInterface(AndroidBridge(this), "AndroidBridge")
         installAlwaysActiveScript(webView)
         installStateBridge(webView)
         setContentView(webView)
@@ -188,6 +192,32 @@ class MainActivity : AppCompatActivity() {
                 "window.__mallsoundNativeControl && window.__mallsoundNativeControl('$safe');",
                 null
             )
+        }
+    }
+
+    /** Jembatan Hybrid Offline Download untuk web di dalam APK. */
+    inner class AndroidBridge(private val context: Context) {
+        @JavascriptInterface
+        fun downloadAudio(url: String, fileName: String) {
+            val safeFileName = fileName
+                .replace(Regex("[\\/:*?\"<>|]"), "")
+                .trim()
+                .ifBlank { "MallSound" }
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(safeFileName)
+                .setDescription("Mengunduh lagu MallSound")
+                .setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                .setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_MUSIC,
+                    "/MallSound/" + safeFileName + ".mp3"
+                )
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(true)
+            val manager =
+                context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            manager.enqueue(request)
         }
     }
 
