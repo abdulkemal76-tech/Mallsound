@@ -237,9 +237,6 @@ const ArtistRadioCard: React.FC<{
           {artist.trim().charAt(0).toUpperCase()}
         </div>
       )}
-      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-[10px] font-black tracking-widest text-white">
-        RADIO
-      </span>
       <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center transition-transform group-hover:scale-110">
         <Play className="w-5 h-5 fill-current translate-x-0.5" />
       </span>
@@ -1315,7 +1312,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <ArtistRadioCard
             artist="Dongker"
             photoUrl={spotifySections.dongker.photo}
-            subtitle="Radio Dongker"
+            subtitle="Campuran lagu Dongker"
             onPlay={() => startArtistRadio('Dongker')}
           />
           {spotifySections.dongker.similar.map((name) => (
@@ -1323,7 +1320,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={name}
               artist={name}
               photoUrl={artistPhotoOf(catalog, name)}
-              subtitle={`Radio ${name}`}
+              subtitle={`Campuran lagu ${name}`}
               onPlay={() => startArtistRadio(name)}
             />
           ))}
@@ -1344,7 +1341,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <ArtistRadioCard
             artist="Tenxi"
             photoUrl={spotifySections.tenxi.photo}
-            subtitle="Radio Tenxi"
+            subtitle="Campuran lagu Tenxi"
             onPlay={() => startArtistRadio('Tenxi')}
           />
           {spotifySections.tenxi.similar.map((name) => (
@@ -1352,7 +1349,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={name}
               artist={name}
               photoUrl={artistPhotoOf(catalog, name)}
-              subtitle={`Radio ${name}`}
+              subtitle={`Campuran lagu ${name}`}
               onPlay={() => startArtistRadio(name)}
             />
           ))}
@@ -1378,7 +1375,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <ArtistRadioCard
             artist="Sheila On 7"
             photoUrl={spotifySections.sheila.photo}
-            subtitle="Radio Sheila On 7"
+            subtitle="Campuran lagu Sheila On 7"
             onPlay={() => startArtistRadio('Sheila On 7')}
           />
           {spotifySections.sheila.similar.map((name) => (
@@ -1386,7 +1383,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={name}
               artist={name}
               photoUrl={artistPhotoOf(catalog, name)}
-              subtitle={`Radio ${name}`}
+              subtitle={`Campuran lagu ${name}`}
               onPlay={() => startArtistRadio(name)}
             />
           ))}
@@ -1412,7 +1409,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <ArtistRadioCard
             artist="The Milo"
             photoUrl={spotifySections.milo.photo}
-            subtitle="Radio The Milo"
+            subtitle="Campuran lagu The Milo"
             onPlay={() => startArtistRadio('The Milo')}
           />
           {spotifySections.milo.similar.map((name) => (
@@ -1420,7 +1417,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={name}
               artist={name}
               photoUrl={artistPhotoOf(catalog, name)}
-              subtitle={`Radio ${name}`}
+              subtitle={`Campuran lagu ${name}`}
               onPlay={() => startArtistRadio(name)}
             />
           ))}
