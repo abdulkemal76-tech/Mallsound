@@ -8,7 +8,8 @@ export type ThemeMode =
   | 'sunset'
   | 'pixel'
   | 'cartoon'
-  | 'gold';
+  | 'gold'
+  | 'batman';
 
 export interface AppThemePreset {
   id: ThemeMode;
@@ -165,6 +166,20 @@ export const APP_THEME_PRESETS: AppThemePreset[] = [
     textSecondary: '#c9b37e',
     accentDefault: '#d4af37',
     previewGradient: 'from-yellow-950 via-amber-900 to-black',
+  },
+  {
+    id: 'batman',
+    name: 'The Batman',
+    category: 'Eksklusif',
+    description: 'Gotham merah-hitam epik: sinyal kelelawar, hujan malam, teks tajam',
+    isLight: false,
+    bgHex: '#0a0505',
+    surfaceHex: '#160808',
+    borderHex: 'rgba(220, 38, 38, 0.5)',
+    textPrimary: '#fef2f2',
+    textSecondary: '#fca5a5',
+    accentDefault: '#dc2626',
+    previewGradient: 'from-red-950 via-red-900 to-black',
   },
 ];
 
