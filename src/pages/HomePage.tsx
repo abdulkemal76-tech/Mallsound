@@ -813,7 +813,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const spotlightPhoto = artistPhotoOf(catalog, spotlight.artist);
 
   return (
-    <div className="min-h-full pb-36 px-4 sm:px-6 space-y-10 text-white animate-fade-in">
+    <div className="min-h-full pb-36 px-4 sm:px-6 pt-2 space-y-8 text-white animate-fade-in max-w-6xl mx-auto w-full">
       {/* =====================================================================
           1. SAPAAN + tombol ikon DJ / Panduan
       ===================================================================== */}
