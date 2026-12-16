@@ -627,3 +627,45 @@ html.light .bg-black,
   background: none !important;
   -webkit-text-fill-color: #ffffff;
 }
+
+/* Pemutar layar penuh menyesuaikan tema, tetap terbaca */
+[data-theme="light"] .fixed.inset-0, [data-theme="latte"] .fixed.inset-0 {
+  background: linear-gradient(180deg, #ffffff, #eef2f7) !important;
+}
+[data-theme="light"] .fixed.inset-0 h1, [data-theme="light"] .fixed.inset-0 h2,
+[data-theme="light"] .fixed.inset-0 h3, [data-theme="light"] .fixed.inset-0 p,
+[data-theme="light"] .fixed.inset-0 span,
+[data-theme="latte"] .fixed.inset-0 h1, [data-theme="latte"] .fixed.inset-0 h2,
+[data-theme="latte"] .fixed.inset-0 h3, [data-theme="latte"] .fixed.inset-0 p,
+[data-theme="latte"] .fixed.inset-0 span {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a;
+}
+[data-theme="cartoon"] .fixed.inset-0 {
+  background: linear-gradient(170deg, #fff3e2, #ffe4f1 55%, #e0f2fe) !important;
+}
+[data-theme="cartoon"] .fixed.inset-0 h1, [data-theme="cartoon"] .fixed.inset-0 h2,
+[data-theme="cartoon"] .fixed.inset-0 h3, [data-theme="cartoon"] .fixed.inset-0 p,
+[data-theme="cartoon"] .fixed.inset-0 span {
+  color: #831843 !important;
+  -webkit-text-fill-color: #831843;
+}
+[data-theme="gold"] .fixed.inset-0 {
+  background: radial-gradient(ellipse at 50% -10%, rgba(255,215,120,0.4), transparent 55%),
+    linear-gradient(180deg, #3a280e, #1a1206) !important;
+}
+[data-theme="gold"] .fixed.inset-0 h1, [data-theme="gold"] .fixed.inset-0 h2,
+[data-theme="gold"] .fixed.inset-0 h3, [data-theme="gold"] .fixed.inset-0 p,
+[data-theme="gold"] .fixed.inset-0 span {
+  color: #ffe9a8 !important;
+  -webkit-text-fill-color: #ffe9a8;
+}
+[data-theme="pixel"] .fixed.inset-0 {
+  background: repeating-linear-gradient(0deg, rgba(74,222,128,0.06) 0 1px, transparent 1px 4px), #050805 !important;
+}
+[data-theme="pixel"] .fixed.inset-0 h1, [data-theme="pixel"] .fixed.inset-0 h2,
+[data-theme="pixel"] .fixed.inset-0 h3, [data-theme="pixel"] .fixed.inset-0 p,
+[data-theme="pixel"] .fixed.inset-0 span {
+  color: #dcfce7 !important;
+  -webkit-text-fill-color: #dcfce7;
+}
