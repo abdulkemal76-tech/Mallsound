@@ -422,16 +422,16 @@ export const SocialHub: React.FC<SocialHubProps> = ({
           <Users className="w-5 h-5 text-sky-400" /> Sosial
         </h2>
         <p className="text-xs text-white/60 mt-1">
-          Ikuti pengguna, playlist bareng, dan dengarkan bareng sinkron.
+          Temukan teman, ikuti mereka, lalu chat dan dengarkan lagu bareng.
         </p>
       </div>
 
       {/* Bagikan yang sedang didengar */}
       <label className="flex items-center justify-between gap-3 cursor-pointer">
         <span className="text-sm text-white/85">
-          Bagikan lagu yang sedang kudengar
+          Tampilkan lagu yang sedang kuputar
           <span className="block text-xs text-white/45">
-            Pengikutmu bisa melihat lagu yang sedang kamu putar
+            Teman yang mengikutimu bisa lihat kamu lagi dengar apa
           </span>
         </span>
         <button
@@ -458,7 +458,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
 
       {/* Ikuti pengguna */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-white">Pengguna MallSound</h3>
+        <h3 className="text-sm font-bold text-white">Cari Teman</h3><p className="text-xs text-white/45">Ketuk nama teman buat lihat profilnya, ikuti, atau chat.</p>
         <input
           type="text"
           value={searchUser}
@@ -468,8 +468,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
         />
         {visibleProfiles.length === 0 ? (
           <p className="text-xs text-white/45">
-            Belum ada pengguna lain yang tampil. Ajak temanmu login dan
-            aktifkan bagikan lagu yang sedang didengar.
+            Belum ada teman lain di sini. Bagikan link profilmu ke teman, ajak mereka login di MallSound.
           </p>
         ) : (
           <div className="space-y-2">
@@ -521,7 +520,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
 
       {/* Playlist kolaboratif */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-white">Playlist Kolaboratif</h3>
+        <h3 className="text-sm font-bold text-white">Playlist Bareng Teman</h3><p className="text-xs text-white/45">Buat satu playlist, kirim linknya, temanmu bisa ikut nambah lagu.</p>
         <div className="flex gap-2">
           <input
             type="text"
@@ -610,7 +609,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Headphones className="w-4 h-4 text-emerald-400" /> Dengarkan Bareng
-        </h3>
+        </h3><p className="text-xs text-white/45">Putar lagu yang sama di waktu yang sama dengan teman, kayak radio berdua.</p>
         {session ? (
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3 flex items-center justify-between gap-3">
             <div className="min-w-0">

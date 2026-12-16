@@ -15,6 +15,7 @@ import {
   arrayUnion,
   collection,
   doc,
+  getDoc,
   limit,
   onSnapshot,
   orderBy,
@@ -91,6 +92,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [listView, setListView] = useState<'followers' | 'following' | null>(null);
+  const [listUsers, setListUsers] = useState<
+    { uid: string; displayName: string; photoURL: string }[]
+  >([]);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const isOwn = currentUser?.uid === profileUid;
   const isFollowing = Boolean(
@@ -169,6 +174,35 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, chatOpen]);
+
+  useEffect(() => {
+    if (!listView || !profile) return;
+    const ids =
+      listView === 'followers'
+        ? profile.followerIds || []
+        : profile.followingIds || [];
+    let cancelled = false;
+    Promise.all(
+      ids.slice(0, 50).map(async (uid) => {
+        try {
+          const snap = await getDoc(doc(db, 'publicProfiles', uid));
+          const data = snap.exists() ? (snap.data() as ProfileData) : null;
+          return {
+            uid,
+            displayName: data?.displayName || 'Pengguna MallSound',
+            photoURL: data?.photoURL || '',
+          };
+        } catch {
+          return { uid, displayName: 'Pengguna MallSound', photoURL: '' };
+        }
+      })
+    ).then((rows) => {
+      if (!cancelled) setListUsers(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [listView, profile]);
 
   const toggleFollow = async () => {
     if (!currentUser) {
@@ -394,14 +428,81 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 value: isOwn ? favoriteCount || 0 : 0,
               },
             ].map((stat) => (
-              <div
+              <button
                 key={stat.label}
-                className="rounded-2xl bg-white/[0.04] border border-white/10 py-3 text-center"
+                type="button"
+                onClick={() => {
+                  if (stat.label === 'Pengikut') {
+                    setListView(listView === 'followers' ? null : 'followers');
+                  } else if (stat.label === 'Mengikuti') {
+                    setListView(listView === 'following' ? null : 'following');
+                  }
+                }}
+                className={`rounded-2xl bg-white/[0.04] border py-3 text-center ${
+                  (stat.label === 'Pengikut' && listView === 'followers') ||
+                  (stat.label === 'Mengikuti' && listView === 'following')
+                    ? 'border-emerald-400'
+                    : 'border-white/10'
+                } ${
+                  stat.label === 'Pengikut' || stat.label === 'Mengikuti'
+                    ? 'cursor-pointer hover:bg-white/[0.08]'
+                    : 'cursor-default'
+                }`}
               >
                 <p className="text-lg font-black text-white">{stat.value}</p>
                 <p className="text-[11px] text-white/50">{stat.label}</p>
-              </div>
+              </button>
             ))}
+          </section>
+        )}
+
+        {listView && profile && (
+          <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
+            <h2 className="text-base font-bold text-white mb-3">
+              {listView === 'followers' ? 'Pengikut' : 'Mengikuti'}
+            </h2>
+            {listView === 'following' && isOwn && followedArtists.length > 0 && (
+              <div className="mb-4">
+                <p className="text-xs font-bold text-white/50 mb-2">ARTIS</p>
+                <div className="flex flex-wrap gap-2">
+                  {followedArtists.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => onOpenArtist?.(name)}
+                      className="px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/10 text-sm font-semibold text-white cursor-pointer"
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="text-xs font-bold text-white/50 mb-2">PENGGUNA</p>
+            {listUsers.length === 0 ? (
+              <p className="text-sm text-white/50">
+                {listView === 'followers'
+                  ? 'Belum ada pengikut. Bagikan link profilmu ke teman.'
+                  : 'Belum mengikuti pengguna lain. Cari teman di Pengaturan > Sosial.'}
+              </p>
+            ) : (
+              <div className="divide-y divide-white/5">
+                {listUsers.map((u) => (
+                  <div key={u.uid} className="flex items-center gap-3 py-2.5">
+                    <span className="w-10 h-10 rounded-full overflow-hidden bg-neutral-800 border border-white/15 flex items-center justify-center text-sm font-bold text-white shrink-0">
+                      {u.photoURL ? (
+                        <img src={u.photoURL} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        u.displayName.trim().charAt(0).toUpperCase()
+                      )}
+                    </span>
+                    <span className="text-sm font-semibold text-white truncate">
+                      {u.displayName}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
