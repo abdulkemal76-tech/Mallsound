@@ -53,6 +53,7 @@ interface ProfileData {
   email: string;
   photoURL: string;
   followerIds?: string[];
+  followedArtists?: string[];
   followingIds?: string[];
   nowPlaying?: {
     title: string;
@@ -269,7 +270,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     }
   };
 
-  const followedArtists = isOwn ? getFollowedArtists() : [];
+  const followedArtists = isOwn
+    ? Array.from(
+        new Map(
+          [...(profile?.followedArtists || []), ...getFollowedArtists()].map(
+            (n) => [n.trim().toLowerCase(), n.trim()]
+          )
+        ).values()
+      )
+    : profile?.followedArtists || [];
   const np = profile?.nowPlaying;
   const npFresh = np && Date.now() - np.updatedAt < 10 * 60 * 1000;
 
