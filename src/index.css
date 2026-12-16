@@ -669,3 +669,13 @@ html.light .bg-black,
   color: #dcfce7 !important;
   -webkit-text-fill-color: #dcfce7;
 }
+
+/* Sapu bersih teks putih transparan di tema cerah */
+[data-theme="light"] [class*="text-white/"], [data-theme="latte"] [class*="text-white/"],
+[data-theme="cartoon"] [class*="text-white/"] {
+  color: rgba(15,23,42,0.65) !important;
+}
+[data-theme="cartoon"] [class*="text-white/"] { color: rgba(131,24,67,0.7) !important; }
+[data-theme="light"] [class*="bg-white/"], [data-theme="latte"] [class*="bg-white/"] {
+  background-color: rgba(15,23,42,0.06) !important;
+}
