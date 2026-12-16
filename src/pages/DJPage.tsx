@@ -645,10 +645,10 @@ const NeonDJCanvasStage: React.FC<{
       ctx.fillStyle = '#070112';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(-72, -85);
-      ctx.quadraticCurveTo(-92, -35, leftHandX - 8, leftHandY);
-      ctx.lineTo(leftHandX + 12, leftHandY + 4);
-      ctx.quadraticCurveTo(-58, -42, -50, -84);
+      ctx.moveTo(-110, -85);
+      ctx.quadraticCurveTo(-128, -35, leftHandX - 10, leftHandY);
+      ctx.lineTo(leftHandX + 14, leftHandY + 4);
+      ctx.quadraticCurveTo(-86, -42, -75, -84);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -658,10 +658,10 @@ const NeonDJCanvasStage: React.FC<{
       const rightHandY = -14 + (activePlaying ? Math.sin(timeSec * Math.PI * 4) * 8 : 0);
 
       ctx.beginPath();
-      ctx.moveTo(72, -85);
-      ctx.quadraticCurveTo(92, -35, rightHandX + 8, rightHandY);
-      ctx.lineTo(rightHandX - 12, rightHandY + 4);
-      ctx.quadraticCurveTo(58, -42, 50, -84);
+      ctx.moveTo(110, -85);
+      ctx.quadraticCurveTo(128, -35, rightHandX + 10, rightHandY);
+      ctx.lineTo(rightHandX - 14, rightHandY + 4);
+      ctx.quadraticCurveTo(86, -42, 75, -84);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
