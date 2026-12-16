@@ -679,3 +679,22 @@ html.light .bg-black,
 [data-theme="light"] [class*="bg-white/"], [data-theme="latte"] [class*="bg-white/"] {
   background-color: rgba(15,23,42,0.06) !important;
 }
+
+/* Pemutar full: lapisan gradasi gelap bawaan disembunyikan di tema cerah */
+[data-theme="light"] .fixed.inset-0 .bg-gradient-to-b,
+[data-theme="latte"] .fixed.inset-0 .bg-gradient-to-b,
+[data-theme="cartoon"] .fixed.inset-0 .bg-gradient-to-b {
+  display: none !important;
+}
+[data-theme="gold"] .fixed.inset-0 .bg-gradient-to-b,
+[data-theme="pixel"] .fixed.inset-0 .bg-gradient-to-b {
+  opacity: 0.35;
+}
+/* Ikon tombol pemutar selalu kelihatan */
+.fixed.inset-0 button svg { color: inherit; }
+[data-theme="light"] .fixed.inset-0 button, [data-theme="latte"] .fixed.inset-0 button {
+  color: #0f172a !important;
+}
+[data-theme="cartoon"] .fixed.inset-0 button { color: #be185d !important; }
+[data-theme="gold"] .fixed.inset-0 button { color: #ffe9a8 !important; }
+[data-theme="pixel"] .fixed.inset-0 button { color: #86efac !important; }
