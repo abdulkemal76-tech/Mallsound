@@ -1105,6 +1105,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                 {queueTracks.map((trk, idx) => (
                   <div
                     key={`${trk.id}-${idx}`}
+                    data-queue-idx={idx}
                     draggable={Boolean(onReorderQueue)}
                     onDragStart={() => setDragQueueIndex(idx)}
                     onDragOver={(e) => e.preventDefault()}
@@ -1120,7 +1121,21 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                         : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.06] hover:border-white/15'
                     }`}
                   >
-                    <span className="text-white/30 shrink-0 cursor-grab active:cursor-grabbing" title="Geser untuk mengubah urutan">
+                    <span
+                      className="text-white/30 shrink-0 cursor-grab active:cursor-grabbing touch-none p-1"
+                      title="Seret untuk mengubah urutan"
+                      onTouchStart={() => setDragQueueIndex(idx)}
+                      onTouchMove={(e) => {
+                        const t = e.touches[0];
+                        const el = document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-queue-idx]');
+                        const over = el ? Number(el.getAttribute('data-queue-idx')) : null;
+                        if (over !== null && dragQueueIndex !== null && over !== dragQueueIndex) {
+                          moveQueueTrack(dragQueueIndex, over);
+                          setDragQueueIndex(over);
+                        }
+                      }}
+                      onTouchEnd={() => setDragQueueIndex(null)}
+                    >
                       <GripVertical className="w-4 h-4" />
                     </span>
                     <button
