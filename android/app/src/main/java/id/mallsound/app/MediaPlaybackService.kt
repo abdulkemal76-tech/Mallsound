@@ -127,11 +127,25 @@ class MediaPlaybackService : Service() {
         if (artworkChanged) fetchArtwork(artworkUrl)
     }
 
+    /** Naikkan resolusi cover supaya notifikasi tidak blur. */
+    private fun highResArtwork(url: String): String {
+        var result = url
+        // iTunes: .../100x100bb.jpg -> 600x600bb
+        result = result.replace(Regex("\\d+x\\d+bb"), "600x600bb")
+        // YouTube thumbnail kecil -> besar
+        result = result
+            .replace("/default.jpg", "/hqdefault.jpg")
+            .replace("/mqdefault.jpg", "/hqdefault.jpg")
+            .replace("=w120-h120", "=w600-h600")
+            .replace("=s120", "=s600")
+        return result
+    }
+
     /** Unduh cover lagu untuk ikon besar notifikasi + lock screen. */
     private fun fetchArtwork(url: String) {
         Thread {
             try {
-                val connection = java.net.URL(url).openConnection()
+                val connection = java.net.URL(highResArtwork(url)).openConnection()
                         as java.net.HttpURLConnection
                 connection.connectTimeout = 8000
                 connection.readTimeout = 8000
