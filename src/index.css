@@ -442,3 +442,78 @@ html.light .bg-black,
   transition: all 0.35s ease;
 }
 [data-theme="gold"] input[type="range"] { accent-color: #d4af37; }
+
+/* ===== Perbaikan tema eksklusif v2 ===== */
+/* Pixel: font disesuaikan, tidak kegedean */
+[data-theme="pixel"] body { font-size: 9px; line-height: 1.7; }
+[data-theme="pixel"] h1 { font-size: 17px !important; line-height: 1.5 !important; }
+[data-theme="pixel"] h2 { font-size: 13px !important; line-height: 1.6 !important; }
+[data-theme="pixel"] h3, [data-theme="pixel"] h4 { font-size: 10px !important; line-height: 1.6 !important; }
+[data-theme="pixel"] p, [data-theme="pixel"] span, [data-theme="pixel"] button,
+[data-theme="pixel"] a, [data-theme="pixel"] li { font-size: 8.5px !important; line-height: 1.7 !important; }
+
+/* Elegan Emas -> Kerajaan: latar istana, pola damask emas, tirai */
+[data-theme="gold"] body {
+  background-color: #1a1206;
+  background-image:
+    radial-gradient(ellipse at 50% -12%, rgba(255,215,120,0.35), transparent 52%),
+    radial-gradient(ellipse at 0% 30%, rgba(120,20,40,0.4), transparent 46%),
+    radial-gradient(ellipse at 100% 30%, rgba(120,20,40,0.4), transparent 46%),
+    repeating-linear-gradient(45deg, rgba(212,175,55,0.07) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-45deg, rgba(212,175,55,0.07) 0 2px, transparent 2px 26px),
+    linear-gradient(180deg, #2a1c08 0%, #1a1206 42%, #120c04 100%);
+}
+[data-theme="gold"] .bg-neutral-950, [data-theme="gold"] .bg-neutral-900,
+[data-theme="gold"] .bg-zinc-950, [data-theme="gold"] .bg-black {
+  background: linear-gradient(160deg, #33240d, #1e1507 60%, #2a1c08) !important;
+  box-shadow: inset 0 0 0 1px rgba(212,175,55,0.45), inset 0 1px 0 rgba(255,230,160,0.35), 0 16px 36px rgba(0,0,0,0.6);
+}
+[data-theme="gold"] h1, [data-theme="gold"] h2 {
+  background: linear-gradient(180deg, #fff3c4, #d4af37 55%, #9a7b24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow: none;
+}
+[data-theme="gold"] button {
+  border: 1px solid rgba(212,175,55,0.35);
+}
+[data-theme="gold"] img {
+  box-shadow: inset 0 0 0 2px rgba(212,175,55,0.5);
+  outline: 2px solid rgba(212,175,55,0.35);
+  outline-offset: -2px;
+}
+
+/* Kartun Lucu: elemen kartun beterbangan + kartu berwarna */
+[data-theme="cartoon"] body {
+  background-color: #fff3e2;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Ctext x='8' y='34' font-size='26'%3E%E2%AD%90%3C/text%3E%3Ctext x='118' y='58' font-size='22'%3E%F0%9F%92%96%3C/text%3E%3Ctext x='44' y='112' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3Ctext x='132' y='148' font-size='26'%3E%F0%9F%8C%88%3C/text%3E%3Ctext x='84' y='170' font-size='20'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E"),
+    radial-gradient(circle at 12% 8%, rgba(244,114,182,0.3), transparent 36%),
+    radial-gradient(circle at 88% 14%, rgba(56,189,248,0.3), transparent 36%),
+    radial-gradient(circle at 50% 94%, rgba(250,204,21,0.3), transparent 42%);
+  background-size: 180px 180px, auto, auto, auto;
+}
+[data-theme="cartoon"] .bg-neutral-950, [data-theme="cartoon"] .bg-neutral-900,
+[data-theme="cartoon"] .bg-zinc-950, [data-theme="cartoon"] .bg-black {
+  background: linear-gradient(150deg, #ffffff, #fff1f6 55%, #eef7ff) !important;
+  border: 3px solid #f9a8d4 !important;
+  box-shadow: 0 8px 0 rgba(244,114,182,0.35), 0 18px 34px rgba(244,114,182,0.22);
+}
+[data-theme="cartoon"] h1, [data-theme="cartoon"] h2 {
+  color: #be185d !important;
+  text-shadow: 2px 2px 0 #fde68a;
+}
+[data-theme="cartoon"] button {
+  border: 2px solid rgba(244,114,182,0.45);
+  box-shadow: 0 4px 0 rgba(244,114,182,0.4);
+}
+[data-theme="cartoon"] button:active {
+  transform: translateY(3px) scale(0.97);
+  box-shadow: 0 1px 0 rgba(244,114,182,0.4);
+}
+[data-theme="cartoon"] img {
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(244,114,182,0.3);
+}
+[data-theme="cartoon"] .text-white { color: #831843 !important; }
