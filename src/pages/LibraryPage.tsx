@@ -31,6 +31,8 @@ import {
 } from 'lucide-react';
 import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
 import { SHOEGAZE_INDO_PLAYLIST_ID } from '../data/shoegazeIndoTracks';
+import { getAllOfflineTracks } from '../offlineCache';
+import { listOfflineTracks, offlinePlayableTrack } from '../services/offlineTracks';
 import { MOOD_PLAYLIST_IDS } from '../data/moodPlaylists';
 import { GENRE_PLAYLIST_IDS } from '../data/genrePlaylists';
 
@@ -243,6 +245,31 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     activePlaylistId || null
   );
   const [selectedFolder, setSelectedFolder] = useState<ActiveFolder | null>(null);
+  const [offlineTracks, setOfflineTracks] = useState<Track[]>([]);
+  useEffect(() => {
+    (async () => {
+      const [cache, legacy] = await Promise.all([
+        getAllOfflineTracks().catch(() => []),
+        listOfflineTracks().catch(() => []),
+      ]);
+      const fromCache: Track[] = cache.map((r) => ({
+        id: r.id,
+        title: r.title,
+        artist: r.artist,
+        album: 'Album Offline',
+        genre: 'Offline',
+        durationSec: 0,
+        coverUrl: r.artwork,
+        audioUrl: URL.createObjectURL(r.blob),
+        source: 'audius',
+      } as Track));
+      const seen = new Set(fromCache.map((t) => t.id));
+      setOfflineTracks([
+        ...fromCache,
+        ...legacy.map(offlinePlayableTrack).filter((t) => !seen.has(t.id)),
+      ]);
+    })();
+  }, [activeTab]);
 
   // Sync external activePlaylistId (e.g. from Desktop Sidebar or URL)
   useEffect(() => {
@@ -973,6 +1000,43 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 </span>
                 <span className="text-white/40 group-hover:text-white flex items-center gap-1 font-semibold">
                   Buka folder <ChevronRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+            </div>
+
+            {/* Album Offline: lagu tersimpan di HP/browser, bisa diputar tanpa internet */}
+            <div
+              onClick={() =>
+                setSelectedFolder({
+                  id: 'offline',
+                  title: 'Album Offline',
+                  subtitle: 'Lagu tersimpan, diputar tanpa internet',
+                  type: 'history',
+                  tracks: offlineTracks,
+                })
+              }
+              className="group relative rounded-3xl p-5 border border-white/10 bg-white/5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-emerald-500/40"
+            >
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <ArrowDownToLine className="w-6 h-6 text-emerald-300" />
+                </div>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  Offline
+                </span>
+              </div>
+              <h3 className="text-base font-bold text-white font-display">
+                Album Offline
+              </h3>
+              <p className="text-xs text-white/60 line-clamp-2 mt-1">
+                Lagu yang sudah kamu unduh. Tetap bunyi walau tanpa internet.
+              </p>
+              <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-white/50">
+                <span className="font-mono text-emerald-300 font-semibold">
+                  {offlineTracks.length} Lagu
+                </span>
+                <span className="text-white/40 group-hover:text-white flex items-center gap-1 font-semibold">
+                  Buka album <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
             </div>
