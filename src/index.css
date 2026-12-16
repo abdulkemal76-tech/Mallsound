@@ -930,3 +930,8 @@ html.light .bg-black,
 [data-theme="batman"] body > #root > div {
   background-color: transparent !important;
 }
+[data-theme="batman"] .bg-neutral-950, [data-theme="batman"] .bg-neutral-900,
+[data-theme="batman"] .bg-zinc-950, [data-theme="batman"] .bg-black {
+  background: linear-gradient(160deg, rgba(40,8,8,0.72), rgba(12,4,4,0.78)) !important;
+  backdrop-filter: blur(6px);
+}
