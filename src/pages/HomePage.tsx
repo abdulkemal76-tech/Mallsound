@@ -5,7 +5,7 @@ import {
   Heart,
   ArrowRight,
   Music2,
-  Disc3,
+  Smartphone,
   MoreVertical,
   RefreshCw,
   HelpCircle,
@@ -459,6 +459,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenOwnProfile,
 }) => {
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const [showApkModal, setShowApkModal] = useState(false);
   const [recommendedTracks, setRecommendedTracks] = useState<Track[]>([]);
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(true);
   const [isRefreshingRecs, setIsRefreshingRecs] = useState(false);
@@ -846,17 +847,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {onNavigateToDJ && (
-            <button
-              type="button"
-              onClick={onNavigateToDJ}
-              className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
-              aria-label="Menu DJ"
-              title="Menu DJ"
-            >
-              <Disc3 className="w-5 h-5" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowApkModal(true)}
+            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+            aria-label="Unduh APK MallSound"
+            title="Unduh APK"
+          >
+            <Smartphone className="w-5 h-5" />
+          </button>
           <button
             type="button"
             onClick={() => setShowGuideModal(true)}
@@ -1672,6 +1671,78 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* =====================================================================
           MODAL PANDUAN & TIPS PUTAR LATAR BELAKANG
       ===================================================================== */}
+      {showApkModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-fade-in">
+          <div className="relative w-full max-w-lg rounded-3xl bg-neutral-900 border border-white/10 p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-white/5 text-white/80 border border-white/10">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-white font-display">
+                    Aplikasi Android MallSound
+                  </h3>
+                  <p className="text-xs text-white/50">
+                    Musik tetap bunyi di latar belakang, tanpa ekstensi
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowApkModal(false)}
+                className="p-2 rounded-full hover:bg-white/10 text-white/60 hover:text-white transition-colors cursor-pointer"
+                aria-label="Tutup unduh APK"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="space-y-3.5">
+              <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/85 leading-relaxed">
+                Pasang APK MallSound di HP Android kamu. Lagu tetap berputar saat layar terkunci, ganti lagu otomatis, dan ada kontrol di notifikasi.
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">3 Langkah Mudah:</p>
+                <ol className="space-y-2 text-xs text-white/80">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">1</span>
+                    <span>Ketuk tombol <b>Unduh APK MallSound v1.8.0</b> di bawah.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">2</span>
+                    <span>Buka file yang terunduh, izinkan <b>pasang aplikasi dari sumber ini</b> kalau diminta.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">3</span>
+                    <span>Buka MallSound, izinkan notifikasi, lalu putar lagumu.</span>
+                  </li>
+                </ol>
+              </div>
+              <a
+                href="/MallSound.apk"
+                download
+                className="flex items-center justify-center gap-2.5 p-4 rounded-2xl bg-emerald-500 text-black font-bold text-sm hover:bg-emerald-400 transition-colors"
+              >
+                <Download className="w-5 h-5" />
+                <span>Unduh APK MallSound v1.8.0</span>
+              </a>
+              <p className="text-[11px] text-white/50 text-center">
+                Android 6.0 ke atas • sekitar 3,7 MB
+              </p>
+            </div>
+            <div className="flex items-center justify-end pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setShowApkModal(false)}
+                className="px-5 py-2.5 rounded-full bg-white text-black text-sm font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showGuideModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-fade-in">
           <div className="relative w-full max-w-lg rounded-3xl bg-neutral-900 border border-white/10 p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-thin">
