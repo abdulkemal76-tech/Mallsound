@@ -593,78 +593,140 @@ const NeonDJCanvasStage: React.FC<{
       ctx.arc(0, -145, 210, 0, Math.PI * 2);
       ctx.fill();
 
-      // DJ Body
-      ctx.fillStyle = '#070112';
-      ctx.strokeStyle = '#e879f9';
-      ctx.lineWidth = 2.5;
-
+      // DJ Body — siluet ramping: leher, bahu miring, pinggang menyempit
+      const bodyGrad = ctx.createLinearGradient(0, -120, 0, 12);
+      bodyGrad.addColorStop(0, '#160733');
+      bodyGrad.addColorStop(0.55, '#0a0218');
+      bodyGrad.addColorStop(1, '#05000f');
+      ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.moveTo(-92, 10);
-      ctx.quadraticCurveTo(-84, -90, -42, -105);
-      ctx.lineTo(42, -105);
-      ctx.quadraticCurveTo(84, -90, 92, 10);
+      ctx.moveTo(-16, -118);
+      ctx.quadraticCurveTo(-58, -112, -84, -92);
+      ctx.quadraticCurveTo(-96, -60, -88, -18);
+      ctx.quadraticCurveTo(-84, 2, -80, 12);
+      ctx.lineTo(80, 12);
+      ctx.quadraticCurveTo(84, 2, 88, -18);
+      ctx.quadraticCurveTo(96, -60, 84, -92);
+      ctx.quadraticCurveTo(58, -112, 16, -118);
+      ctx.quadraticCurveTo(0, -108, -16, -118);
       ctx.closePath();
       ctx.fill();
+
+      // Rim light kiri cyan, kanan pink — garis cahaya tepi badan
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(56,189,248,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(-84, -92);
+      ctx.quadraticCurveTo(-96, -60, -88, -18);
       ctx.stroke();
+      ctx.strokeStyle = 'rgba(244,114,182,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(84, -92);
+      ctx.quadraticCurveTo(96, -60, 88, -18);
+      ctx.stroke();
+
+      // Kerah + resleting jaket
+      ctx.strokeStyle = 'rgba(240,171,252,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-16, -118);
+      ctx.lineTo(0, -92);
+      ctx.lineTo(16, -118);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.beginPath();
+      ctx.moveTo(0, -92);
+      ctx.lineTo(0, 12);
+      ctx.stroke();
+
+      // Lengan ramping meruncing, gerakan sama seperti semula
+      const leftHandX = -65 + (activePlaying ? Math.sin(timeSec * Math.PI * 2) * 35 : 0);
+      const leftHandY = -12 + (activePlaying ? Math.cos(timeSec * Math.PI * 4) * 7 : 0);
+      const rightHandX = 65 + (activePlaying ? Math.cos(timeSec * Math.PI * 2) * 33 : 0);
+      const rightHandY = -14 + (activePlaying ? Math.sin(timeSec * Math.PI * 4) * 8 : 0);
+
+      const drawArm = (sx: number, hx: number, hy: number, rim: string) => {
+        ctx.strokeStyle = '#0a0218';
+        ctx.lineWidth = 30;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, -88);
+        ctx.quadraticCurveTo(sx * 1.28, -42, hx, hy);
+        ctx.stroke();
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(sx * 1.08, -96);
+        ctx.quadraticCurveTo(sx * 1.38, -46, hx + (sx < 0 ? -10 : 10), hy - 6);
+        ctx.stroke();
+        // Tangan
+        ctx.fillStyle = '#120329';
+        ctx.beginPath();
+        ctx.ellipse(hx, hy, 13, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      };
+      drawArm(-78, leftHandX, leftHandY, 'rgba(56,189,248,0.85)');
+      drawArm(78, rightHandX, rightHandY, 'rgba(244,114,182,0.85)');
 
       // Head & Headphones
       ctx.save();
       ctx.translate(0, -155);
       ctx.rotate(headTilt);
 
-      ctx.strokeStyle = '#f0abfc';
-      ctx.lineWidth = 5.5;
-      ctx.beginPath();
-      ctx.arc(0, -4, 50, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.stroke();
+      // Leher
+      ctx.fillStyle = '#0a0218';
+      ctx.fillRect(-11, 34, 22, 26);
 
-      ctx.fillStyle = '#060010';
-      ctx.strokeStyle = '#f472b6';
-      ctx.lineWidth = 2.5;
+      // Kepala ramping
+      const headGrad = ctx.createLinearGradient(-34, 0, 34, 0);
+      headGrad.addColorStop(0, '#1b0a3d');
+      headGrad.addColorStop(0.5, '#070112');
+      headGrad.addColorStop(1, '#1b0a3d');
+      ctx.fillStyle = headGrad;
       ctx.beginPath();
-      ctx.ellipse(0, 4, 38, 48, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, 33, 44, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(240,171,252,0.7)';
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      [-44, 44].forEach((hx, i) => {
-        ctx.fillStyle = '#120329';
+      // Bando headphone menyala
+      ctx.strokeStyle = '#f0abfc';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, -2, 44, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -2, 44, Math.PI * 1.25, Math.PI * 1.75);
+      ctx.stroke();
+
+      // Ear cup dengan ring menyala berdenyut
+      const cupPulse = activePlaying ? 0.55 + Math.sin(beatPhase * Math.PI) * 0.45 : 0.55;
+      [-40, 40].forEach((hx, i) => {
+        ctx.fillStyle = '#0d0221';
         ctx.strokeStyle = i === 0 ? '#38bdf8' : '#f472b6';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(hx - 8, -15, 16, 38, 7);
+        ctx.roundRect(hx - 9, -16, 18, 40, 9);
         ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle =
+          i === 0
+            ? `rgba(56,189,248,${cupPulse})`
+            : `rgba(244,114,182,${cupPulse})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(hx, 4, 4.5, 11, 0, 0, Math.PI * 2);
         ctx.stroke();
       });
       ctx.restore();
-
-      // Left Arm (Scratching)
-      const leftHandX = -65 + (activePlaying ? Math.sin(timeSec * Math.PI * 2) * 35 : 0);
-      const leftHandY = -12 + (activePlaying ? Math.cos(timeSec * Math.PI * 4) * 7 : 0);
-
-      ctx.strokeStyle = '#e879f9';
-      ctx.fillStyle = '#070112';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-110, -85);
-      ctx.quadraticCurveTo(-128, -35, leftHandX - 10, leftHandY);
-      ctx.lineTo(leftHandX + 14, leftHandY + 4);
-      ctx.quadraticCurveTo(-86, -42, -75, -84);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Right Arm (Mixer)
-      const rightHandX = 65 + (activePlaying ? Math.cos(timeSec * Math.PI * 2) * 33 : 0);
-      const rightHandY = -14 + (activePlaying ? Math.sin(timeSec * Math.PI * 4) * 8 : 0);
-
-      ctx.beginPath();
-      ctx.moveTo(110, -85);
-      ctx.quadraticCurveTo(128, -35, rightHandX + 10, rightHandY);
-      ctx.lineTo(rightHandX - 14, rightHandY + 4);
-      ctx.quadraticCurveTo(86, -42, 75, -84);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
 
       ctx.restore();
     }
