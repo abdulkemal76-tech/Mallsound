@@ -545,6 +545,15 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                   <span className="text-xs font-semibold text-white/80">
                     Equalizer 5-Band & Volume
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => setOverlayPanel('none')}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer shrink-0"
+                    aria-label="Tutup equalizer"
+                    title="Tutup equalizer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                   <div className="flex items-center gap-1">
                     {EQUALIZER_PRESETS.map((p) => (
                       <button
