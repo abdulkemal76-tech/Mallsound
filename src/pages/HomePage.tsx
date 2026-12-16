@@ -50,6 +50,12 @@ export interface HomePageProps {
   /** v117 — playlist milik pengguna (buatan + impor) untuk seksi
       "Playlist Kamu" di Beranda. */
   userPlaylists?: Playlist[];
+  profileUser?: {
+    displayName: string | null;
+    email: string | null;
+    photoURL: string | null;
+  } | null;
+  onOpenOwnProfile?: () => void;
 }
 
 // v106 — rombak Beranda: bahasa desain rata & tenang (tanpa gradasi,
@@ -452,6 +458,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenArtist,
   allTracks,
   userPlaylists,
+  profileUser,
+  onOpenOwnProfile,
 }) => {
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [recommendedTracks, setRecommendedTracks] = useState<Track[]>([]);
@@ -805,14 +813,41 @@ export const HomePage: React.FC<HomePageProps> = ({
   const spotlightPhoto = artistPhotoOf(catalog, spotlight.artist);
 
   return (
-    <div className="min-h-full pb-36 space-y-10 text-white animate-fade-in">
+    <div className="min-h-full pb-36 px-4 sm:px-6 space-y-10 text-white animate-fade-in">
       {/* =====================================================================
           1. SAPAAN + tombol ikon DJ / Panduan
       ===================================================================== */}
       <div className="flex items-center justify-between gap-3 pt-1">
-        <h1 className="font-display text-3xl sm:text-4xl font-black text-white tracking-tight">
-          {greeting}
-        </h1>
+        <div className="flex items-center gap-3 min-w-0">
+          {profileUser && onOpenOwnProfile && (
+            <button
+              type="button"
+              onClick={onOpenOwnProfile}
+              className="w-11 h-11 rounded-full overflow-hidden bg-neutral-800 border border-white/20 flex items-center justify-center text-base font-bold text-white shrink-0 cursor-pointer"
+              title="Profil kamu"
+              aria-label="Buka profil kamu"
+            >
+              {profileUser.photoURL ? (
+                <img src={profileUser.photoURL} alt="" className="w-full h-full object-cover" />
+              ) : (
+                (profileUser.displayName || profileUser.email || '?')
+                  .trim()
+                  .charAt(0)
+                  .toUpperCase()
+              )}
+            </button>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl sm:text-4xl font-black text-white tracking-tight truncate">
+              {greeting}
+            </h1>
+            {profileUser && (
+              <p className="text-xs text-white/50 truncate">
+                {profileUser.displayName || profileUser.email}
+              </p>
+            )}
+          </div>
+        </div>
         <div className="flex items-center gap-2 shrink-0">
           {onNavigateToDJ && (
             <button
