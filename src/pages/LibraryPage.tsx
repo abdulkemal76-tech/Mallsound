@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
 import { SHOEGAZE_INDO_PLAYLIST_ID } from '../data/shoegazeIndoTracks';
-import { getAllOfflineTracks } from '../offlineCache';
+import { getAllOfflineTracks, saveAudioBlob } from '../offlineCache';
 import { listOfflineTracks, offlinePlayableTrack } from '../services/offlineTracks';
 import { MOOD_PLAYLIST_IDS } from '../data/moodPlaylists';
 import { GENRE_PLAYLIST_IDS } from '../data/genrePlaylists';
@@ -790,6 +790,34 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
             </div>
           </div>
 
+          {selectedFolder.id === 'offline' && (
+            <label className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-500 text-black text-sm font-bold cursor-pointer shrink-0">
+              <Upload className="w-4 h-4" /> Upload File MP3
+              <input
+                type="file"
+                accept="audio/*,.mp3,.m4a,.ogg,.wav"
+                multiple
+                className="hidden"
+                onChange={async (e) => {
+                  const files = Array.from(e.target.files || []);
+                  for (const file of files) {
+                    await saveAudioBlob(
+                      `upload-${file.name}-${file.size}`,
+                      URL.createObjectURL(file),
+                      {
+                        title: file.name.replace(/\.[^.]+$/, ''),
+                        artist: 'Upload sendiri',
+                        artwork: '',
+                      }
+                    ).catch(() => {});
+                  }
+                  onShowToast?.('MP3 tersimpan di Album Offline');
+                  window.location.reload();
+                }}
+              />
+            </label>
+          )}
+
           {/* Play Actions */}
           {selectedFolder.tracks.length > 0 && (
             <div className="flex items-center gap-3 shrink-0">
@@ -1031,6 +1059,36 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               <p className="text-xs text-white/60 line-clamp-2 mt-1">
                 Lagu yang sudah kamu unduh. Tetap bunyi walau tanpa internet.
               </p>
+              <label
+                onClick={(e) => e.stopPropagation()}
+                className="mt-3 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold cursor-pointer"
+              >
+                <Upload className="w-4 h-4" /> Upload MP3 Offline
+                <input
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.ogg,.wav"
+                  multiple
+                  className="hidden"
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    for (const file of files) {
+                      const url = URL.createObjectURL(file);
+                      await saveAudioBlob(
+                        `upload-${file.name}-${file.size}`,
+                        url,
+                        {
+                          title: file.name.replace(/\.[^.]+$/, ''),
+                          artist: 'Upload sendiri',
+                          artwork: '',
+                        }
+                      ).catch(() => {});
+                    }
+                    onShowToast?.('MP3 tersimpan di Album Offline');
+                    setActiveTab('folders');
+                    window.location.reload();
+                  }}
+                />
+              </label>
               <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-white/50">
                 <span className="font-mono text-emerald-300 font-semibold">
                   {offlineTracks.length} Lagu
