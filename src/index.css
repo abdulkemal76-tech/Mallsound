@@ -573,3 +573,8 @@ html.light .bg-black,
   color: #ffe9a8;
 }
 [data-theme="pixel"] h1 { font-size: 13px !important; }
+[data-theme="cartoon"] .fixed.inset-0 h1, [data-theme="cartoon"] .fixed.inset-0 h2,
+[data-theme="cartoon"] .fixed.inset-0 h3 {
+  color: #ffffff !important;
+  text-shadow: 2px 2px 0 #be185d, -1px -1px 0 #be185d, 1px -1px 0 #be185d, -1px 1px 0 #be185d;
+}
