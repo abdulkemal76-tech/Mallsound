@@ -71,7 +71,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
   onOpenTrackActions,
   onSelectArtist,
 }) => {
-  const [activeTab, setActiveTab] = useState<DesktopStageTab>('up-next');
+  const [activeTab, setActiveTab] = useState<DesktopStageTab>('lyrics');
   // v127 — lirik desktop: gulir otomatis mengikuti baris yang
   // dinyanyikan (dulu diam, sorotan kecil warna aksen saja).
   const panelScrollRef = useRef<HTMLDivElement | null>(null);
@@ -179,12 +179,12 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
       </header>
 
       {/* Main 2-Column Stage Body (Exactly like YouTube Music desktop screenshot!) */}
-      <div className="relative z-10 flex-1 grid grid-cols-12 gap-8 px-10 py-6 max-w-7xl mx-auto w-full min-h-0">
+      <div className="relative z-10 flex-1 grid grid-cols-12 gap-10 px-12 py-8 max-w-[1500px] mx-auto w-full min-h-0">
         {/* Left / Center Column: Large Artwork or Video Player */}
-        <div className="col-span-7 flex flex-col items-center justify-center min-h-0">
+        <div className="col-span-6 flex flex-col items-center justify-center min-h-0">
           <div
             id="mallsound-desktop-stage-target"
-            className="w-full max-w-[500px] aspect-square rounded-3xl overflow-hidden bg-neutral-900 border border-white/10 relative group"
+            className="w-full max-w-[560px] aspect-square rounded-3xl overflow-hidden bg-neutral-900 border border-white/10 relative group"
           >
             {/* YouTube Video Slot */}
             <div
@@ -214,11 +214,11 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
           </div>
 
           {/* Song Meta Below Artwork */}
-          <div className="w-full max-w-[500px] mt-5 text-left">
-            <h2 className="text-2xl font-bold font-display text-white truncate">
+          <div className="w-full max-w-[560px] mt-6 text-left">
+            <h2 className="text-4xl font-black font-display text-white truncate">
               {currentTrack.title}
             </h2>
-            <p className="text-sm text-white/60 mt-1 truncate">
+            <p className="text-base text-white/60 mt-2 truncate">
               {onSelectArtist ? (
                 <button
                   type="button"
@@ -244,19 +244,19 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
               mobile): batang bergerak halus saat putar, mereda saat jeda.
               Dulu komponen ini tidak me-render SpectrumVisualizer sama
               sekali, jadi area di bawah judul lagu tampak hitam kosong. */}
-          <div className="w-full max-w-[500px] mt-5">
+          <div className="w-full max-w-[560px] mt-6">
             <SpectrumVisualizer isPlaying={isPlaying} height={36} barCount={24} />
           </div>
         </div>
 
         {/* Right Column: Tabbed Panel (UP NEXT | LYRICS | RELATED) */}
-        <div className="col-span-5 flex flex-col min-h-0 bg-white/5 border border-white/10 rounded-3xl overflow-hidden backdrop-blur-md">
+        <div className="col-span-6 flex flex-col min-h-0 bg-white/[0.04] border border-white/10 rounded-[28px] overflow-hidden backdrop-blur-md">
           {/* Panel Tab Headers */}
           <div className="flex items-center border-b border-white/10 px-4 pt-2">
             {[
-              { id: 'up-next', label: 'UP NEXT' },
-              { id: 'lyrics', label: 'LYRICS' },
-              { id: 'related', label: 'RELATED' },
+              { id: 'up-next', label: 'Antrean' },
+              { id: 'lyrics', label: 'Lirik' },
+              { id: 'related', label: 'Lainnya' },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -264,7 +264,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id as DesktopStageTab)}
-                  className={`flex-1 py-3 text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer relative ${
+                  className={`flex-1 py-4 text-sm font-bold transition-colors cursor-pointer relative ${
                     isActive ? 'text-white' : 'text-white/40 hover:text-white/70'
                   }`}
                 >
@@ -306,7 +306,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-neutral-800">
+                        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-800">
                           {trk.coverUrl ? (
                             <img
                               src={trk.coverUrl}
@@ -330,14 +330,14 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
 
                         <div className="min-w-0 flex-1">
                           <p
-                            className={`text-xs font-semibold truncate ${
+                            className={`text-sm font-semibold truncate ${
                               isCurrent ? 'font-bold' : ''
                             }`}
                             style={isCurrent ? { color: accentColor } : undefined}
                           >
                             {trk.title}
                           </p>
-                          <p className="text-[11px] text-white/50 truncate mt-0.5">
+                          <p className="text-xs text-white/50 truncate mt-0.5">
                             {trk.artist}
                           </p>
                         </div>
@@ -354,7 +354,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
 
             {/* Tab 2: LYRICS */}
             {activeTab === 'lyrics' && (
-              <div className="py-[18vh] space-y-5 text-center">
+              <div className="py-[16vh] px-4 space-y-6 text-left">
                 {isLoadingLyrics ? (
                   <p className="text-xs text-white/50 animate-pulse">Memuat lirik lagu...</p>
                 ) : currentTrack.lyrics && currentTrack.lyrics.length > 0 ? (
@@ -381,8 +381,8 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                         style={{ opacity }}
                         className={`transition-all duration-300 text-white ${
                           isCurrentLine
-                            ? 'font-black text-2xl leading-snug'
-                            : 'font-semibold text-lg leading-snug'
+                            ? 'font-black text-[34px] leading-tight'
+                            : 'font-bold text-2xl leading-snug'
                         }`}
                       >
                         {line.text.trim() ? line.text : '♪'}
@@ -434,7 +434,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-white truncate">{trk.title}</p>
-                        <p className="text-[11px] text-white/50 truncate mt-0.5">{trk.artist}</p>
+                        <p className="text-xs text-white/50 truncate mt-0.5">{trk.artist}</p>
                       </div>
                     </div>
                   );
