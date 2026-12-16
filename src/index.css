@@ -600,3 +600,30 @@ html.light .bg-black,
 [data-theme="latte"] .border-white\/10, [data-theme="latte"] .border-white\/5 {
   border-color: rgba(15,23,42,0.14) !important;
 }
+
+/* Pemutar layar penuh selalu gelap di semua tema */
+.fixed.inset-0 {
+  background: linear-gradient(180deg, #26262b, #0a0a0c 55%, #000000) !important;
+  color: #ffffff !important;
+}
+.fixed.inset-0 h1, .fixed.inset-0 h2, .fixed.inset-0 h3,
+.fixed.inset-0 p, .fixed.inset-0 span {
+  color: #ffffff !important;
+  text-shadow: none;
+}
+.fixed.inset-0 .text-white\/80, .fixed.inset-0 .text-white\/70,
+.fixed.inset-0 .text-white\/60, .fixed.inset-0 .text-white\/50 {
+  color: rgba(255,255,255,0.65) !important;
+}
+.fixed.inset-0 button { color: #ffffff; }
+[data-theme] .fixed.inset-0 {
+  background: linear-gradient(180deg, #26262b, #0a0a0c 55%, #000000) !important;
+}
+[data-theme] .fixed.inset-0 h1, [data-theme] .fixed.inset-0 h2,
+[data-theme] .fixed.inset-0 h3, [data-theme] .fixed.inset-0 p,
+[data-theme] .fixed.inset-0 span {
+  color: #ffffff !important;
+  text-shadow: none !important;
+  background: none !important;
+  -webkit-text-fill-color: #ffffff;
+}
