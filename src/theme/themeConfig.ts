@@ -5,12 +5,15 @@ export type ThemeMode =
   | 'violet'
   | 'ocean'
   | 'emerald'
-  | 'sunset';
+  | 'sunset'
+  | 'pixel'
+  | 'cartoon'
+  | 'gold';
 
 export interface AppThemePreset {
   id: ThemeMode;
   name: string;
-  category: 'Gelap' | 'Terang' | 'Warna Panggung';
+  category: 'Gelap' | 'Terang' | 'Warna Panggung' | 'Eksklusif';
   description: string;
   isLight: boolean;
   bgHex: string;
@@ -120,6 +123,48 @@ export const APP_THEME_PRESETS: AppThemePreset[] = [
     textSecondary: '#fecdd3',
     accentDefault: '#f43f5e',
     previewGradient: 'from-rose-950 via-pink-900 to-neutral-950',
+  },
+  {
+    id: 'pixel',
+    name: 'Pixel Arcade',
+    category: 'Eksklusif',
+    description: 'Seluruh aplikasi jadi game retro: font pixel, sudut kotak, bayangan keras',
+    isLight: false,
+    bgHex: '#050805',
+    surfaceHex: '#0b140b',
+    borderHex: 'rgba(74, 222, 128, 0.45)',
+    textPrimary: '#dcfce7',
+    textSecondary: '#86efac',
+    accentDefault: '#22c55e',
+    previewGradient: 'from-green-950 via-emerald-900 to-black',
+  },
+  {
+    id: 'cartoon',
+    name: 'Kartun Lucu',
+    category: 'Eksklusif',
+    description: 'Pastel cerah, font bulat, kartu empuk membulat dan memantul',
+    isLight: true,
+    bgHex: '#fff7ed',
+    surfaceHex: '#ffffff',
+    borderHex: 'rgba(244, 114, 182, 0.35)',
+    textPrimary: '#431407',
+    textSecondary: '#9a3412',
+    accentDefault: '#ec4899',
+    previewGradient: 'from-pink-200 via-amber-100 to-sky-200',
+  },
+  {
+    id: 'gold',
+    name: 'Elegan Emas',
+    category: 'Eksklusif',
+    description: 'Hitam arang dan emas metalik, serif berkelas, tenang dan mahal',
+    isLight: false,
+    bgHex: '#0c0a06',
+    surfaceHex: '#171208',
+    borderHex: 'rgba(212, 175, 55, 0.4)',
+    textPrimary: '#f5eeda',
+    textSecondary: '#c9b37e',
+    accentDefault: '#d4af37',
+    previewGradient: 'from-yellow-950 via-amber-900 to-black',
   },
 ];
 
