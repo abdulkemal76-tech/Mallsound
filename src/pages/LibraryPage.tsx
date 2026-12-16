@@ -363,7 +363,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     if (tracks.length > 1 && onQueueTracks) {
       onQueueTracks(tracks.slice(1));
     }
-    onShowToast?.(`▶ Memutar semua ${tracks.length} lagu`);
+    onShowToast?.(`Memutar semua ${tracks.length} lagu`);
   };
 
   // Shuffle All handler
