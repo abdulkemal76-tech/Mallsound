@@ -3779,10 +3779,14 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full border border-white/20 flex items-center gap-2 pointer-events-none animate-fade-in"
+          className="toast-in fixed bottom-24 sm:bottom-28 left-1/2 z-50 max-w-[92vw] bg-neutral-900 text-white text-[13px] sm:text-sm font-semibold pl-4 pr-5 py-3 rounded-2xl border border-white/10 shadow-2xl shadow-black/60 flex items-center gap-3 pointer-events-none"
         >
-          <Sparkles className="w-4 h-4 text-white/70 shrink-0" />
-          <span>{toastMessage}</span>
+          <span className="flex items-end gap-[3px] h-4 shrink-0" aria-hidden="true">
+            <span className="toast-bar w-[3px] h-4 rounded-full bg-emerald-400" style={{ animationDelay: '0ms' }} />
+            <span className="toast-bar w-[3px] h-4 rounded-full bg-emerald-400" style={{ animationDelay: '140ms' }} />
+            <span className="toast-bar w-[3px] h-4 rounded-full bg-emerald-400" style={{ animationDelay: '280ms' }} />
+          </span>
+          <span className="leading-snug">{toastMessage}</span>
         </div>
       )}
       {/* Debug panel (?debug=1) — shows what the player did in background */}

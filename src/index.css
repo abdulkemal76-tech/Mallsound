@@ -301,3 +301,18 @@ html.light .bg-black,
 .animations-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Toast MallSound: naik halus + batang equalizer bergerak */
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes toast-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.toast-in { animation: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.toast-bar {
+  transform-origin: bottom;
+  animation: toast-bar 0.7s ease-in-out infinite;
+}
