@@ -295,7 +295,13 @@ export async function completeGoogleRedirectSignIn() {
 }
 
 export async function signInWithGoogle() {
-  if (isInMallSoundApk) {
+  const isMobileWeb =
+    typeof navigator !== 'undefined' &&
+    /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  if (isInMallSoundApk || isMobileWeb) {
+    // HP: pindah halaman penuh ke Google lalu balik. Pop-up di browser
+    // HP (Lemur dll) membuka tab lain dan hasilnya tidak sampai ke
+    // tab ini, jadi harus klik dua kali + refresh baru masuk.
     await signInWithRedirect(auth, googleProvider);
     return new Promise<never>(() => {});
   }
