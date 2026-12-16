@@ -810,7 +810,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const spotlightPhoto = artistPhotoOf(catalog, spotlight.artist);
 
   return (
-    <div className="min-h-full pb-36 px-4 sm:px-6 pt-2 space-y-8 text-white animate-fade-in max-w-6xl mx-auto w-full">
+    <div className="min-h-full pb-36 px-4 sm:px-6 pt-3 space-y-9 text-white animate-fade-in max-w-6xl mx-auto w-full">
       {/* =====================================================================
           1. SAPAAN + tombol ikon DJ / Panduan
       ===================================================================== */}
@@ -991,61 +991,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {name}
                   </h4>
                   <p className="text-xs text-white/50">Artis</p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Mix harian per artis yang diikuti — ketuk langsung putar acak. */}
-      {followedArtists.length > 0 && (
-        <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
-          <SectionHeader
-            title="Mix Harian Kamu"
-            subtitle="Dibuat dari artis yang kamu ikuti, ketuk langsung bunyi"
-          />
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {followedArtists.slice(0, 6).map((name) => {
-              const photo = artistPhotoOf(catalog, name);
-              const artistTracks = catalog.filter(
-                (t) => t.artist.toLowerCase() === name.toLowerCase()
-              );
-              return (
-                <button
-                  key={`mix-${name}`}
-                  type="button"
-                  onClick={() => {
-                    if (artistTracks.length > 0) {
-                      const shuffled = [...artistTracks].sort(
-                        () => Math.random() - 0.5
-                      );
-                      onSelectTrack(shuffled[0], shuffled);
-                    } else {
-                      openArtistPage(name);
-                    }
-                  }}
-                  className="relative overflow-hidden rounded-2xl border border-white/10 text-left cursor-pointer group"
-                >
-                  {photo && (
-                    <img
-                      src={photo}
-                      alt=""
-                      className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-65 transition-opacity"
-                      loading="lazy"
-                    />
-                  )}
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-                  <span className="relative block p-3.5 pt-14">
-                    <span className="block text-base font-black text-white truncate mt-0.5">
-                      {name}
-                    </span>
-                    <span className="block text-[11px] text-white/65">
-                      {artistTracks.length > 0
-                        ? `${artistTracks.length} lagu siap putar`
-                        : 'Buka halaman artis'}
-                    </span>
-                  </span>
                 </button>
               );
             })}
