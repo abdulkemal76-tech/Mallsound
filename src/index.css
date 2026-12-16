@@ -578,3 +578,25 @@ html.light .bg-black,
   color: #ffffff !important;
   text-shadow: 2px 2px 0 #be185d, -1px -1px 0 #be185d, 1px -1px 0 #be185d, -1px 1px 0 #be185d;
 }
+
+/* Tema terang: semua teks terbaca */
+[data-theme="light"] .bg-white\/5, [data-theme="light"] .bg-white\/10,
+[data-theme="light"] .bg-white\/15, [data-theme="light"] .bg-white\/20,
+[data-theme="latte"] .bg-white\/5, [data-theme="latte"] .bg-white\/10,
+[data-theme="latte"] .bg-white\/15, [data-theme="latte"] .bg-white\/20 {
+  background-color: rgba(15,23,42,0.07) !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .text-white, [data-theme="latte"] .text-white { color: #0f172a !important; }
+[data-theme="light"] .text-white\/90, [data-theme="light"] .text-white\/80,
+[data-theme="light"] .text-white\/70, [data-theme="light"] .text-white\/60,
+[data-theme="light"] .text-white\/50, [data-theme="light"] .text-white\/40,
+[data-theme="latte"] .text-white\/90, [data-theme="latte"] .text-white\/80,
+[data-theme="latte"] .text-white\/70, [data-theme="latte"] .text-white\/60,
+[data-theme="latte"] .text-white\/50, [data-theme="latte"] .text-white\/40 {
+  color: rgba(15,23,42,0.62) !important;
+}
+[data-theme="light"] .border-white\/10, [data-theme="light"] .border-white\/5,
+[data-theme="latte"] .border-white\/10, [data-theme="latte"] .border-white\/5 {
+  border-color: rgba(15,23,42,0.14) !important;
+}
