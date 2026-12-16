@@ -165,7 +165,15 @@ export function App() {
   // v90 — halaman artis: nama artis yang sedang dibuka (null = tidak ada).
   // activeTab TIDAK diubah supaya bottom nav / sidebar tetap menunjuk tab benar.
   const [selectedArtist, setSelectedArtist] = useState<string | null>(null);
-  const [selectedUserProfile, setSelectedUserProfile] = useState<string | null>(null);
+  const [selectedUserProfile, setSelectedUserProfile] = useState<string | null>(
+    () => {
+      try {
+        return new URLSearchParams(window.location.search).get('user');
+      } catch {
+        return null;
+      }
+    }
+  );
 
   // Firebase Auth & Cloud Sync
   const [user, setUser] = useState<User | null>(null);
@@ -2945,6 +2953,10 @@ export function App() {
               setActiveTab('profile');
             }}
             playlists={userPlaylists}
+            recentlyPlayed={recentlyPlayed}
+            favoriteCount={
+              Object.keys(favoriteIds).length + localFavorites.length
+            }
             allTracks={allKnownTracks}
             onOpenPlaylist={(plId) => {
               setSelectedUserProfile(null);
