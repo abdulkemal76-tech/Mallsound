@@ -920,3 +920,13 @@ html.light .bg-black,
   background: linear-gradient(180deg, rgba(30,5,5,0.96), #050202) !important;
 }
 [data-theme="batman"] .fixed.inset-0 button { color: #fecaca !important; }
+
+/* Batman: gambar latar benar-benar tampil paling belakang */
+[data-theme="batman"] body {
+  background-image:
+    linear-gradient(180deg, rgba(10,5,5,0.55), rgba(10,5,5,0.78)),
+    url('/batman-bg.jpg') !important;
+}
+[data-theme="batman"] body > #root > div {
+  background-color: transparent !important;
+}
