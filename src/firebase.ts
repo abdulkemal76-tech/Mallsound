@@ -298,16 +298,15 @@ export async function completeGoogleRedirectSignIn() {
 }
 
 export async function signInWithGoogle() {
-  const isMobileWeb =
-    typeof navigator !== 'undefined' &&
-    /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  if (isInMallSoundApk || isMobileWeb) {
-    // HP: pindah halaman penuh ke Google lalu balik. Pop-up di browser
-    // HP (Lemur dll) membuka tab lain dan hasilnya tidak sampai ke
-    // tab ini, jadi harus klik dua kali + refresh baru masuk.
+  if (isInMallSoundApk) {
     await signInWithRedirect(auth, googleProvider);
     return new Promise<never>(() => {});
   }
+  // Web (termasuk HP): pop-up resmi Firebase. Sekarang authDomain
+  // sudah mallz12.my.id sendiri, jadi hasil login sampai balik ke
+  // tab ini — tidak mental, tidak dua kali klik, dan pilihan akun
+  // selalu tampil. Redirect halaman penuh hanya cadangan kalau
+  // pop-up diblokir browser.
   // Cara resmi Firebase saja. Jalur GIS/One Tap lama bikin halaman
   // Google error 400 di percobaan pertama, lalu percobaan kedua
   // tiba-tiba masuk sendiri — membingungkan pengguna.
