@@ -255,14 +255,15 @@ export const SearchPage: React.FC<SearchPageProps> = ({
   useEffect(() => {
     const missing = filteredArtists
       .map((a) => a.name)
-      .filter((name) => !artistPhotos[name])
-      .slice(0, 24);
+      .filter((name) => !artistPhotos[name]);
     if (missing.length === 0) return;
     let cancelled = false;
     (async () => {
       const found: Record<string, string> = {};
-      await Promise.all(
-        missing.map(async (name) => {
+      for (let i = 0; i < missing.length; i += 12) {
+        if (cancelled) return;
+        await Promise.all(
+          missing.slice(i, i + 12).map(async (name) => {
           try {
             const res = await fetch(
               `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&country=ID&media=music&entity=song&limit=1`
@@ -272,9 +273,10 @@ export const SearchPage: React.FC<SearchPageProps> = ({
               | string
               | undefined;
             if (art) found[name] = art.replace(/\d+x\d+bb/, '400x400bb');
-          } catch {}
-        })
-      );
+            } catch {}
+          })
+        );
+      }
       if (cancelled || Object.keys(found).length === 0) return;
       setArtistPhotos((prev) => {
         const next = { ...prev, ...found };
