@@ -362,10 +362,10 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
               }}
               disabled={allTracks.length === 0}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/30 text-white hover:border-white disabled:opacity-40 text-xs font-bold transition-colors cursor-pointer"
-              title={`Radio ${artist}: campuran lagunya tanpa henti`}
+              title={`Campuran lagu ${artist} tanpa henti`}
             >
               <Radio className="w-3.5 h-3.5" />
-              Radio
+              Campuran
             </button>
             <button
               type="button"
@@ -586,7 +586,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
                       }${allTracks[2] ? `, dan "${allTracks[2].title}"` : ''}`
                     : ''}
                   . Tekan tombol putar untuk mendengarkan yang populer, acak
-                  untuk campuran kejutan, atau Radio untuk dengar tanpa henti.
+                  untuk campuran kejutan, atau Campuran untuk dengar tanpa henti.
                   Ikuti {artist} supaya rilis terbarunya muncul di Beranda
                   dan rekomendasi MallSound makin sesuai seleramu.
                 </p>
