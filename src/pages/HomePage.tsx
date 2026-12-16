@@ -1118,56 +1118,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       )}
 
       {/* =====================================================================
-          5. DENGAR LAGI — riwayat putar terakhir (atau pool viral).
-          Ketuk ubin = putar lagunya.
-      ===================================================================== */}
-      <section className={`space-y-4 ${showSection('musik') ? '' : 'hidden'}`}>
-        <SectionHeader
-          title="Dengar lagi"
-          subtitle={recentTracks.length > 0 ? 'Terakhir kamu putar' : 'Pilihan buat mulai dengar'}
-        />
-        <div className="flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar snap-x">
-          {listenAgainTracks.map((track) => {
-            const isCurrent = currentTrack?.id === track.id;
-            const isCurrentlyPlaying = isCurrent && isPlaying;
-            return (
-              <button
-                key={track.id}
-                type="button"
-                onClick={() => onSelectTrack(track, listenAgainTracks)}
-                className="group snap-start shrink-0 w-32 sm:w-36 text-left cursor-pointer"
-              >
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-neutral-900 border border-white/10">
-                  <ResilientCoverImage
-                    src={track.coverUrl}
-                    alt={track.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  {isCurrent && (
-                    <span className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-white text-black flex items-center justify-center">
-                      {isCurrentlyPlaying ? (
-                        <Pause className="w-4 h-4 fill-current" />
-                      ) : (
-                        <Play className="w-4 h-4 fill-current translate-x-0.5" />
-                      )}
-                    </span>
-                  )}
-                </div>
-                <h4
-                  className={`mt-2 text-sm font-semibold truncate ${
-                    isCurrent ? 'text-white' : 'text-white/90'
-                  }`}
-                >
-                  {track.title}
-                </h4>
-                <p className="text-xs text-white/50 truncate mt-0.5">{track.artist}</p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* =====================================================================
           5b. PLAYLIST KAMU — playlist buatan & impor pengguna, langsung
           dari Beranda tanpa mampir Koleksi (permintaan pengguna v117).
           Ketuk kartu = buka detail playlistnya.
