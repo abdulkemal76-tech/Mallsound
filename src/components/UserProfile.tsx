@@ -23,7 +23,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { db } from '../firebase';
-import { Track } from '../types/music';
+import { Playlist, Track } from '../types/music';
 import { getFollowedArtists } from '../services/followedArtists';
 
 export interface UserProfileProps {
@@ -38,6 +38,10 @@ export interface UserProfileProps {
   onSelectTrack: (track: Track, context?: Track[]) => void;
   onShowToast: (message: string) => void;
   onEditProfile: () => void;
+  playlists?: Playlist[];
+  allTracks?: Track[];
+  onOpenPlaylist?: (playlistId: string) => void;
+  onOpenArtist?: (artistName: string) => void;
 }
 
 interface ProfileData {
@@ -71,6 +75,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   onSelectTrack,
   onShowToast,
   onEditProfile,
+  playlists,
+  allTracks,
+  onOpenPlaylist,
+  onOpenArtist,
 }) => {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -274,7 +282,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                   </h1>
                   <p className="text-sm text-white/65 mt-2">
                     {(profile.followerIds || []).length} pengikut •{' '}
-                    {(profile.followingIds || []).length} mengikuti
+                    {(profile.followingIds || []).length +
+                      (isOwn ? followedArtists.length : 0)}{' '}
+                    mengikuti
+                    {isOwn && followedArtists.length > 0
+                      ? ` (${followedArtists.length} artis)`
+                      : ''}
+                    {isOwn && playlists
+                      ? ` • ${playlists.length} playlist`
+                      : ''}
                   </p>
                   {npFresh && np && (
                     <p className="text-xs text-emerald-300 mt-1.5">
@@ -329,17 +345,64 @@ export const UserProfile: React.FC<UserProfileProps> = ({
       </div>
 
       <div className="px-4 sm:px-6 max-w-3xl mx-auto space-y-6 mt-2">
+        {isOwn && playlists && playlists.length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold text-white mb-3">
+              Playlist yang Kamu Buat
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {playlists.map((pl) => {
+                const firstTrack = (allTracks || []).find((t) =>
+                  pl.trackIds.includes(t.id)
+                );
+                return (
+                  <button
+                    key={pl.id}
+                    type="button"
+                    onClick={() => onOpenPlaylist?.(pl.id)}
+                    className="text-left rounded-2xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.08] transition-colors cursor-pointer"
+                  >
+                    <span className="block w-full aspect-square rounded-xl overflow-hidden bg-neutral-800 mb-2.5">
+                      {firstTrack?.coverUrl ? (
+                        <img
+                          src={firstTrack.coverUrl}
+                          alt=""
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="w-full h-full flex items-center justify-center text-3xl font-black text-white/40">
+                          {pl.title.trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block text-sm font-bold text-white truncate">
+                      {pl.title}
+                    </span>
+                    <span className="block text-xs text-white/50 mt-0.5">
+                      {pl.trackIds.length} lagu
+                      {pl.isPublic ? ' • publik' : ''}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {isOwn && followedArtists.length > 0 && (
           <section>
             <h2 className="text-lg font-bold text-white mb-3">Artis yang Diikuti</h2>
             <div className="flex flex-wrap gap-2">
               {followedArtists.map((name) => (
-                <span
+                <button
                   key={name}
-                  className="px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/10 text-sm font-semibold text-white"
+                  type="button"
+                  onClick={() => onOpenArtist?.(name)}
+                  className="px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/10 text-sm font-semibold text-white hover:bg-white/[0.12] cursor-pointer"
                 >
                   {name}
-                </span>
+                </button>
               ))}
             </div>
           </section>
