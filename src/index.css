@@ -698,3 +698,11 @@ html.light .bg-black,
 [data-theme="cartoon"] .fixed.inset-0 button { color: #be185d !important; }
 [data-theme="gold"] .fixed.inset-0 button { color: #ffe9a8 !important; }
 [data-theme="pixel"] .fixed.inset-0 button { color: #86efac !important; }
+
+/* Latar pemutar bersih per tema, tanpa blur sampul keruh */
+[data-theme="cartoon"] .fixed.inset-0 > img,
+[data-theme="light"] .fixed.inset-0 > img,
+[data-theme="latte"] .fixed.inset-0 > img { display: none !important; }
+[data-theme="cartoon"] .fixed.inset-0 {
+  background: linear-gradient(170deg, #fff7ed, #ffe4f1 52%, #e0f2fe) !important;
+}
