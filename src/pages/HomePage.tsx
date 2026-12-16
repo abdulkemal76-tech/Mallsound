@@ -129,7 +129,7 @@ const HOME_FILTERS: { id: HomeFilter; label: string }[] = [
   { id: 'musik', label: 'Musik' },
   { id: 'playlist', label: 'Playlist' },
   { id: 'artis', label: 'Artis' },
-  { id: 'radio', label: 'Radio' },
+  { id: 'radio', label: 'Campuran' },
 ];
 
 // Pencocokan artis yang sama seperti halaman artis (v90): cocok persis,
@@ -1040,9 +1040,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   )}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
                   <span className="relative block p-3.5 pt-14">
-                    <span className="block text-[10px] font-black tracking-widest text-emerald-300">
-                      MIX HARIAN
-                    </span>
                     <span className="block text-base font-black text-white truncate mt-0.5">
                       {name}
                     </span>

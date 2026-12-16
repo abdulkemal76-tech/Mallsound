@@ -2635,7 +2635,7 @@ export function App() {
     try {
       localStorage.setItem('mallsound_playback_queue', JSON.stringify(shuffled));
     } catch {}
-    showToast(`📻 Radio untuk "${track.title}" dimulai!`);
+    showToast(`Campuran lagu mirip "${track.title}" dimulai`);
   };
 
   const handleAddCustomTrack = async (trackData: {

@@ -354,8 +354,14 @@ export const SocialHub: React.FC<SocialHubProps> = ({
         `${window.location.origin}${window.location.pathname}?party=${id}`,
         'Link dengarkan bareng'
       );
-    } catch {
-      onShowToast('Gagal memulai sesi. Coba lagi sebentar lagi.');
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : err instanceof Error
+            ? err.message.slice(0, 60)
+            : 'tidak diketahui';
+      onShowToast(`Gagal memulai sesi (${code})`);
     } finally {
       setBusy('');
     }
@@ -614,7 +620,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Headphones className="w-4 h-4 text-emerald-400" /> Dengarkan Bareng
-        </h3><p className="text-xs text-white/45">Putar lagu yang sama di waktu yang sama dengan teman, kayak radio berdua.</p>
+        </h3><p className="text-xs text-white/45">Putar lagu yang sama di waktu yang sama dengan temanmu.</p>
         {session ? (
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3 flex items-center justify-between gap-3">
             <div className="min-w-0">

@@ -281,7 +281,7 @@ export const TrackActionModal: React.FC<TrackActionModalProps> = ({
                 type="button"
                 onClick={() => {
                   onStartRadio(track);
-                  onShowToast(`📻 Memulai radio musik untuk "${track.title}"`);
+                  onShowToast(`Memulai campuran lagu mirip "${track.title}"`);
                   onClose();
                 }}
                 className="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl hover:bg-white/10 text-white transition-colors cursor-pointer text-left"
