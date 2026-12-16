@@ -599,10 +599,10 @@ const NeonDJCanvasStage: React.FC<{
       ctx.lineWidth = 2.5;
 
       ctx.beginPath();
-      ctx.moveTo(-140, 10);
-      ctx.quadraticCurveTo(-128, -90, -60, -105);
-      ctx.lineTo(60, -105);
-      ctx.quadraticCurveTo(128, -90, 140, 10);
+      ctx.moveTo(-92, 10);
+      ctx.quadraticCurveTo(-84, -90, -42, -105);
+      ctx.lineTo(42, -105);
+      ctx.quadraticCurveTo(84, -90, 92, 10);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -645,10 +645,10 @@ const NeonDJCanvasStage: React.FC<{
       ctx.fillStyle = '#070112';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(-110, -85);
-      ctx.quadraticCurveTo(-128, -35, leftHandX - 10, leftHandY);
-      ctx.lineTo(leftHandX + 14, leftHandY + 4);
-      ctx.quadraticCurveTo(-86, -42, -75, -84);
+      ctx.moveTo(-72, -85);
+      ctx.quadraticCurveTo(-92, -35, leftHandX - 8, leftHandY);
+      ctx.lineTo(leftHandX + 12, leftHandY + 4);
+      ctx.quadraticCurveTo(-58, -42, -50, -84);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -658,10 +658,10 @@ const NeonDJCanvasStage: React.FC<{
       const rightHandY = -14 + (activePlaying ? Math.sin(timeSec * Math.PI * 4) * 8 : 0);
 
       ctx.beginPath();
-      ctx.moveTo(110, -85);
-      ctx.quadraticCurveTo(128, -35, rightHandX + 10, rightHandY);
-      ctx.lineTo(rightHandX - 14, rightHandY + 4);
-      ctx.quadraticCurveTo(86, -42, 75, -84);
+      ctx.moveTo(72, -85);
+      ctx.quadraticCurveTo(92, -35, rightHandX + 8, rightHandY);
+      ctx.lineTo(rightHandX - 12, rightHandY + 4);
+      ctx.quadraticCurveTo(58, -42, 50, -84);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -1213,7 +1213,7 @@ export const DJPage: React.FC<DJPageProps> = ({
         {/* =================================================================
             2. NOW PLAYING DECK & ULTRA-FAST CANVAS STAGE
         ================================================================= */}
-        <section className="bg-white/[0.04] border border-white/10 rounded-3xl p-5 sm:p-6 relative space-y-5">
+        <section className="bg-white/[0.04] border border-white/10 rounded-3xl p-4 sm:p-5 relative space-y-3.5">
           {/* Subtle Top Accent */}
           <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-fuchsia-400/50 to-transparent" />
 
