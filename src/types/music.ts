@@ -44,6 +44,8 @@ export interface Track {
   releaseDate?: string;
   playsCount: number;
   lyrics: LyricLine[];
+  lyricsSourceDurationSec?: number;
+  lyricsSynced?: boolean;
   synthConfig?: SynthComposition;
   isCustom?: boolean;
   ownerId?: string;
