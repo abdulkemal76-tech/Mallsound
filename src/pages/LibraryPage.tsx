@@ -33,6 +33,7 @@ import { Track, Playlist, PlaylistCoverTheme } from '../types/music';
 import { SHOEGAZE_INDO_PLAYLIST_ID } from '../data/shoegazeIndoTracks';
 import { getAllOfflineTracks, saveAudioBlob } from '../offlineCache';
 import { listOfflineTracks, offlinePlayableTrack } from '../services/offlineTracks';
+import { lookupCatalogTracksByIds } from '../services/musicApi';
 import { MOOD_PLAYLIST_IDS } from '../data/moodPlaylists';
 import { GENRE_PLAYLIST_IDS } from '../data/genrePlaylists';
 
@@ -246,6 +247,35 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   );
   const [selectedFolder, setSelectedFolder] = useState<ActiveFolder | null>(null);
   const [offlineTracks, setOfflineTracks] = useState<Track[]>([]);
+  const [lookedUpTracks, setLookedUpTracks] = useState<Track[]>([]);
+  // Muat metadata lagu playlist yang belum dikenal (ID iTunes/angka
+  // polos) supaya tidak tampil sebagai placeholder kosong.
+  useEffect(() => {
+    const known = new Set(
+      [...allTracks, ...importedTracks, ...favoriteTracks, ...recentlyPlayed].map(
+        (t) => t.id,
+      ),
+    );
+    const missing = Array.from(
+      new Set(
+        playlists.flatMap((pl) => pl.trackIds).filter((id) => !known.has(id)),
+      ),
+    ).filter((id) => id.startsWith('itunes_') || /^\d+$/.test(id));
+    if (missing.length === 0) return;
+    let cancelled = false;
+    lookupCatalogTracksByIds(missing).then((tracks) => {
+      if (!cancelled && tracks.length > 0) {
+        setLookedUpTracks((prev) => {
+          const map = new Map(prev.map((t) => [t.id, t]));
+          tracks.forEach((t) => map.set(t.id, t));
+          return Array.from(map.values());
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [playlists, allTracks, importedTracks, favoriteTracks, recentlyPlayed]);
   useEffect(() => {
     (async () => {
       const [cache, legacy] = await Promise.all([
@@ -287,6 +317,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     // dipakai kalau allTracks kosong, padahal allTracks tidak pernah
     // kosong). allTracks terakhir supaya data kanonis menang.
     const pool = [
+      ...lookedUpTracks,
       ...importedTracks,
       ...favoriteTracks,
       ...recentlyPlayed,
@@ -296,30 +327,12 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     const map = new Map<string, Track>();
     pool.forEach((t) => map.set(t.id, t));
 
-    return playlist.trackIds.map((id) => {
-      const found = map.get(id);
-      if (found) return found;
-      // Graceful fallback track placeholder so song is never dropped.
-      // v115: jangan tampilkan ID angka mentah sebagai judul.
-      const cleanTitle = id.replace(/^itunes_|^yt_|^trk_/, '').replace(/[-_]/g, ' ').trim();
-      const isNumericId = /^\d+$/.test(cleanTitle);
-      return {
-        id,
-        title: isNumericId || !cleanTitle
-          ? 'Lagu belum termuat'
-          : cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1),
-        artist: isNumericId ? '—' : 'MallSound Studio',
-        album: playlist.title,
-        genre: 'Pop',
-        coverUrl: '',
-        audioUrl: '',
-        durationSec: 210,
-        bitrateLabel: '24-bit Hi-Fi',
-        releaseYear: 2024,
-        playsCount: 0,
-        lyrics: [],
-      };
-    });
+    // Lagu tanpa metadata tidak ditampilkan sebagai placeholder
+    // kosong; metadata-nya dimuat lewat lookup di atas, dan yang
+    // tetap tidak ketemu dibersihkan dari daftar tampilan.
+    return playlist.trackIds
+      .map((id) => map.get(id))
+      .filter((t): t is Track => Boolean(t && t.title && t.artist));
   };
 
   // Currently opened playlist
@@ -349,7 +362,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const activePlaylistTracks = useMemo(() => {
     if (!activePlaylist) return [];
     return resolvePlaylistTracks(activePlaylist);
-  }, [activePlaylist, allTracks, importedTracks, favoriteTracks, recentlyPlayed, resolvedCustomTracks]);
+  }, [activePlaylist, allTracks, importedTracks, favoriteTracks, recentlyPlayed, resolvedCustomTracks, lookedUpTracks]);
 
   // Total duration of current playlist
   const activePlaylistTotalSec = useMemo(() => {
