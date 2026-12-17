@@ -1014,3 +1014,146 @@ html.light .bg-black,
   background-color: #0f172a !important;
   color: #ffffff !important;
 }
+
+/* ===== Audit kontras tema cerah: hero artis, tile Mood, permukaan gelap =====
+   Akar masalah: tema cerah menggelapkan .text-white, tetapi hero artis
+   (gradasi hitam) dan tile Mood/Genre (warna inline gelap) tetap gelap,
+   sehingga teks cokelat gelap hilang di atasnya. */
+
+/* Hero halaman artis & profil pengguna: gradasi pastel terang di tema cerah */
+[data-theme="cartoon"] .bg-gradient-to-b.from-black\/30,
+[data-theme="cartoon"] .bg-gradient-to-b.from-black\/25 {
+  background-image: linear-gradient(180deg, rgba(255,247,237,0.72), rgba(255,228,241,0.88) 58%, #fff7ed) !important;
+}
+[data-theme="light"] .bg-gradient-to-b.from-black\/30,
+[data-theme="light"] .bg-gradient-to-b.from-black\/25,
+[data-theme="latte"] .bg-gradient-to-b.from-black\/30,
+[data-theme="latte"] .bg-gradient-to-b.from-black\/25 {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(238,242,247,0.92) 58%, #f8fafc) !important;
+}
+/* Teks & tombol di hero tema cerah: pekat dan berkotak putih */
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/30) .text-white,
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/25) .text-white {
+  color: #831843 !important;
+}
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/30) [class*="text-white/"],
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/25) [class*="text-white/"] {
+  color: rgba(131,24,67,0.88) !important;
+}
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/30) .text-white,
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/25) .text-white,
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/30) .text-white,
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/25) .text-white {
+  color: #0f172a !important;
+}
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/30) [class*="text-white/"],
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/25) [class*="text-white/"],
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/30) [class*="text-white/"],
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/25) [class*="text-white/"] {
+  color: rgba(15,23,42,0.78) !important;
+}
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/30) button,
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/25) button {
+  background-color: #ffffff !important;
+  border: 3px solid #f9a8d4 !important;
+  color: #be185d !important;
+  box-shadow: 0 4px 0 rgba(244,114,182,0.4) !important;
+}
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/30) button,
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/25) button,
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/30) button,
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/25) button {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(15,23,42,0.22) !important;
+  color: #0f172a !important;
+}
+/* Tombol putar hijau hero tetap hijau, ikonnya gelap */
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/30) button.bg-emerald-500,
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/30) button.bg-emerald-500,
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/30) button.bg-emerald-500 {
+  background-color: #10b981 !important;
+  color: #022c22 !important;
+}
+/* Tombol Kembali hero: tanpa kotak, teks pekat */
+[data-theme="cartoon"] div:has(> .bg-gradient-to-b.from-black\/30) > div > button:first-child,
+[data-theme="light"] div:has(> .bg-gradient-to-b.from-black\/30) > div > button:first-child,
+[data-theme="latte"] div:has(> .bg-gradient-to-b.from-black\/30) > div > button:first-child {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Tile Mood & Genre pencarian: pastel terang, teks gelap terbaca.
+   Warna gelap inline ditimpa !important, palet pastel bergilir per posisi. */
+[data-theme="cartoon"] div.group.cursor-pointer.h-24,
+[data-theme="light"] div.group.cursor-pointer.h-24,
+[data-theme="latte"] div.group.cursor-pointer.h-24 {
+  border: 3px solid rgba(255,255,255,0.9) !important;
+  box-shadow: 0 6px 0 rgba(190,24,93,0.18), 0 14px 26px rgba(190,24,93,0.14) !important;
+}
+[data-theme="light"] div.group.cursor-pointer.h-24,
+[data-theme="latte"] div.group.cursor-pointer.h-24 {
+  border: 1px solid rgba(15,23,42,0.1) !important;
+  box-shadow: 0 10px 24px rgba(15,23,42,0.08) !important;
+}
+[data-theme="cartoon"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+1),
+[data-theme="light"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+1),
+[data-theme="latte"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+1) { background-color: #fde68a !important; }
+[data-theme="cartoon"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+2),
+[data-theme="light"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+2),
+[data-theme="latte"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+2) { background-color: #bfdbfe !important; }
+[data-theme="cartoon"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+3),
+[data-theme="light"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+3),
+[data-theme="latte"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+3) { background-color: #fbcfe8 !important; }
+[data-theme="cartoon"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+4),
+[data-theme="light"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+4),
+[data-theme="latte"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+4) { background-color: #ddd6fe !important; }
+[data-theme="cartoon"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+5),
+[data-theme="light"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+5),
+[data-theme="latte"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+5) { background-color: #bbf7d0 !important; }
+[data-theme="cartoon"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+6),
+[data-theme="light"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+6),
+[data-theme="latte"] .grid > div.group.cursor-pointer.h-24:nth-child(6n+6) { background-color: #a5f3fc !important; }
+[data-theme="cartoon"] div.group.cursor-pointer.h-24 .text-white {
+  color: #831843 !important;
+  text-shadow: none !important;
+}
+[data-theme="cartoon"] div.group.cursor-pointer.h-24 [class*="text-white/"] {
+  color: rgba(131,24,67,0.78) !important;
+}
+[data-theme="light"] div.group.cursor-pointer.h-24 .text-white,
+[data-theme="latte"] div.group.cursor-pointer.h-24 .text-white {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] div.group.cursor-pointer.h-24 [class*="text-white/"],
+[data-theme="latte"] div.group.cursor-pointer.h-24 [class*="text-white/"] {
+  color: rgba(15,23,42,0.7) !important;
+}
+
+/* Permukaan gelap lain yang belum tercakup tema cerah */
+[data-theme="cartoon"] .bg-neutral-800, [data-theme="cartoon"] .bg-zinc-800,
+[data-theme="cartoon"] .bg-zinc-900, [data-theme="cartoon"] .bg-slate-800,
+[data-theme="cartoon"] .bg-slate-900, [data-theme="cartoon"] .bg-slate-950 {
+  background-color: #fff1f6 !important;
+  color: #831843 !important;
+}
+[data-theme="light"] .bg-neutral-800, [data-theme="light"] .bg-zinc-800,
+[data-theme="light"] .bg-zinc-900, [data-theme="light"] .bg-slate-800,
+[data-theme="light"] .bg-slate-900, [data-theme="light"] .bg-slate-950,
+[data-theme="latte"] .bg-neutral-800, [data-theme="latte"] .bg-zinc-800,
+[data-theme="latte"] .bg-zinc-900, [data-theme="latte"] .bg-slate-800,
+[data-theme="latte"] .bg-slate-900, [data-theme="latte"] .bg-slate-950 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Tombol/kartu gradasi warna pekat: teksnya wajib putih di tema cerah */
+[data-theme="cartoon"] .bg-gradient-to-r.text-white,
+[data-theme="cartoon"] .bg-gradient-to-br.text-white,
+[data-theme="light"] .bg-gradient-to-r.text-white,
+[data-theme="light"] .bg-gradient-to-br.text-white,
+[data-theme="latte"] .bg-gradient-to-r.text-white,
+[data-theme="latte"] .bg-gradient-to-br.text-white {
+  color: #ffffff !important;
+}
