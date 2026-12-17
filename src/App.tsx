@@ -2908,10 +2908,9 @@ export function App() {
   // Active lyric index calculation
   const activeLyricIndex = useMemo(() => {
     if (!currentTrack.lyrics || currentTrack.lyrics.length === 0) return -1;
-    // v122 — dahului 0,4 dtk: waktu putar diperbarui per langkah 0,5 dtk
-    // (mode ringan anti-panas) dan timestamp lirik cenderung sedikit
-    // telat, jadi tanpa ini sorotan selalu tertinggal dari bunyi.
-    const t = currentTimeSec + 0.4;
+    // Lirik dilaporkan kecepetan (sorotan mendahului bunyi): jangan
+    // didahului lagi, mundurkan 0,3 dtk supaya baris aktif pas vokal.
+    const t = currentTimeSec - 0.3;
     for (let i = currentTrack.lyrics.length - 1; i >= 0; i--) {
       if (t >= currentTrack.lyrics[i].timeSec) {
         return i;
