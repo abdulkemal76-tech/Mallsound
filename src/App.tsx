@@ -149,11 +149,8 @@ function parseLyricsLines(rawText: string, durationSec: number): LyricLine[] {
   if (lines.length === 0) {
     return [{ timeSec: 0, text: 'Instrumental — MallSound' }];
   }
-  const interval = Math.max(8, Math.floor((durationSec - 10) / lines.length));
-  return lines.map((text, idx) => ({
-    timeSec: idx * interval,
-    text,
-  }));
+  void durationSec;
+  return lines.map((text) => ({ timeSec: -1, text }));
 }
 
 export function App() {
@@ -922,7 +919,7 @@ export function App() {
             setIsLoadingLyrics(false);
             setCurrentTrack((prev) => {
               if (prev.id !== track.id) return prev;
-              return { ...prev, lyrics: lyricsResult };
+              return { ...prev, lyrics: lyricsResult.lines, lyricsSourceDurationSec: lyricsResult.sourceDurationSec, lyricsSynced: lyricsResult.synced };
             });
           })
           .catch(() => {
@@ -1269,7 +1266,9 @@ export function App() {
           if (prev.id !== track.id) return prev;
           return {
             ...prev,
-            lyrics: lyricsResult,
+            lyrics: lyricsResult.lines,
+            lyricsSourceDurationSec: lyricsResult.sourceDurationSec,
+            lyricsSynced: lyricsResult.synced,
           };
         });
       })
@@ -2908,9 +2907,16 @@ export function App() {
   // Active lyric index calculation
   const activeLyricIndex = useMemo(() => {
     if (!currentTrack.lyrics || currentTrack.lyrics.length === 0) return -1;
-    // Lirik dilaporkan kecepetan (sorotan mendahului bunyi): jangan
-    // didahului lagi, mundurkan 0,3 dtk supaya baris aktif pas vokal.
-    const t = currentTimeSec;
+    if (currentTrack.lyricsSynced === false) return -1;
+    // Penyelarasan subtitle: video resmi sering punya intro lebih
+    // panjang dari versi album sumber LRC (mis. Ah: video 233 dtk,
+    // LRC 228 dtk). Selisih durasi = offset intro, geser lirik
+    // mundur sebesar itu (dibatasi 0-20 dtk, hanya bila >=2 dtk).
+    // Jeda aman 0,35 dtk: baris aktif sesudah vokal benar-benar masuk,
+    // bukan mendahului bunyi. Tanpa skala tempo.
+    const srcDur = currentTrack.lyricsSourceDurationSec || 0;
+    const introOffset = srcDur > 0 && durationSec - srcDur >= 2 ? Math.min(20, durationSec - srcDur) : 0;
+    const t = currentTimeSec - introOffset - 0.35;
     for (let i = currentTrack.lyrics.length - 1; i >= 0; i--) {
       if (t >= currentTrack.lyrics[i].timeSec) {
         return i;
@@ -2920,7 +2926,7 @@ export function App() {
     // aktif, jadi lirik tidak disorot dan tidak digulir. Dulu kembali
     // ke baris 0 sehingga guliran jalan padahal belum ada yang nyanyi.
     return -1;
-  }, [currentTrack.lyrics, currentTimeSec]);
+  }, [currentTrack.lyrics, currentTrack.lyricsSynced, currentTrack.lyricsSourceDurationSec, currentTimeSec, durationSec]);
 
   // Progress percentage for mini player
   const progressPercent = durationSec > 0 ? (currentTimeSec / durationSec) * 100 : 0;
