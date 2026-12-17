@@ -494,7 +494,9 @@ export async function fetchArtistDiscography(
 }
 
 export async function lookupCatalogTracksByIds(trackIds: string[]): Promise<Track[]> {
-  const itunesIds = trackIds.filter((id) => id.startsWith('itunes_'));
+  const itunesIds = trackIds.filter(
+    (id) => id.startsWith('itunes_') || /^\d+$/.test(id),
+  );
   if (itunesIds.length === 0) return [];
   try {
     const res = await fetch(
@@ -502,7 +504,14 @@ export async function lookupCatalogTracksByIds(trackIds: string[]): Promise<Trac
     );
     if (!res.ok) return [];
     const data = await res.json();
-    return Array.isArray(data.tracks) ? data.tracks : [];
+    const tracks: Track[] = Array.isArray(data.tracks) ? data.tracks : [];
+    // Playlist lama bisa menyimpan ID angka polos tanpa awalan itunes_;
+    // beri alias ID polos supaya cocok dengan trackIds playlist itu.
+    const plainIds = new Set(trackIds.filter((id) => /^\d+$/.test(id)));
+    const aliases = tracks
+      .filter((t) => plainIds.has(t.id.replace(/^itunes_/, '')))
+      .map((t) => ({ ...t, id: t.id.replace(/^itunes_/, '') }));
+    return [...tracks, ...aliases];
   } catch {
     return [];
   }
@@ -656,6 +665,8 @@ export const POPULAR_YT_MAP: Record<string, string> = {
   // Dongker (verified via oEmbed)
   'bertaruh pada api': 'fjAFcewRl64',
   'dongker - bertaruh pada api': 'fjAFcewRl64',
+  'nyaris sempurna, sedikit cacat': 'OwRwLdfnsDg',
+  'dongker - nyaris sempurna, sedikit cacat': 'OwRwLdfnsDg',
   'tuhan di reruntuh kota': 'hzu_5lUQFk8',
   'dongker - tuhan di reruntuh kota': 'hzu_5lUQFk8',
   'lautan bunga warna terang': 'ETLJ1ZgtvM0',
