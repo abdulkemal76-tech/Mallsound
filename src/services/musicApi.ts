@@ -620,7 +620,11 @@ export async function fetchTrackLyrics(
       );
       const bestWithSynced = ranked.find((r) => Boolean(r.syncedLyrics));
       if (bestWithSynced?.syncedLyrics) {
-        const parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
+        let parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
+        if (knownDuration && bestWithSynced.duration) {
+          const factor = Math.min(1.25, Math.max(0.8, knownDuration / bestWithSynced.duration));
+          if (Math.abs(factor - 1) > 0.01) parsed = parsed.map(l => ({...l, timeSec: Number((l.timeSec*factor).toFixed(2))}));
+        }
         if (parsed.length > 0) return parsed;
       }
     }
