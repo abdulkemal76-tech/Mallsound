@@ -850,7 +850,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                           else lyricLineRefs.current.delete(i);
                         }}
                         type="button"
-                        onClick={() => onSeek(line.timeSec)}
+                        onClick={() => { if (line.timeSec >= 0) onSeek(line.timeSec); }}
                         style={{ opacity }}
                         className="block w-full text-left font-display font-black text-[26px] sm:text-3xl leading-[1.3] text-white py-2.5 transition-opacity duration-300 cursor-pointer"
                       >
