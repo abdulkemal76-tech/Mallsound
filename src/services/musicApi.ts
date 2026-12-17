@@ -621,6 +621,19 @@ export async function fetchTrackLyrics(
       const bestWithSynced = ranked.find((r) => Boolean(r.syncedLyrics));
       if (bestWithSynced?.syncedLyrics) {
         let parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
+        // Offset intro per-lagu terverifikasi (sama seperti backend):
+        // "Ah" Nadin Amizah lyric video resmi 233 dtk vs audio 228 dtk.
+        const LYRIC_INTRO_OFFSET_SEC: Record<string, number> = {
+          'nadin amizah|ah': 5,
+        };
+        const introOffset =
+          LYRIC_INTRO_OFFSET_SEC[`${wantArtist}|${wantTitle}`] || 0;
+        if (introOffset) {
+          parsed = parsed.map((line) => ({
+            ...line,
+            timeSec: Number((line.timeSec + introOffset).toFixed(2)),
+          }));
+        }
         // JANGAN skalakan timestamp: beda durasi biasanya intro/outro,
         // bukan tempo. Skala bikin lirik ngegulir kecepetan/ketinggalan.
         // Timestamp LRC dipakai apa adanya.
