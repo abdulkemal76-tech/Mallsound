@@ -605,7 +605,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 Aplikasi Android MallSound (APK)
               </h4>
               <p className="text-[11px] text-white/60 leading-relaxed break-words">
-                Cara paling gampang: pasang APK resmi MallSound v1.8.6 (3,6 MB,
+                Cara paling gampang: pasang APK resmi MallSound v1.8.7 (3,6 MB,
                 Android 6.0+). Musik tetap bunyi di latar belakang dan ganti
                 lagu otomatis, tanpa browser dan tanpa ekstensi.
               </p>
@@ -624,7 +624,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-sm font-bold transition-colors"
             >
               <Download className="w-4 h-4" />
-              <span>Unduh APK MallSound v1.8.6</span>
+              <span>Unduh APK MallSound v1.8.7</span>
             </a>
           )}
           <p className="text-[10px] text-white/40 leading-relaxed">
