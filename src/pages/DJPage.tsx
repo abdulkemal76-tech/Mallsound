@@ -873,7 +873,7 @@ const NeonDJCanvasStage: React.FC<{
       const activePlaying = isPlayingRef.current;
       const rate = playbackRateRef.current || 1.0;
       const spdMode = lightSpeedRef.current;
-      const spdMult = spdMode === 'hyper' ? 0.9 : spdMode === 'turbo' ? 0.65 : 0.35;
+      const spdMult = spdMode === 'hyper' ? 2.2 : spdMode === 'turbo' ? 1.4 : 0.35;
 
       if (activePlaying) {
         accumulatedTime += deltaSec * rate * spdMult;
