@@ -279,17 +279,34 @@ async function searchYouTubeCandidates(
   query: string,
   expectedDurationSec?: number,
 ): Promise<YtCandidate[]> {
-  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-    `${query} official audio`
-  )}`;
-  const response = await fetch(searchUrl, {
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-      'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
-    },
-  });
-  const html = await response.text();
+  // Dua varian pencarian: "official audio" saja sering hanya
+  // memunculkan music video/cover; varian Topic memunculkan audio
+  // album resmi dari YouTube Music.
+  const searchQueries = [
+    `${query} official audio`,
+    `${query} topic`,
+    `${query} provided to youtube`,
+  ];
+  const htmlPages = await Promise.all(
+    searchQueries.map(async (sq) => {
+      try {
+        const response = await fetch(
+          `https://www.youtube.com/results?search_query=${encodeURIComponent(sq)}`,
+          {
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+              'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+            },
+          },
+        );
+        return await response.text();
+      } catch {
+        return '';
+      }
+    }),
+  );
+  const html = htmlPages.join('\n');
 
   const parseLength = (s?: string): number | null => {
     if (!s) return null;
@@ -305,7 +322,7 @@ async function searchYouTubeCandidates(
   }
   const raw: RawCandidate[] = [];
   const seen = new Set<string>();
-  const chunks = html.split('"videoRenderer":{').slice(1, 25);
+  const chunks = html.split('"videoRenderer":{').slice(1, 73);
   chunks.forEach((chunk, order) => {
     const idMatch = chunk.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
     if (!idMatch || seen.has(idMatch[1])) return;
@@ -345,38 +362,115 @@ async function searchYouTubeCandidates(
     expectedDurationSec && expectedDurationSec > 30 && expectedDurationSec !== 210
       ? expectedDurationSec
       : 0;
+  // Query selalu berbentuk "Artis - Judul" dari frontend. Pisahkan
+  // keduanya: penyaringan lagu asli berlaku umum untuk semua artis.
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const [artistPart, ...titleParts] = query.split(' - ');
+  const artistName = norm(artistPart || '');
+  const songTitle = norm(titleParts.join(' - '));
+  const songWords = songTitle.split(' ').filter((w) => w.length > 2);
+  const titleMatchesSong = (t: string) => {
+    const nt = ` ${norm(t)} `;
+    if (songTitle && nt.includes(` ${songTitle} `)) return true;
+    if (songWords.length === 0) return false;
+    const hit = songWords.filter((w) => nt.includes(` ${w} `)).length;
+    return hit / songWords.length >= 0.7;
+  };
+  const isOfficialOwner = (owner: string) => {
+    const o = norm(owner);
+    if (!artistName || !o) return false;
+    const compact = o.replace(/ /g, '');
+    const artistCompact = artistName.replace(/ /g, '');
+    return (
+      o === artistName ||
+      o === `${artistName} topic` ||
+      o === `${artistName} official` ||
+      o === `${artistName} vevo` ||
+      o.startsWith(`${artistName} `) ||
+      compact === artistCompact ||
+      compact === `${artistCompact}topic` ||
+      compact === `${artistCompact}official` ||
+      compact === `${artistCompact}vevo`
+    );
+  };
+  const isBadRecording = (cand: RawCandidate) =>
+    /cover|akustik|acoustic|gitar|guitar|fingerstyle|tutorial|chord|kunci|lesson|reaction|shorts|karaoke|instrumental|sped up|slowed|nightcore|8d audio/.test(
+      cand.title,
+    ) ||
+    /\blive\b|fancam|fan cam|konser|concert|panggung|stage/.test(cand.title) ||
+    /cover|akustik|gitar|guitar/.test(cand.owner);
+  const durationDiff = (cand: RawCandidate) =>
+    knownDuration && cand.durationSec
+      ? Math.abs(cand.durationSec - knownDuration)
+      : null;
+
   const score = (cand: RawCandidate) => {
     let s = -cand.order;
     const t = cand.title;
-    if (t.includes('official audio')) s += 30;
-    if (cand.owner.includes('topic')) s += 30;
+    const official = isOfficialOwner(cand.owner);
+    if (official) s += 150;
+    if (cand.owner.includes('topic')) s += official ? 40 : 10;
+    if (t.includes('official audio')) s += 40;
     if (t.includes('official music video') || t.includes('music video')) s -= 25;
-    if (/\blive\b|fancam|fan cam|konser|concert|panggung|stage/.test(t)) s -= 80;
-    // Rekaman live sering menyamar di nama channel ("Live Konser ...")
-    // dengan judul polos — timing vokalnya beda dari versi album.
-    if (/\blive\b|konser|concert/.test(cand.owner)) s -= 20;
-    // Judul polos tanpa embel-embel dalam kurung cenderung unggahan audio.
-    if (!t.includes('(') && !t.includes('[')) s += 10;
-    if (t.includes('lyric')) s -= 10;
-    if (t.includes('cover')) s -= 80;
-    if (/akustik|acoustic|gitar|guitar|fingerstyle|tutorial|chord|kunci|tab\b|lesson|reaction|shorts/.test(t)) s -= 80;
-    if (/cover|akustik|gitar|guitar/.test(cand.owner)) s -= 60;
-    const artistName = query.split(' - ')[0]?.trim().toLowerCase();
-    if (artistName && cand.owner.includes(artistName)) s += 50;
-    if (artistName && t.includes(artistName)) s += 20;
-    if (/sped up|slowed|nightcore|8d audio|karaoke|instrumental/.test(t)) s -= 30;
-    if (knownDuration && cand.durationSec) {
-      const diff = Math.abs(cand.durationSec - knownDuration);
-      if (diff <= 3) s += 40;
-      else if (diff <= 8) s += 25;
-      else if (diff <= 15) s += 10;
-      else if (diff > 60) s -= 80;
-      else if (diff > 30) s -= 40;
+    if (/\blive\b|fancam|fan cam|konser|concert|panggung|stage/.test(t)) s -= 120;
+    if (/\blive\b|konser|concert/.test(cand.owner)) s -= 60;
+    if (!t.includes('(') && !t.includes('[')) s += 5;
+    // Lyric video dari channel resmi artis adalah lagu asli; yang
+    // ditolak hanya unggahan lirik orang lain.
+    if (t.includes('lyric')) s += official ? 10 : -40;
+    if (t.includes('cover')) s -= 150;
+    if (/akustik|acoustic|gitar|guitar|fingerstyle|tutorial|chord|kunci|tab\b|lesson|reaction|shorts/.test(t)) s -= 150;
+    if (/cover|akustik|gitar|guitar/.test(cand.owner)) s -= 100;
+    if (/sped up|slowed|nightcore|8d audio|karaoke|instrumental/.test(t)) s -= 120;
+    // Judul harus lagu yang diminta, bukan lagu lain dari artis sama.
+    if (songTitle) s += titleMatchesSong(t) ? 60 : -150;
+    // Nama artis di judul saja tidak cukup (cover pun menulisnya);
+    // owner bukan artis/Topic/resmi kena penalti berat.
+    if (artistName) {
+      if (norm(t).includes(artistName)) s += 10;
+      else s -= 80;
+      if (!official) s -= 70;
+    }
+    const diff = durationDiff(cand);
+    if (diff !== null) {
+      if (diff <= 3) s += 30;
+      else if (diff <= 8) s += 20;
+      else if (diff <= 15) s += 8;
+      else if (diff > 45) s -= 150;
+      else if (diff > 30) s -= 80;
     }
     return s;
   };
 
-  return raw
+  let pool = raw.filter((cand) => titleMatchesSong(cand.title));
+  if (pool.length === 0) pool = raw;
+  // Bila ada kandidat resmi (owner artis/Topic) untuk lagu ini, buang
+  // semua unggahan orang lain — cover gitar tidak boleh menang hanya
+  // karena durasinya pas.
+  const officialPool = pool.filter(
+    (cand) => isOfficialOwner(cand.owner) && !isBadRecording(cand),
+  );
+  if (officialPool.length > 0) pool = officialPool;
+  else {
+    const cleanPool = pool.filter((cand) => !isBadRecording(cand));
+    if (cleanPool.length > 0) pool = cleanPool;
+  }
+  // Durasi jauh beda = bukan rekaman albumnya, tolak bila ada pilihan.
+  if (knownDuration) {
+    const closePool = pool.filter((cand) => {
+      const diff = durationDiff(cand);
+      return diff === null || diff <= 45;
+    });
+    if (closePool.length > 0) pool = closePool;
+  }
+
+  return pool
     .sort((a, b) => score(b) - score(a))
     .slice(0, 8)
     .map(({ videoId, durationSec }) => ({ videoId, durationSec }));
@@ -837,7 +931,7 @@ app.get('/api/playlist/import', async (req, res) => {
     for (let i = 0; i < candidates.length; i += batchSize) {
       const batch = candidates.slice(i, i + batchSize);
       const searchPromises = batch.map(async (c) => {
-        const queryTerm = `${c.artist} ${c.title}`.trim();
+        const queryTerm = `${c.artist} - ${c.title}`.trim();
         // Resolve a YouTube videoId at import time when the import source
         // didn't provide one (Spotify imports have no videoId). Without
         // this the song has no videoId and only gets one at play time via
