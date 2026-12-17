@@ -749,12 +749,11 @@ html.light .bg-black,
   border: none !important;
 }
 /* Blur sampul & lapisan gelap di panel lirik/antrean tema cerah */
-[data-theme="light"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img,
-[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img,
-[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img,
-[data-theme="light"] .fixed.inset-0.bg-neutral-950 .bg-black\/45,
-[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .bg-black\/45,
-[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 {
+/* Hanya blur sampul ambient yang disembunyikan; sampul lagu utama
+   (img tanpa blur-2xl) dan toggle sampul/video (bg-black/45) wajib tampil */
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img.blur-2xl,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img.blur-2xl,
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0 > img.blur-2xl {
   display: none !important;
 }
 
@@ -969,4 +968,49 @@ html.light .bg-black,
     radial-gradient(ellipse at 50% -6%, rgba(220,38,38,0.55), transparent 55%),
     linear-gradient(180deg, rgba(5,2,2,0.78), rgba(5,2,2,0.94)),
     url('/batman-bg.jpg') center/cover !important;
+}
+
+/* ===== Pemutar layar penuh tema cerah: sampul & toggle wajib tampil =====
+   Sampul lagu utama tidak boleh ikut tersembunyi aturan blur ambient,
+   dan toggle sampul (headphone) / video (TV) di atas harus jelas terbaca. */
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.z-10 > img,
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.z-10 > img,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .absolute.inset-0.z-10 > img {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+/* Wadah toggle sampul/video */
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 {
+  display: flex !important;
+  background-color: #ffffff !important;
+  border: 3px solid #f9a8d4 !important;
+  box-shadow: 0 4px 0 rgba(244,114,182,0.4) !important;
+}
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .bg-black\/45,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 {
+  display: flex !important;
+  background-color: rgba(15,23,42,0.08) !important;
+  border: 1px solid rgba(15,23,42,0.18) !important;
+}
+/* Ikon toggle: aktif pink/gelap pekat, nonaktif tetap kelihatan */
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 button {
+  color: rgba(190,24,93,0.55) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+[data-theme="cartoon"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 button[class*="bg-white/20"] {
+  background-color: #ec4899 !important;
+  color: #ffffff !important;
+}
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 button,
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 button {
+  color: rgba(15,23,42,0.55) !important;
+  background-color: transparent !important;
+}
+[data-theme="light"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 button[class*="bg-white/20"],
+[data-theme="latte"] .fixed.inset-0.bg-neutral-950 .bg-black\/45 button[class*="bg-white/20"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
 }
