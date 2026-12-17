@@ -873,7 +873,7 @@ const NeonDJCanvasStage: React.FC<{
       const activePlaying = isPlayingRef.current;
       const rate = playbackRateRef.current || 1.0;
       const spdMode = lightSpeedRef.current;
-      const spdMult = spdMode === 'hyper' ? 1.4 : spdMode === 'turbo' ? 1.0 : 0.55;
+      const spdMult = spdMode === 'hyper' ? 0.9 : spdMode === 'turbo' ? 0.65 : 0.35;
 
       if (activePlaying) {
         accumulatedTime += deltaSec * rate * spdMult;
@@ -1044,18 +1044,9 @@ export const DJPage: React.FC<DJPageProps> = ({
     return 'disco';
   });
 
-  const [lightSpeed, setLightSpeed] = useState<DiscoSpeed>(() => {
-    try {
-      const saved = localStorage.getItem('mallsound_dj_console_settings');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.lightSpeed) return parsed.lightSpeed;
-      }
-    } catch {
-      // ignore
-    }
-    return 'hyper';
-  });
+  // Setiap baru dibuka selalu mulai pelan (NORMAL), tidak mewarisi kecepatan
+  // terakhir yang tersimpan — permintaan pengguna 2026-12-16.
+  const [lightSpeed, setLightSpeed] = useState<DiscoSpeed>('normal');
 
   const [lightIntensity, setLightIntensity] = useState<LightIntensity>(() => {
     try {
