@@ -607,7 +607,13 @@ app.get('/api/music/lyrics', async (req, res) => {
 
     const bestWithSynced = ranked.find((r) => Boolean(r.syncedLyrics));
     if (bestWithSynced?.syncedLyrics) {
-      const parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
+      let parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
+      // LRC dari versi durasi beda: skalakan timestamp ke durasi lagu
+      // kita supaya lirik tidak kecepetan/ketinggalan makin jauh.
+      if (knownDuration && bestWithSynced.duration) {
+        const factor = Math.min(1.25, Math.max(0.8, knownDuration / bestWithSynced.duration));
+        if (Math.abs(factor - 1) > 0.01) parsed = parsed.map(l => ({...l, timeSec: Number((l.timeSec*factor).toFixed(2))}));
+      }
       if (parsed.length > 0) {
         res.json({ lyrics: parsed, synced: true });
         return;
