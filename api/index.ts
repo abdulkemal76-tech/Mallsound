@@ -608,6 +608,22 @@ app.get('/api/music/lyrics', async (req, res) => {
     const bestWithSynced = ranked.find((r) => Boolean(r.syncedLyrics));
     if (bestWithSynced?.syncedLyrics) {
       let parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
+      // Offset intro per-lagu terverifikasi: video resmi yang diputar
+      // punya intro lebih panjang daripada versi audio sumber LRC,
+      // jadi semua baris digeser mundur tetap (bukan diskalakan).
+      // "Ah" Nadin Amizah: audio 228 dtk, lyric video resmi 233 dtk,
+      // vokal pertama LRC 0,82 dtk -> geser +5 dtk.
+      const LYRIC_INTRO_OFFSET_SEC: Record<string, number> = {
+        'nadin amizah|ah': 5,
+      };
+      const introOffset =
+        LYRIC_INTRO_OFFSET_SEC[`${wantArtist}|${wantTitle}`] || 0;
+      if (introOffset) {
+        parsed = parsed.map((line) => ({
+          ...line,
+          timeSec: Number((line.timeSec + introOffset).toFixed(2)),
+        }));
+      }
       // LRC dari versi durasi beda: skalakan timestamp ke durasi lagu
       // kita supaya lirik tidak kecepetan/ketinggalan makin jauh.
       // JANGAN skalakan timestamp: beda durasi biasanya intro/outro,
