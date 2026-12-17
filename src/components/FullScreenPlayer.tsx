@@ -191,8 +191,8 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
     const h = container.clientHeight;
     const relTop = lineRect.top - containerRect.top;
     const relBottom = lineRect.bottom - containerRect.top;
-    if (relTop >= h * 0.18 && relBottom <= h * 0.52) return;
-    const targetScrollTop = container.scrollTop + (relTop - h * 0.3);
+    if (relTop >= h * 0.12 && relBottom <= h * 0.68) return;
+    const targetScrollTop = container.scrollTop + (relTop - h * 0.35);
     isAutoScrollingRef.current = true;
     container.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'smooth' });
     window.setTimeout(() => {
