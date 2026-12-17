@@ -551,7 +551,7 @@ export async function fetchTrackLyrics(
   title: string,
   artist: string,
   durationSec: number
-): Promise<LyricLine[]> {
+): Promise<{ lines: LyricLine[]; sourceDurationSec: number; synced: boolean }> {
   try {
     const res = await fetch(
       `/api/music/lyrics?track=${encodeURIComponent(title)}&artist=${encodeURIComponent(
@@ -561,7 +561,7 @@ export async function fetchTrackLyrics(
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.lyrics) && data.lyrics.length > 0) {
-        return data.lyrics;
+        return { lines: data.lyrics, sourceDurationSec: Number(data.sourceDurationSec) || 0, synced: data.synced !== false };
       }
     }
   } catch {
@@ -621,34 +621,17 @@ export async function fetchTrackLyrics(
       const bestWithSynced = ranked.find((r) => Boolean(r.syncedLyrics));
       if (bestWithSynced?.syncedLyrics) {
         let parsed = parseSyncedLyrics(bestWithSynced.syncedLyrics);
-        // Offset intro per-lagu terverifikasi (sama seperti backend):
-        // "Ah" Nadin Amizah lyric video resmi 233 dtk vs audio 228 dtk.
-        const LYRIC_INTRO_OFFSET_SEC: Record<string, number> = {
-          'nadin amizah|ah': 5,
-        };
-        const introOffset =
-          LYRIC_INTRO_OFFSET_SEC[`${wantArtist}|${wantTitle}`] || 0;
-        if (introOffset) {
-          parsed = parsed.map((line) => ({
-            ...line,
-            timeSec: Number((line.timeSec + introOffset).toFixed(2)),
-          }));
-        }
         // JANGAN skalakan timestamp: beda durasi biasanya intro/outro,
         // bukan tempo. Skala bikin lirik ngegulir kecepetan/ketinggalan.
         // Timestamp LRC dipakai apa adanya.
-        if (parsed.length > 0) return parsed;
+        if (parsed.length > 0) return { lines: parsed, sourceDurationSec: bestWithSynced.duration || 0, synced: true };
       }
     }
   } catch {
     // ignore
   }
 
-  return [
-    { timeSec: 0, text: `${title} — ${artist}` },
-    { timeSec: 8, text: 'Nikmati alunan musik berkualitas tinggi di MallSound' },
-    { timeSec: 18, text: 'Buka ikon Pengaturan untuk mengatur Equalizer & Studio' },
-  ];
+  return { lines: [{ timeSec: -1, text: `${title} — ${artist}` }], sourceDurationSec: 0, synced: false };
 }
 
 export const POPULAR_YT_MAP: Record<string, string> = {
