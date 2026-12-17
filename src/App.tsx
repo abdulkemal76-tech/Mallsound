@@ -2910,7 +2910,7 @@ export function App() {
     if (!currentTrack.lyrics || currentTrack.lyrics.length === 0) return -1;
     // Lirik dilaporkan kecepetan (sorotan mendahului bunyi): jangan
     // didahului lagi, mundurkan 0,3 dtk supaya baris aktif pas vokal.
-    const t = currentTimeSec - 0.3;
+    const t = currentTimeSec;
     for (let i = currentTrack.lyrics.length - 1; i >= 0; i--) {
       if (t >= currentTrack.lyrics[i].timeSec) {
         return i;
