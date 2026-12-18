@@ -11,8 +11,8 @@ android {
         applicationId = "id.mallsound.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 19
-        versionName = "1.8.8"
+        versionCode = 20
+        versionName = "1.8.9"
     }
 
     buildTypes {
