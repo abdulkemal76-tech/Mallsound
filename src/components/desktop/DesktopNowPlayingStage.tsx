@@ -96,7 +96,7 @@ export const DesktopNowPlayingStage: React.FC<DesktopNowPlayingStageProps> = ({
     container.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'smooth' });
     window.setTimeout(() => {
       isAutoScrollingRef.current = false;
-    }, 800);
+    }, 500);
   }, [isOpen, activeTab, activeLyricIndex, currentTrack.id]);
 
   if (!isOpen) return null;
