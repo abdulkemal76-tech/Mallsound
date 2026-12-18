@@ -502,14 +502,14 @@ export function App() {
     }
     return BUILT_IN_TRACKS[0].durationSec;
   });
-  // v111 — mode ringan anti-panas: poller progres jalan tiap 250ms,
-  // tapi state waktu hanya diperbarui per langkah 0,5 detik supaya
-  // seluruh pohon App tidak re-render 4x/detik selama lagu diputar.
+  // Poller progres jalan tiap 150ms; state waktu diperbarui per
+  // langkah 0,2 detik supaya lirik aktif tepat waktu (langkah 0,5
+  // lama menambah telat sampai 0,25 dtk) tanpa re-render berlebihan.
   // Deteksi akhir lagu tetap presisi di poller-nya sendiri.
   const lastTimeStepRef = useRef(-1);
   const lastDurationRef = useRef(0);
   const setTimeThrottled = (cur: number) => {
-    const step = Math.round(cur * 2);
+    const step = Math.round(cur * 5);
     if (step !== lastTimeStepRef.current) {
       lastTimeStepRef.current = step;
       setCurrentTimeSec(cur);
@@ -2970,11 +2970,12 @@ export function App() {
     // panjang dari versi album sumber LRC (mis. Ah: video 233 dtk,
     // LRC 228 dtk). Selisih durasi = offset intro, geser lirik
     // mundur sebesar itu (dibatasi 0-20 dtk, hanya bila >=2 dtk).
-    // Jeda aman 0,35 dtk: baris aktif sesudah vokal benar-benar masuk,
-    // bukan mendahului bunyi. Tanpa skala tempo.
+    // Tepat saat vokal: lead kecil 0,10 dtk hanya mengompensasi
+    // latensi poll posisi (150ms), bukan mendahului bunyi secara
+    // terasa. Jeda 0,35 lama bikin lirik telat. Tanpa skala tempo.
     const srcDur = currentTrack.lyricsSourceDurationSec || 0;
     const introOffset = srcDur > 0 && durationSec - srcDur >= 2 ? Math.min(20, durationSec - srcDur) : 0;
-    const t = currentTimeSec - introOffset - 0.35;
+    const t = currentTimeSec - introOffset + 0.10;
     for (let i = currentTrack.lyrics.length - 1; i >= 0; i--) {
       if (t >= currentTrack.lyrics[i].timeSec) {
         return i;
