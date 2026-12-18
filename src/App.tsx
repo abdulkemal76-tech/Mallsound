@@ -806,6 +806,9 @@ export function App() {
   // track can never overwrite the video of the track playing now. Kept in
   // sync by this effect AND set synchronously in handleSelectTrack.
   const currentTrackIdRef = useRef<string | null>(null);
+  // Resolve video gagal beruntun: batasi skip otomatis supaya jaringan
+  // mati tidak menghabiskan seluruh antrean dalam sekejap.
+  const resolveFailSkipRef = useRef(0);
   useEffect(() => {
     currentTrackIdRef.current = currentTrack.id;
   }, [currentTrack.id]);
@@ -1140,6 +1143,7 @@ export function App() {
                   : ytData.videoId
                   ? [ytData.videoId]
                   : [];
+              resolveFailSkipRef.current = 0;
               dbg(`resolve OK: "${track.title}" -> ${ytData.videoId || candidateList[0]} in ${Date.now() - startedAt}ms (attempt ${attempt})`);
               setCurrentYtVideoId(ytData.videoId || candidateList[0]);
               setCurrentYtCandidates(candidateList);
@@ -1155,6 +1159,13 @@ export function App() {
               window.setTimeout(() => tryResolve(attempt + 1), 2000);
             } else {
               dbg(`resolve FAILED: "${track.title}" no videoId after 3 attempts`);
+              // Jangan macet diam di video lagu lama yang sudah ENDED:
+              // lewati ke lagu berikutnya (maks 3 skip beruntun).
+              if (currentTrackIdRef.current === track.id && resolveFailSkipRef.current < 3) {
+                resolveFailSkipRef.current += 1;
+                showToast('Lagu tidak termuat, memutar lagu berikutnya...');
+                if (playerManagerRef.current) playerManagerRef.current.next(false);
+              }
             }
           })
           .catch((err) => {
@@ -1164,6 +1175,11 @@ export function App() {
             } else {
               dbg(`resolve FAILED: "${track.title}" ${String(err)}`);
               console.warn('[App] YouTube resolution failed:', err);
+              if (currentTrackIdRef.current === track.id && resolveFailSkipRef.current < 3) {
+                resolveFailSkipRef.current += 1;
+                showToast('Lagu tidak termuat, memutar lagu berikutnya...');
+                if (playerManagerRef.current) playerManagerRef.current.next(false);
+              }
             }
           });
       };
@@ -1806,6 +1822,13 @@ export function App() {
     if (currentTrack.id === track.id && !forceMode) {
       if (!isPlaying) {
         handleTogglePlay();
+      } else if (durationSec > 5 && currentTimeSec >= durationSec - 2) {
+        // Advance jatuh ke lagu yang sama (antrean isi 1 / duplikat)
+        // dan lagu sudah di ujung: putar ulang dari 0, jangan macet
+        // diam di keadaan ENDED.
+        setYtSeekRequest({ sec: 0, nonce: Date.now() });
+        setCurrentTimeSec(0);
+        setIsPlaying(true);
       }
       return;
     }
@@ -1898,6 +1921,12 @@ export function App() {
         coverUrl: track.coverUrl,
         durationSec: track.durationSec,
       });
+      if (immediateYtId === currentYtVideoId) {
+        // Video yang sama dengan lagu sebelumnya: prop videoId tidak
+        // berubah, player tetap di ENDED lagu lama. Seek ke 0 supaya
+        // lagu ini benar-benar mulai, bukan macet/ngulang diam.
+        setYtSeekRequest({ sec: 0, nonce: Date.now() });
+      }
     }
 
     setIsPlaying(true);
@@ -2140,8 +2169,13 @@ export function App() {
   const autoplaySeedRef = useRef<string>('');
   useEffect(() => {
     if (!isPlaying || playbackQueue.length > 2) return;
-    if (!currentTrack?.id || autoplaySeedRef.current === currentTrack.id) return;
-    autoplaySeedRef.current = currentTrack.id;
+    if (!currentTrack?.id) return;
+    // Seed per lagu + sisa antrean: kalau pencarian gagal/kosong,
+    // antrean menyusut (2->1->0) memicu coba lagi, bukan menyerah
+    // selamanya lalu lagu terakhir ngulang/macet.
+    const seedKey = `${currentTrack.id}:${playbackQueue.length}`;
+    if (autoplaySeedRef.current === seedKey) return;
+    autoplaySeedRef.current = seedKey;
     let cancelled = false;
     (async () => {
       try {
@@ -2153,10 +2187,32 @@ export function App() {
         );
         if (cancelled) return;
         setPlaybackQueue((prev) => {
-          const known = new Set([currentTrack.id, ...prev.map((t) => t.id)]);
+          // Anti-ngulang: dedupe judul+artis (id bisa beda untuk lagu
+          // sama) terhadap lagu sekarang, antrean, DAN yang baru saja
+          // diputar. Dulu autoplay bisa memasukkan lagi lagu yang baru
+          // kesetel karena id-nya berbeda.
+          const normKey = (t: Track) =>
+            `${t.title.trim().toLowerCase()}|${t.artist
+              .split(/[, &]+/)
+              .map((x) => x.trim().toLowerCase())
+              .filter(Boolean)
+              .sort()
+              .join(',')}`;
+          const knownIds = new Set([currentTrack.id, ...prev.map((t) => t.id)]);
+          const knownKeys = new Set([
+            normKey(currentTrack),
+            ...prev.map(normKey),
+            ...recentlyPlayed.slice(0, 15).map(normKey),
+          ]);
+          const seenFresh = new Set<string>();
           const fresh = results
             .flat()
-            .filter((t) => !known.has(t.id))
+            .filter((t) => {
+              const k = normKey(t);
+              if (knownIds.has(t.id) || knownKeys.has(k) || seenFresh.has(k)) return false;
+              seenFresh.add(k);
+              return true;
+            })
             .sort(() => Math.random() - 0.5)
             .slice(0, 10);
           if (fresh.length === 0) return prev;
@@ -2173,14 +2229,16 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [isPlaying, playbackQueue.length, currentTrack?.id]);
+  }, [isPlaying, playbackQueue.length, currentTrack?.id, recentlyPlayed]);
 
   const handleNextTrack = (fromEnded = false) => {
     // Adapter path (v52): for YouTube/Audius playback the PlayerManager
     // owns the advance (queue walk + background defer rule). The legacy
     // logic below stays for the hifi-eq engine.
     if (engineMode !== 'hifi-eq' && playerManagerRef.current) {
-      playerManagerRef.current.next();
+      // fromEnded diteruskan: repeat-one hanya saat lagu habis sendiri,
+      // tombol Next manual selalu pindah lagu.
+      playerManagerRef.current.next(fromEnded);
       return;
     }
 
