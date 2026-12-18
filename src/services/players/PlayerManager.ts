@@ -44,6 +44,60 @@ export type PlayerSource = 'audius' | 'youtube';
 
 export type RepeatModeValue = 'off' | 'all' | 'one';
 
+/** Identitas lagu untuk anti-ngulang: judul + artis ternormalisasi.
+ *  Lagu yang sama bisa masuk antrean dua kali dengan id berbeda
+ *  (katalog vs pencarian), jadi id saja tidak cukup. */
+export function trackIdentityKey(track: { title: string; artist: string }): string {
+  const artist = track.artist
+    .split(/[, &]+/)
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean)
+    .sort()
+    .join(',');
+  return `${track.title.trim().toLowerCase()}|${artist}`;
+}
+
+/** Indeks lagu berikutnya yang BUKAN lagu yang sedang diputar.
+ *  Jalan maju dari index+1 (wrap), melewati duplikat lagu sama.
+ *  -1 bila antrean kosong / isinya cuma lagu yang sama. */
+export function pickNextIndex(
+  queue: Array<{ id: string; title: string; artist: string }>,
+  index: number,
+  shuffle: boolean,
+  rand: () => number = Math.random
+): number {
+  if (queue.length === 0) return -1;
+  const current = queue[index];
+  const currentKey = current ? trackIdentityKey(current) : null;
+  const isDifferent = (t: { id: string; title: string; artist: string }) =>
+    !current || (t.id !== current.id && trackIdentityKey(t) !== currentKey);
+  if (shuffle && queue.length > 1) {
+    const candidates = queue
+      .map((t, i) => ({ t, i }))
+      .filter(({ t, i }) => i !== index && isDifferent(t));
+    if (candidates.length === 0) return -1;
+    return candidates[Math.floor(rand() * candidates.length)].i;
+  }
+  for (let step = 1; step <= queue.length; step++) {
+    const i = (index + step) % queue.length;
+    if (isDifferent(queue[i])) return i;
+  }
+  return -1;
+}
+
+/** Ended dobel / basi harus diabaikan: event ended dari lagu lama
+ *  sering tiba sesudah advance (state ENDED + watchdog + poller),
+ *  dan tanpa penjaga ini lagu baru ikut ter-skip atau ngulang. */
+export function shouldIgnoreEnded(
+  now: number,
+  lastAdvanceAt: number,
+  lastEndedHandledAt: number
+): boolean {
+  if (lastEndedHandledAt > 0 && now - lastEndedHandledAt < 3000) return true;
+  if (lastAdvanceAt > 0 && now - lastAdvanceAt < 3500) return true;
+  return false;
+}
+
 export interface PlayerManagerApi {
   /** Start a track through App's existing selection machinery (YT path). */
   selectTrack: (track: Track) => void;
@@ -89,6 +143,11 @@ export class PlayerManager {
   private pendingTrack: Track | null = null;
   private consecutiveErrors = 0;
   private currentTrack: Track | null = null;
+  /** Kapan terakhir advance (next/prev/ended/error) — penjaga ended basi. */
+  private lastAdvanceAt = 0;
+  /** Kapan terakhir ended benar-benar ditangani — penjaga ended dobel. */
+  private lastEndedHandledAt = 0;
+  private lastErrorHandledAt = 0;
 
   constructor(config: PlayerManagerConfig) {
     // App callbacks (config.api) — stored once; every method reads via this.api.
@@ -188,18 +247,29 @@ export class PlayerManager {
     this.youTube.pause();
   }
 
-  /** Advance to the next track, applying the background defer rule. */
-  next(): void {
+  /** Advance to the next track, applying the background defer rule.
+   *  repeat-one HANYA berlaku saat lagu habis sendiri (fromEnded).
+   *  Tombol Next manual harus tetap pindah lagu — dulu next() tidak
+   *  membedakan keduanya, jadi selama repeat-one tersimpan, tombol
+   *  Next selalu mengulang lagu yang sama. */
+  next(fromEnded = false): void {
     const repeat = this.api.getRepeatMode();
-    if (repeat === 'one') {
-      dbg('adapter: next() — repeat-one, restarting current track');
+    if (fromEnded && repeat === 'one') {
+      dbg('adapter: ended — repeat-one, restarting current track');
+      this.lastAdvanceAt = Date.now();
       this.api.restartCurrent();
       return;
     }
     const nextTrack = this.pickNextTrack();
     if (!nextTrack) {
-      // Queue not synced yet (or empty) — nothing to advance to.
-      dbg('adapter: next() — manager queue empty, nothing to advance to');
+      // Antrean kosong / isinya cuma lagu yang sama. Kalau lagu habis
+      // sendiri, putar ulang dari awal daripada macet diam di akhir;
+      // autoplay di App akan mengisi antrean untuk giliran berikutnya.
+      dbg('adapter: next() — no different track in queue');
+      if (fromEnded) {
+        this.lastAdvanceAt = Date.now();
+        this.api.restartCurrent();
+      }
       return;
     }
     this.advanceTo(nextTrack);
@@ -218,8 +288,14 @@ export class PlayerManager {
 
   /** Called when the active player's track ends. */
   handleEnded(): void {
+    const now = Date.now();
+    if (shouldIgnoreEnded(now, this.lastAdvanceAt, this.lastEndedHandledAt)) {
+      dbg('adapter: ended ignored (double/stale, baru saja advance)');
+      return;
+    }
+    this.lastEndedHandledAt = now;
     dbg(`adapter: ended received (hidden=${document.hidden})`);
-    this.next();
+    this.next(true);
   }
 
   private setActivePlayer(player: 'audius' | 'remote' | 'youtube'): void {
@@ -230,23 +306,25 @@ export class PlayerManager {
   }
 
   private pickNextTrack(): Track | null {
-    if (this.queue.length === 0) return null;
-    if (this.api.getShuffle() && this.queue.length > 1) {
-      const candidates = this.queue.filter((_, i) => i !== this.index);
-      return candidates[Math.floor(Math.random() * candidates.length)] || null;
-    }
-    const nextIdx = (this.index + 1) % this.queue.length;
-    return this.queue[nextIdx] ?? null;
+    const idx = pickNextIndex(this.queue, this.index, this.api.getShuffle());
+    return idx === -1 ? null : this.queue[idx];
   }
 
   private pickPrevTrack(): Track | null {
     if (this.queue.length === 0) return null;
+    const current = this.queue[this.index];
+    const currentKey = current ? trackIdentityKey(current) : null;
+    const isDifferent = (t: Track) =>
+      !current || (t.id !== current.id && trackIdentityKey(t) !== currentKey);
     if (this.api.getShuffle() && this.queue.length > 1) {
-      const candidates = this.queue.filter((_, i) => i !== this.index);
+      const candidates = this.queue.filter((t, i) => i !== this.index && isDifferent(t));
       return candidates[Math.floor(Math.random() * candidates.length)] || null;
     }
-    const prevIdx = (this.index - 1 + this.queue.length) % this.queue.length;
-    return this.queue[prevIdx] ?? null;
+    for (let step = 1; step <= this.queue.length; step++) {
+      const i = (this.index - step + this.queue.length * step) % this.queue.length;
+      if (isDifferent(this.queue[i])) return this.queue[i];
+    }
+    return null;
   }
 
   /**
@@ -297,8 +375,16 @@ export class PlayerManager {
       }, 8000);
     }
     this.pendingTrack = null;
-    const idx = this.queue.findIndex((t) => t.id === track.id);
-    if (idx !== -1) this.index = idx;
+    this.lastAdvanceAt = Date.now();
+    // Cari indeks mulai dari posisi sekarang ke depan (wrap) supaya
+    // duplikat id di antrean tidak menarik indeks mundur ke lagu lama.
+    for (let step = 0; step < this.queue.length; step++) {
+      const i = (this.index + step) % this.queue.length;
+      if (this.queue[i].id === track.id) {
+        this.index = i;
+        break;
+      }
+    }
     this.playTrack(track);
   }
 
@@ -312,6 +398,12 @@ export class PlayerManager {
   };
 
   private handlePlayerError(source: string): void {
+    const now = Date.now();
+    if (now - this.lastErrorHandledAt < 2000) {
+      dbg(`adapter: player error (${source}) ignored (double)`);
+      return;
+    }
+    this.lastErrorHandledAt = now;
     this.consecutiveErrors += 1;
     dbg(`adapter: player error (${source}), consecutive=${this.consecutiveErrors}`);
     if (this.consecutiveErrors >= 3) {
@@ -320,8 +412,9 @@ export class PlayerManager {
       return;
     }
     // Audius / YouTube error: skip to the next track (defer rule still
-    // applies inside next()).
-    this.next();
+    // applies inside next()). Bukan fromEnded: repeat-one tidak boleh
+    // mengulang lagu yang error.
+    this.next(false);
   }
 
   destroy(): void {
