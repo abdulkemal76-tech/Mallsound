@@ -191,13 +191,13 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
     const h = container.clientHeight;
     const relTop = lineRect.top - containerRect.top;
     const relBottom = lineRect.bottom - containerRect.top;
-    if (relTop >= h * 0.12 && relBottom <= h * 0.68) return;
-    const targetScrollTop = container.scrollTop + (relTop - h * 0.35);
+    if (relTop >= h * 0.15 && relBottom <= h * 0.58) return;
+    const targetScrollTop = container.scrollTop + (relTop - h * 0.32);
     isAutoScrollingRef.current = true;
     container.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'smooth' });
     window.setTimeout(() => {
       isAutoScrollingRef.current = false;
-    }, 800);
+    }, 500);
   }, [activeLyricIndex, overlayPanel, currentTrack.id]);
 
   const filteredSearchTracks = React.useMemo(() => {
@@ -852,7 +852,7 @@ export const FullScreenPlayer: React.FC<FullScreenPlayerProps> = ({
                         type="button"
                         onClick={() => { if (line.timeSec >= 0) onSeek(line.timeSec); }}
                         style={{ opacity }}
-                        className="block w-full text-left font-display font-black text-[26px] sm:text-3xl leading-[1.3] text-white py-2.5 transition-opacity duration-300 cursor-pointer"
+                        className="block w-full text-left font-display font-black text-[26px] sm:text-3xl leading-[1.3] text-white py-2.5 transition-opacity duration-150 cursor-pointer"
                       >
                         {line.text.trim() ? line.text : '♪'}
                       </button>

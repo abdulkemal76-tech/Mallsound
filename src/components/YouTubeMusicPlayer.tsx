@@ -477,7 +477,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
     }
   }, [seekRequest]);
 
-  // Active progress poller & end-of-track detection (runs every 250ms)
+  // Active progress poller & end-of-track detection (runs every 150ms for tight lyric sync)
   useEffect(() => {
     const interval = window.setInterval(() => {
       if (!playerRef.current || !readyRef.current || !isPlaying) return;
@@ -501,7 +501,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
       } catch {
         // ignore
       }
-    }, 250);
+    }, 150);
 
     return () => window.clearInterval(interval);
   }, [isPlaying, onTimeUpdate, videoId]);
