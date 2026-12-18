@@ -8,6 +8,14 @@ import { dbg } from '../services/debugLog';
 // leaving the new track stuck on CUED/PAUSED until the user reopened the tab.
 const WATCHDOG_MAX_MS = 120000;
 
+// Gerbang mulai bersih: audio hanya dibuka sesudah posisi menetap di
+// target (PLAYING dan currentTime dekat target). Mencegah kresek/false
+// start: dulu player di-unmute duluan baru seek ke 0, jadi terdengar
+// potongan lagu dari tengah lalu restart dari awal.
+export function isStartSettled(state: number, cur: number, targetSec: number): boolean {
+  return state === 1 && cur >= targetSec - 0.25 && cur <= targetSec + 2.5;
+}
+
 declare global {
   interface Window {
     YT?: {
@@ -121,6 +129,34 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   const lastProgressAtRef = useRef<number>(Date.now());
   const lastEndedAtRef = useRef<number>(0);
   const bufferingSinceRef = useRef<number>(0);
+  // Gerbang audio mulai bersih (lihat isStartSettled).
+  const gateClosedRef = useRef<boolean>(false);
+  const gateTargetRef = useRef<number>(0);
+  const gateSinceRef = useRef<number>(0);
+  const rampTimerRef = useRef<number | null>(null);
+  const prevAudibleRef = useRef<boolean>(false);
+  const closeGate = (targetSec: number) => {
+    gateClosedRef.current = true;
+    gateTargetRef.current = targetSec;
+    gateSinceRef.current = Date.now();
+    if (rampTimerRef.current) window.clearInterval(rampTimerRef.current);
+    if (playerRef.current) muteForBackground(playerRef.current);
+  };
+  const openGateWithRamp = () => {
+    if (!gateClosedRef.current) return;
+    gateClosedRef.current = false;
+    const target = playerRef.current;
+    if (!target || isMutedPropRef.current || volumePropRef.current === 0) return;
+    const finalVol = Math.round(volumePropRef.current * 100);
+    try { target.setVolume(0); target.unMute(); } catch {}
+    let step = 0;
+    if (rampTimerRef.current) window.clearInterval(rampTimerRef.current);
+    rampTimerRef.current = window.setInterval(() => {
+      step += 1;
+      try { target.setVolume(Math.round((finalVol * step) / 4)); } catch {}
+      if (step >= 4 && rampTimerRef.current) window.clearInterval(rampTimerRef.current);
+    }, 60);
+  };
   // Reset deteksi macet setiap lagu/video berganti. Dulu posisi lagu
   // lama (mis. 200 dtk) tidak pernah direset, jadi lagu baru yang
   // lebih pendek tidak pernah tercatat "maju" dan watchdog mengira
@@ -209,6 +245,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
           lastLoadedAtRef.current = Date.now();
           ignoreEndUntilRef.current = Date.now() + 3500;
           resetProgressWatch();
+          if (!isMutedPropRef.current && volumePropRef.current > 0) closeGate(0);
           dbg(`${logTag}YT loadVideoById: ${videoId} hidden=${document.hidden}`);
           try {
             // CUE instead of LOAD: loadVideoById fires an immediate (unmuted)
@@ -341,8 +378,9 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
               // mulai memutar lagu berikutnya, handler ini mengira ia masih
               // aktif lalu memanggil unMute() + setVolume() — standby jadi
               // terdengar = musik DOUBLE. Pakai ref yang selalu mutakhir.
-              if (!isMutedPropRef.current && volumePropRef.current > 0) {
+              if (!isMutedPropRef.current && volumePropRef.current > 0 && !gateClosedRef.current) {
                 setTimeout(() => {
+                  if (gateClosedRef.current) return;
                   try {
                     e.target.unMute();
                     e.target.setVolume(Math.round(volumePropRef.current * 100));
@@ -448,6 +486,28 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   useEffect(() => {
     if (!playerRef.current || !readyRef.current) return;
     try {
+      const audible = !isMuted && volume > 0;
+      const becameAudible = audible && !prevAudibleRef.current;
+      prevAudibleRef.current = audible;
+      if (gateClosedRef.current && audible) {
+        muteForBackground(playerRef.current);
+        return;
+      }
+      if (becameAudible) {
+        // Flip standby->aktif: jangan unmute seketika. Seek ke 0 menyusul
+        // di efek berikutnya dan menutup gerbang; unmute ditunda sebentar
+        // dan dibatalkan bila gerbang tertutup, supaya potongan lagu dari
+        // tengah tidak terdengar sebelum restart.
+        muteForBackground(playerRef.current);
+        window.setTimeout(() => {
+          if (gateClosedRef.current || !playerRef.current) return;
+          try {
+            playerRef.current.setVolume(Math.round(volumePropRef.current * 100));
+            if (!isMutedPropRef.current) playerRef.current.unMute();
+          } catch {}
+        }, 180);
+        return;
+      }
       playerRef.current.setVolume(Math.round(volume * 100));
       if (isMuted || volume === 0) {
         playerRef.current.mute();
@@ -468,6 +528,9 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
       lastProgressCurRef.current = seekRequest.sec;
       lastProgressAtRef.current = Date.now();
       bufferingSinceRef.current = 0;
+      // Mute DULU sebelum seek: tanpa ini potongan posisi lama terdengar
+      // (kresek/false start) lalu lagu restart dari target.
+      if (!isMutedPropRef.current && volumePropRef.current > 0) closeGate(seekRequest.sec);
       playerRef.current.seekTo(seekRequest.sec, true);
       if (isPlayingPropRef.current) {
         playerRef.current.playVideo();
@@ -490,6 +553,13 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
         if (vid && videoId && vid !== videoId) return;
         const cur = playerRef.current.getCurrentTime() || 0;
         const dur = playerRef.current.getDuration() || 0;
+        if (gateClosedRef.current) {
+          const stGetter = (playerRef.current as unknown as { getPlayerState?: () => number }).getPlayerState;
+          const st = typeof stGetter === 'function' ? stGetter.call(playerRef.current) : -1;
+          if (isStartSettled(st, cur, gateTargetRef.current) || Date.now() - gateSinceRef.current > 4000) {
+            openGateWithRamp();
+          }
+        }
         if (dur > 0) {
           onTimeUpdate(cur, dur);
 
