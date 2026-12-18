@@ -119,6 +119,17 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   // v130 — deteksi macet: posisi terakhir yang benar-benar maju.
   const lastProgressCurRef = useRef<number>(0);
   const lastProgressAtRef = useRef<number>(Date.now());
+  const lastEndedAtRef = useRef<number>(0);
+  const bufferingSinceRef = useRef<number>(0);
+  // Reset deteksi macet setiap lagu/video berganti. Dulu posisi lagu
+  // lama (mis. 200 dtk) tidak pernah direset, jadi lagu baru yang
+  // lebih pendek tidak pernah tercatat "maju" dan watchdog mengira
+  // macet lalu men-skip lagu yang sebenarnya sehat.
+  const resetProgressWatch = () => {
+    lastProgressCurRef.current = 0;
+    lastProgressAtRef.current = Date.now();
+    bufferingSinceRef.current = 0;
+  };
 
   // Mute state probe (for the debug log) and a "make sure this play
   // attempt is muted" helper. Chrome's autoplay check treats a video as
@@ -145,6 +156,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
     if (hasEndedTriggeredRef.current) return;
     if (Date.now() < ignoreEndUntilRef.current) return;
     hasEndedTriggeredRef.current = true;
+    lastEndedAtRef.current = Date.now();
     console.log(`[YouTube Player] ⏩ Track ended trigger: ${reason}`);
     onEndedRef.current();
   };
@@ -196,6 +208,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
           hasEndedTriggeredRef.current = false;
           lastLoadedAtRef.current = Date.now();
           ignoreEndUntilRef.current = Date.now() + 3500;
+          resetProgressWatch();
           dbg(`${logTag}YT loadVideoById: ${videoId} hidden=${document.hidden}`);
           try {
             // CUE instead of LOAD: loadVideoById fires an immediate (unmuted)
@@ -244,6 +257,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
       hasEndedTriggeredRef.current = false;
       lastLoadedAtRef.current = Date.now();
       ignoreEndUntilRef.current = Date.now() + 3500;
+      resetProgressWatch();
 
       playerRef.current = new window.YT.Player(containerRef.current, {
         width: '100%',
@@ -340,7 +354,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
               const cur = e.target.getCurrentTime() || 0;
               if (dur > 0) {
                 onTimeUpdateRef.current(cur, dur);
-                if (dur > 5 && cur < dur - 5) {
+                if (dur > 5 && cur < dur - 5 && Date.now() - lastEndedAtRef.current > 4000) {
                   hasEndedTriggeredRef.current = false;
                 }
               }
@@ -373,6 +387,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
             hasEndedTriggeredRef.current = false;
             lastLoadedAtRef.current = Date.now();
             ignoreEndUntilRef.current = Date.now() + 3500;
+            resetProgressWatch();
             const list = candidatesRef.current;
             const nextIdx = candidateIndexRef.current + 1;
             if (nextIdx < list.length) {
@@ -450,6 +465,9 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
     try {
       hasEndedTriggeredRef.current = false;
       ignoreEndUntilRef.current = Date.now() + 1500;
+      lastProgressCurRef.current = seekRequest.sec;
+      lastProgressAtRef.current = Date.now();
+      bufferingSinceRef.current = 0;
       playerRef.current.seekTo(seekRequest.sec, true);
       if (isPlayingPropRef.current) {
         playerRef.current.playVideo();
@@ -491,7 +509,14 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
   // Aggressive background playback poller & wake-up watchdog (runs every 400ms even in background tabs)
   useEffect(() => {
     const resumeInterval = window.setInterval(() => {
-      if (!isPlayingPropRef.current || !playerRef.current || !readyRef.current) return;
+      if (!isPlayingPropRef.current) {
+        // Jeda oleh pengguna bukan macet: segarkan jam deteksi supaya
+        // saat resume tidak langsung dianggap stall.
+        lastProgressAtRef.current = Date.now();
+        bufferingSinceRef.current = 0;
+        return;
+      }
+      if (!playerRef.current || !readyRef.current) return;
       try {
         const timeSinceLoad = Date.now() - lastLoadedAtRef.current;
         const stateGetter = (playerRef.current as unknown as { getPlayerState?: () => number }).getPlayerState;
@@ -539,9 +564,18 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
           lastProgressCurRef.current = cur;
           lastProgressAtRef.current = Date.now();
         }
+        if (st === 3) {
+          if (bufferingSinceRef.current === 0) bufferingSinceRef.current = Date.now();
+        } else {
+          bufferingSinceRef.current = 0;
+        }
         const stalledMs = Date.now() - lastProgressAtRef.current;
-        const notStarted = cur < 2 && timeSinceLoad > 15000 && st !== 1;
-        const midStall = st === 3 && stalledMs > 15000 && timeSinceLoad > 15000;
+        const bufferingMs = bufferingSinceRef.current ? Date.now() - bufferingSinceRef.current : 0;
+        const notStarted = cur < 2 && timeSinceLoad > 20000 && st !== 1 && st !== 3;
+        // Macet sungguhan: buffering TERUS-MENERUS >15 dtk DAN posisi
+        // tidak maju >15 dtk. Buffering sesaat di tengah lagu sehat
+        // tidak boleh men-skip lagu.
+        const midStall = st === 3 && bufferingMs > 15000 && stalledMs > 15000 && timeSinceLoad > 15000;
         if (notStarted || midStall) {
           const list = candidatesRef.current;
           const nextIdx = candidateIndexRef.current + 1;
@@ -550,6 +584,7 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
           );
           lastProgressAtRef.current = Date.now();
           lastProgressCurRef.current = 0;
+          bufferingSinceRef.current = 0;
           lastLoadedAtRef.current = Date.now();
           ignoreEndUntilRef.current = Date.now() + 3500;
           if (nextIdx < list.length) {
