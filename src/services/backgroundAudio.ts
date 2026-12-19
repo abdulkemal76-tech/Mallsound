@@ -19,6 +19,9 @@ interface MediaSessionHandlers {
   onSeekTo?: (sec: number) => void;
 }
 
+const IS_MALLSOUND_APK =
+  typeof navigator !== 'undefined' && navigator.userAgent.includes('MallSoundAndroid');
+
 class BackgroundAudioService {
   private wakeLock: WakeLockSentinel | null = null;
   private silentBuffer: AudioBufferSourceNode | null = null;
@@ -36,6 +39,13 @@ class BackgroundAudioService {
    */
   public init(handlers: MediaSessionHandlers) {
     this.handlers = handlers;
+    // Di APK, foreground service native + partial wake lock sudah
+    // menjaga pemutaran. Stream audio sunyi kedua dan screen wake
+    // lock web hanya memboroskan baterai (layar ikut ditahan bangun).
+    if (IS_MALLSOUND_APK) {
+      this.registerMediaSessionHandlers();
+      return;
+    }
     try {
       // 1-second silent PCM WAV looped to hold the OS audio session open on mobile Android & desktop
       this.silentAudioElement = new Audio(
@@ -174,8 +184,13 @@ class BackgroundAudioService {
   /**
    * Update the Media Session position state (progress bar on lock screen).
    */
+  private lastPositionStateAt = 0;
   public updatePositionState(currentTimeSec: number, durationSec: number, playbackRate = 1) {
     if (!('mediaSession' in navigator)) return;
+    // Posisi lock screen cukup diperbarui 1x/detik, bukan 5x/detik.
+    const nowMs = Date.now();
+    if (nowMs - this.lastPositionStateAt < 1000) return;
+    this.lastPositionStateAt = nowMs;
     if (!Number.isFinite(durationSec) || durationSec <= 0) return;
     if (!Number.isFinite(currentTimeSec)) return;
 
@@ -195,6 +210,7 @@ class BackgroundAudioService {
    * in background tabs on mobile.
    */
   public async acquireWakeLock() {
+    if (IS_MALLSOUND_APK) return;
     if (!('wakeLock' in navigator)) return;
     try {
       if (this.wakeLock && !this.wakeLock.released) return; // already held
