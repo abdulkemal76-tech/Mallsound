@@ -1,6 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Tanda tangan TETAP MallSound: keystore persisten di ../../signing/ supaya
+// update APK selalu menimpa versi lama tanpa copot dulu. Jangan ganti.
+val signingProps = Properties().apply {
+    val f = rootProject.file("../signing/signing.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -15,8 +24,21 @@ android {
         versionName = "1.9.2"
     }
 
+    signingConfigs {
+        create("mallsound") {
+            storeFile = rootProject.file("../signing/mallsound.keystore")
+            storePassword = signingProps.getProperty("storePassword")
+            keyAlias = signingProps.getProperty("keyAlias")
+            keyPassword = signingProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("mallsound")
+        }
         release {
+            signingConfig = signingConfigs.getByName("mallsound")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
