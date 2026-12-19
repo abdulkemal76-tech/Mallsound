@@ -29,7 +29,7 @@ type PlaybackEngineMode = 'hifi-eq' | 'yt-music';
 // APK Android resmi MallSound, disajikan dari folder public/ situs ini
 // sehingga bisa diunduh langsung di https://mallz12.my.id/MallSound.apk
 const APK_DOWNLOAD_URL = '/MallSound.apk';
-const APK_VERSION_LABEL = 'v1.9.2';
+const APK_VERSION_LABEL = 'v1.9.3';
 const APK_SIZE_LABEL = '3,6 MB';
 type SettingsTab = 'audio' | 'general' | 'apk';
 
