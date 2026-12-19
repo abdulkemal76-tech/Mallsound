@@ -87,10 +87,34 @@ class MainActivity : AppCompatActivity() {
     private var lastSavedTime = -1
     private var lastSavedTimeChangeAt = 0L
     private var inferredPlaying = false
+    @Volatile private var appInForeground = true
+    @Volatile private var lastKnownPlaying = false
     private val statePollRunnable = object : Runnable {
         override fun run() {
             pollPlaybackState()
-            stateHandler.postDelayed(this, STATE_POLL_MS)
+            // Adaptif hemat baterai: depan 1,5 dtk; latar belakang
+            // sambil bunyi 4 dtk (judul notifikasi tetap menyusul
+            // cepat, jembatan web biasanya lebih dulu); jeda di
+            // latar belakang 15 dtk.
+            val delay = when {
+                appInForeground -> STATE_POLL_MS
+                lastKnownPlaying -> 4000L
+                else -> 15000L
+            }
+            stateHandler.postDelayed(this, delay)
+        }
+    }
+
+    private fun notifyAppVisibility(visible: Boolean) {
+        if (!::webView.isInitialized) return
+        try {
+            webView.evaluateJavascript(
+                "window.__mallsoundAppVisible=$visible;" +
+                    "window.dispatchEvent(new CustomEvent('mallsound-app-visibility'," +
+                    "{detail:{visible:$visible}}));",
+                null
+            )
+        } catch (_: Exception) {
         }
     }
 
@@ -123,6 +147,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        appInForeground = true
+        notifyAppVisibility(true)
         if (::webView.isInitialized && !webView.hasFocus()) {
             webView.requestFocus(View.FOCUS_DOWN)
         }
@@ -138,6 +164,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        // Layar mati / pindah aplikasi: web mematikan animasi +
+        // canvas dan melonggarkan poller, musik tetap bunyi.
+        appInForeground = false
+        notifyAppVisibility(false)
         super.onStop()
     }
 
@@ -448,6 +478,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         inferredPlaying
                     }
+                    lastKnownPlaying = playing
                     MediaPlaybackService.updateState(
                         applicationContext,
                         title,
@@ -521,6 +552,7 @@ class MainActivity : AppCompatActivity() {
                 if (sourceOrigin.host != "mallz12.my.id") {
                     return@addWebMessageListener
                 }
+                lastKnownPlaying = json.optBoolean("playing", false)
                 MediaPlaybackService.updateState(
                     applicationContext,
                     json.optString("title", "MallSound"),
@@ -736,7 +768,9 @@ class MainActivity : AppCompatActivity() {
                     );
                   } catch (e) {}
                 };
-                // Lapor judul/artis/status ke notifikasi Android.
+                // Lapor judul/artis/status ke notifikasi Android,
+                // hanya bila berubah (hemat bangun CPU tiap 2 dtk).
+                var lastBridgeReport = '';
                 setInterval(function () {
                   try {
                     var ms = navigator.mediaSession;
@@ -748,12 +782,16 @@ class MainActivity : AppCompatActivity() {
                         art = m.artwork[m.artwork.length - 1].src || '';
                       }
                     } catch (e) {}
-                    window.MallSoundBridge.postMessage(JSON.stringify({
+                    var report = JSON.stringify({
                       title: m && m.title ? m.title : 'MallSound',
                       artist: m && m.artist ? m.artist : '',
                       artwork: art,
                       playing: ms.playbackState === 'playing'
-                    }));
+                    });
+                    if (report !== lastBridgeReport) {
+                      lastBridgeReport = report;
+                      window.MallSoundBridge.postMessage(report);
+                    }
                   } catch (e) {}
                 }, 2000);
               }

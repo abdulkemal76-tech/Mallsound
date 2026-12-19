@@ -59,7 +59,9 @@ class MediaPlaybackService : Service() {
         instance = this
         createNotificationChannel()
         setupMediaSession()
-        acquireWakeLock()
+        // Wake lock hanya saat lagu benar-benar bunyi; service yang
+        // baru hidup dalam keadaan jeda tidak boleh menahan CPU.
+        if (pendingPlaying) acquireWakeLock()
         // Terapkan status terakhir yang dilaporkan sebelum service hidup,
         // supaya notifikasi tidak balik ke tampilan awal generik.
         if (pendingTitle.isNotBlank()) {
@@ -131,13 +133,13 @@ class MediaPlaybackService : Service() {
     private fun highResArtwork(url: String): String {
         var result = url
         // iTunes: .../100x100bb.jpg -> 600x600bb
-        result = result.replace(Regex("\\d+x\\d+bb"), "600x600bb")
+        result = result.replace(Regex("\\d+x\\d+bb"), "384x384bb")
         // YouTube thumbnail kecil -> besar
         result = result
             .replace("/default.jpg", "/hqdefault.jpg")
             .replace("/mqdefault.jpg", "/hqdefault.jpg")
-            .replace("=w120-h120", "=w600-h600")
-            .replace("=s120", "=s600")
+            .replace("=w120-h120", "=w384-h384")
+            .replace("=s120", "=s384")
         return result
     }
 
