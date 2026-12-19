@@ -387,9 +387,21 @@ export function App() {
     const onVisibility = () => {
       document.documentElement.classList.toggle('animations-paused', document.hidden);
     };
+    // Di APK document.hidden sengaja selalu false (supaya lagu tidak
+    // berhenti), jadi native mengirim sinyal terlihat/tidak sendiri.
+    // Tanpa ini animasi CSS + canvas tetap render saat layar mati.
+    const onAppVisibility = (e: Event) => {
+      const visible = (e as CustomEvent<{ visible?: boolean }>).detail?.visible !== false;
+      (window as unknown as { __mallsoundAppVisible?: boolean }).__mallsoundAppVisible = visible;
+      document.documentElement.classList.toggle('animations-paused', !visible || document.hidden);
+    };
     onVisibility();
     document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    window.addEventListener('mallsound-app-visibility', onAppVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('mallsound-app-visibility', onAppVisibility);
+    };
   }, []);
 
   // Floating Toast Notification
@@ -3658,7 +3670,7 @@ export function App() {
           >
           <YouTubeMusicPlayer
             label="A"
-            videoQuality={activePlayer === 'A' && stageMode === 'video' ? 'hd720' : 'small'}
+            videoQuality={activePlayer === 'A' && stageMode === 'video' ? 'hd720' : 'tiny'}
             videoId={activePlayer === 'A' ? currentYtVideoId : standbyVideoId}
             candidateIds={activePlayer === 'A' ? currentYtCandidates : standbyCandidates}
             isPlaying={activePlayer === 'A' ? (isPlaying && ytActive) : ((isPlaying || !hasPlayedOnce) && ytActive)}
@@ -3744,7 +3756,7 @@ export function App() {
           >
           <YouTubeMusicPlayer
             label="B"
-            videoQuality={activePlayer === 'B' && stageMode === 'video' ? 'hd720' : 'small'}
+            videoQuality={activePlayer === 'B' && stageMode === 'video' ? 'hd720' : 'tiny'}
             videoId={activePlayer === 'B' ? currentYtVideoId : standbyVideoId}
             candidateIds={activePlayer === 'B' ? currentYtCandidates : standbyCandidates}
             isPlaying={activePlayer === 'B' ? (isPlaying && ytActive) : ((isPlaying || !hasPlayedOnce) && ytActive)}
