@@ -8,6 +8,13 @@ import { dbg } from '../services/debugLog';
 // leaving the new track stuck on CUED/PAUSED until the user reopened the tab.
 const WATCHDOG_MAX_MS = 120000;
 
+// Di APK document.hidden selalu false; native memberi tahu aplikasi
+// benar-benar terlihat atau tidak lewat window.__mallsoundAppVisible.
+function appVisible(): boolean {
+  const flag = (window as unknown as { __mallsoundAppVisible?: boolean }).__mallsoundAppVisible;
+  return flag !== false && !document.hidden;
+}
+
 // Gerbang mulai bersih: audio hanya dibuka sesudah posisi menetap di
 // target (PLAYING dan currentTime dekat target). Mencegah kresek/false
 // start: dulu player di-unmute duluan baru seek ke 0, jadi terdengar
@@ -542,7 +549,20 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
 
   // Active progress poller & end-of-track detection (runs every 150ms for tight lyric sync)
   useEffect(() => {
-    const interval = window.setInterval(() => {
+    let timer = 0;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled) return;
+      // Layar mati/latar belakang: lirik tidak terlihat, cukup cek
+      // 1x/detik; dekat akhir lagu atau gerbang mulai bersih tetap
+      // rapat 150ms supaya ganti lagu tidak telat.
+      let delay = appVisible() ? 150 : 1000;
+      try {
+        const c = playerRef.current?.getCurrentTime?.() || 0;
+        const d = playerRef.current?.getDuration?.() || 0;
+        if (gateClosedRef.current || (d > 5 && c >= d - 3)) delay = 150;
+      } catch { /* abaikan */ }
+      timer = window.setTimeout(tick, delay);
       if (!playerRef.current || !readyRef.current || !isPlaying) return;
       try {
         // Skip stale time: while the player still holds the previous video
@@ -571,14 +591,30 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
       } catch {
         // ignore
       }
-    }, 150);
-
-    return () => window.clearInterval(interval);
+    };
+    tick();
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, [isPlaying, onTimeUpdate, videoId]);
 
   // Aggressive background playback poller & wake-up watchdog (runs every 400ms even in background tabs)
   useEffect(() => {
-    const resumeInterval = window.setInterval(() => {
+    let timer = 0;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled) return;
+      // Sehat + latar belakang: watchdog cukup 2 detik sekali.
+      // Baru dimuat / tidak PLAYING / dekat akhir: tetap 400ms.
+      let delay = 400;
+      try {
+        const stGetter = (playerRef.current as unknown as { getPlayerState?: () => number } | null)?.getPlayerState;
+        const stNow = playerRef.current && typeof stGetter === 'function' ? stGetter.call(playerRef.current) : -1;
+        const c = playerRef.current?.getCurrentTime?.() || 0;
+        const d = playerRef.current?.getDuration?.() || 0;
+        const healthy = isPlayingPropRef.current && stNow === 1 && Date.now() - lastLoadedAtRef.current > WATCHDOG_MAX_MS && !(d > 5 && c >= d - 5);
+        if (!appVisible() && healthy) delay = 2000;
+        if (!isPlayingPropRef.current) delay = 2000;
+      } catch { /* abaikan */ }
+      timer = window.setTimeout(tick, delay);
       if (!isPlayingPropRef.current) {
         // Jeda oleh pengguna bukan macet: segarkan jam deteksi supaya
         // saat resume tidak langsung dianggap stall.
@@ -686,9 +722,9 @@ export const YouTubeMusicPlayer: React.FC<YouTubeMusicPlayerProps> = ({
       } catch {
         // ignore
       }
-    }, 400);
-
-    return () => window.clearInterval(resumeInterval);
+    };
+    tick();
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, []);
 
   // Immediate revival on visibility change or window focus
