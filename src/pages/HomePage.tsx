@@ -630,6 +630,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   useEffect(() => {
     if (isHovered) return;
     slideTimerRef.current = window.setInterval(() => {
+      const appFlag = (window as unknown as { __mallsoundAppVisible?: boolean }).__mallsoundAppVisible;
+      if (document.hidden || appFlag === false) return;
       setActiveSlide((prev) => (prev + 1) % SPOTLIGHT_ARTISTS.length);
     }, 6500);
 
@@ -1706,7 +1708,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ol className="space-y-2 text-xs text-white/80">
                   <li className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">1</span>
-                    <span>Ketuk tombol <b>Unduh APK MallSound v1.9.1</b> di bawah.</span>
+                    <span>Ketuk tombol <b>Unduh APK MallSound v1.9.2</b> di bawah.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">2</span>
@@ -1724,7 +1726,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="flex items-center justify-center gap-2.5 p-4 rounded-2xl bg-emerald-500 text-black font-bold text-sm hover:bg-emerald-400 transition-colors"
               >
                 <Download className="w-5 h-5" />
-                <span>Unduh APK MallSound v1.9.1</span>
+                <span>Unduh APK MallSound v1.9.2</span>
               </a>
               <p className="text-[11px] text-white/50 text-center">
                 Android 6.0 ke atas • sekitar 3,7 MB

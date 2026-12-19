@@ -860,6 +860,14 @@ const NeonDJCanvasStage: React.FC<{
 
     let lastDrawMs = 0;
     const render = (nowMs: number) => {
+      // Layar mati / aplikasi di latar belakang: canvas DJ tidak
+      // terlihat, jangan render sama sekali (musik tetap jalan).
+      const appFlag = (window as unknown as { __mallsoundAppVisible?: boolean }).__mallsoundAppVisible;
+      if (document.hidden || appFlag === false) {
+        lastTimeMs = nowMs;
+        animFrameId = requestAnimationFrame(render);
+        return;
+      }
       // v111 — batasi 30fps: animasi DJ tetap halus, GPU/CPU jauh
       // lebih adem di HP kelas bawah.
       if (nowMs - lastDrawMs < 33) {
