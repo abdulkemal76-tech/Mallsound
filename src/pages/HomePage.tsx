@@ -335,9 +335,19 @@ const SPOTLIGHT_ARTISTS: { artist: string; descriptor: string }[] = [
       'Pelopor Hipdut asal Sidoarjo — trap modern ketemu kendang koplo. Garam & Madu, Kasih Aba-Aba, mejikuhibiniu.',
   },
   {
+    artist: 'Olivia Rodrigo',
+    descriptor:
+      'Pop-punk & balada galau asal Amerika. drivers license, good 4 u, vampire, deja vu.',
+  },
+  {
     artist: 'Dongker',
     descriptor:
       'Punk rock Bandung: riff cepat, drum bertempo tinggi, balada perlawanan. Bertaruh Pada Api, Lautan Bunga Warna Merah.',
+  },
+  {
+    artist: 'Marshmello',
+    descriptor:
+      'DJ & produser EDM bertopeng marshmallow. Alone, Happier, Silence, Friends.',
   },
   {
     artist: 'Rex Orange County',
@@ -425,19 +435,32 @@ const MOOD_PILLS: { id: string; label: string }[] = [
 ];
 
 // Initial recommendation query pool
+// Seimbang Indonesia + internasional (selang-seling), permintaan pengguna:
+// jangan Beranda Indonesia semua.
 const RECOMMENDATION_QUERIES = [
-  'Sheila On 7',
+  'Olivia Rodrigo',
   'Bernadya',
-  'Hindia',
-  'Juicy Luicy',
+  'Justin Bieber',
   'Tulus',
-  'Nadin Amizah',
-  'Perunggu',
+  'Marshmello',
   'Sal Priadi',
-  'Tenxi',
-  'Dongker',
+  'Imagine Dragons',
+  'Nadin Amizah',
   'Rex Orange County',
-  'Shoegaze',
+  'Dongker',
+  'Dua Lipa',
+  'Sheila On 7',
+  'The Weeknd',
+  'Hindia',
+  'Billie Eilish',
+  'Tenxi',
+];
+const INTL_RECOMMENDATION_QUERIES = [
+  'Olivia Rodrigo',
+  'Justin Bieber',
+  'Marshmello',
+  'Imagine Dragons Believer',
+  'Rex Orange County',
 ];
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -581,7 +604,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       dongker: build('Dongker', 4),
       tenxi: build('Tenxi', 4),
       sheila: build('Sheila On 7', 4),
-      milo: build('The Milo', 4),
+      olivia: build('Olivia Rodrigo', 4),
     };
   }, [catalog]);
 
@@ -589,7 +612,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   const startArtistRadio = (artistName: string) => {
     const tracks = artistTracksOf(catalog, artistName);
     const seed = tracks[0];
-    if (!seed) return;
+    if (!seed) {
+      void playArtistNow(artistName);
+      return;
+    }
     if (onStartRadio) onStartRadio(seed);
     else onSelectTrack(seed, tracks);
   };
@@ -672,32 +698,29 @@ export const HomePage: React.FC<HomePageProps> = ({
       const followed = getFollowedArtists();
       const queryList: string[] = [];
       if (followed.length > 0) {
-        // Rekomendasi disesuaikan dengan artis yang diikuti.
-        queryList.push(...followed.slice(0, 3));
-        if (followed.length < 3) queryList.push('Top Hits Indonesia');
+        // Rekomendasi disesuaikan dengan artis yang diikuti, tetap
+        // dicampur internasional biar Beranda tidak Indonesia semua.
+        queryList.push(followed[0], INTL_RECOMMENDATION_QUERIES[0]);
+        if (followed[1]) queryList.push(followed[1]);
+        queryList.push(INTL_RECOMMENDATION_QUERIES[1]);
+        if (followed[2]) queryList.push(followed[2]);
+        queryList.push(INTL_RECOMMENDATION_QUERIES[2]);
         setRecommendationSubtitle(
           `Karena kamu mengikuti ${followed.slice(0, 3).join(', ')}`
         );
       } else if (topArtists.length >= 2) {
-        queryList.push(topArtists[0]);
-        queryList.push(topArtists[1]);
-        queryList.push('Top Hits Indonesia');
+        queryList.push(topArtists[0], 'Olivia Rodrigo', topArtists[1], 'Marshmello');
         const candidatePool = RECOMMENDATION_QUERIES.filter((q) => !topArtists.includes(q));
         const extra = candidatePool[Math.floor(Math.random() * candidatePool.length)] || 'Indie Indonesia Senja';
         queryList.push(extra);
         setRecommendationSubtitle(`Dirancang dari favoritmu (${topArtists[0]}, ${topArtists[1]}) & hits segar`);
       } else if (topArtists.length === 1) {
-        queryList.push(topArtists[0]);
-        queryList.push('Top Hits Indonesia');
-        queryList.push('Indie Indonesia Senja');
+        queryList.push(topArtists[0], 'Justin Bieber', 'Top Hits Indonesia', 'Imagine Dragons Believer');
         const extra = RECOMMENDATION_QUERIES.filter((q) => q !== topArtists[0])[Math.floor(Math.random() * 4)] || 'Pop Rock 2000 Indonesia';
         queryList.push(extra);
         setRecommendationSubtitle(`Dipilih untukmu berdasarkan ${topArtists[0]} & tren terkini`);
       } else {
-        queryList.push('Top Hits Indonesia');
-        const shuffled = [...RECOMMENDATION_QUERIES].sort(() => Math.random() - 0.5);
-        queryList.push(shuffled[0]);
-        queryList.push(shuffled[1]);
+        queryList.push('Olivia Rodrigo', 'Top Hits Indonesia', 'Marshmello', 'Bernadya', 'Imagine Dragons Believer', 'Sal Priadi');
         setRecommendationSubtitle('Koleksi spesial beragam artis pilihan penikmat musik');
       }
 
@@ -1287,28 +1310,28 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          10. UNTUK PENGGEMAR THE MILO — THIS IS + radio.
+          10. UNTUK PENGGEMAR OLIVIA RODRIGO — THIS IS + radio.
       ===================================================================== */}
       <section className={`space-y-4 ${showSection('artis') ? '' : 'hidden'}`}>
         <ArtistSectionHeader
           eyebrow="Untuk penggemar"
-          artist="The Milo"
-          photoUrl={spotifySections.milo.photo}
-          onOpen={() => openArtistPage('The Milo')}
+          artist="Olivia Rodrigo"
+          photoUrl={spotifySections.olivia.photo}
+          onOpen={() => openArtistPage('Olivia Rodrigo')}
         />
         <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x">
           <ThisIsCard
-            artist="The Milo"
-            photoUrl={spotifySections.milo.photo}
-            onOpen={() => openArtistPage('The Milo')}
+            artist="Olivia Rodrigo"
+            photoUrl={spotifySections.olivia.photo}
+            onOpen={() => openArtistPage('Olivia Rodrigo')}
           />
           <ArtistRadioCard
-            artist="The Milo"
-            photoUrl={spotifySections.milo.photo}
-            subtitle="Campuran lagu The Milo"
-            onPlay={() => startArtistRadio('The Milo')}
+            artist="Olivia Rodrigo"
+            photoUrl={spotifySections.olivia.photo}
+            subtitle="Campuran lagu Olivia Rodrigo"
+            onPlay={() => startArtistRadio('Olivia Rodrigo')}
           />
-          {spotifySections.milo.similar.map((name) => (
+          {spotifySections.olivia.similar.map((name) => (
             <ArtistRadioCard
               key={name}
               artist={name}
@@ -1708,7 +1731,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ol className="space-y-2 text-xs text-white/80">
                   <li className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">1</span>
-                    <span>Ketuk tombol <b>Unduh APK MallSound v1.9.2</b> di bawah.</span>
+                    <span>Ketuk tombol <b>Unduh APK MallSound v1.9.3</b> di bawah.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">2</span>
@@ -1726,7 +1749,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="flex items-center justify-center gap-2.5 p-4 rounded-2xl bg-emerald-500 text-black font-bold text-sm hover:bg-emerald-400 transition-colors"
               >
                 <Download className="w-5 h-5" />
-                <span>Unduh APK MallSound v1.9.2</span>
+                <span>Unduh APK MallSound v1.9.3</span>
               </a>
               <p className="text-[11px] text-white/50 text-center">
                 Android 6.0 ke atas • sekitar 3,7 MB

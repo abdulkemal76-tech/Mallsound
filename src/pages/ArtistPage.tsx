@@ -323,12 +323,9 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
                 {artist}
               </h1>
               <p className="text-sm text-white/70 mt-2">
-                {genre ? `${genre} • ` : ''}
-                {isLoading && allTracks.length === 0
-                  ? 'Memuat lagu…'
-                  : `${allTracks.length} lagu`}
-                {albums.length > 0 ? ` • ${albums.length} album & single` : ''}
-                {debutYear ? ` • sejak ${debutYear}` : ''}
+                {isLoading
+                  ? 'Memuat diskografi lengkap…'
+                  : `${genre ? `${genre} • ` : ''}${allTracks.length} lagu${albums.length > 0 ? ` • ${albums.length} album & single` : ''}${debutYear ? ` • sejak ${debutYear}` : ''}`}
               </p>
             </div>
           </div>
@@ -338,7 +335,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
             <button
               type="button"
               onClick={playAll}
-              disabled={allTracks.length === 0}
+              disabled={isLoading || allTracks.length === 0}
               className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black flex items-center justify-center shadow-xl transition-all hover:scale-105 cursor-pointer"
               title={`Putar lagu ${artist}`}
             >
@@ -347,7 +344,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
             <button
               type="button"
               onClick={shuffleAll}
-              disabled={allTracks.length === 0}
+              disabled={isLoading || allTracks.length === 0}
               className="w-11 h-11 rounded-full border border-white/25 hover:border-white text-white/80 hover:text-white disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
               title="Putar acak"
             >
@@ -360,7 +357,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
                 const radioQueue = [...allTracks].sort(() => Math.random() - 0.5);
                 onSelectTrack(radioQueue[0], radioQueue);
               }}
-              disabled={allTracks.length === 0}
+              disabled={isLoading || allTracks.length === 0}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/30 text-white hover:border-white disabled:opacity-40 text-xs font-bold transition-colors cursor-pointer"
               title={`Campuran lagu ${artist} tanpa henti`}
             >
@@ -379,18 +376,21 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
               {isFollowed ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
               {isFollowed ? 'Mengikuti' : 'Ikuti'}
             </button>
-            {isLoading && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-white/50">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Memuat diskografi…
-              </span>
-            )}
           </div>
         </div>
       </div>
 
       <div className="px-4 sm:px-6 max-w-5xl mx-auto space-y-10 mt-2">
-        {allTracks.length === 0 && !isLoading ? (
+        {isLoading ? (
+          <div className="py-14 text-center" aria-live="polite">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-white/60" />
+            <p className="text-sm font-semibold text-white/70 mt-4">Memuat diskografi lengkap {artist}…</p>
+            <p className="text-xs text-white/40 mt-1">Sebentar ya, biar jumlah lagu dan albumnya akurat, tidak berubah-ubah.</p>
+            <div className="space-y-2 mt-8 max-w-2xl mx-auto" aria-hidden="true">
+              {Array.from({length:5}).map((_,i)=>(<div key={i} className="h-16 rounded-2xl bg-white/5 border border-white/5 animate-pulse" />))}
+            </div>
+          </div>
+        ) : allTracks.length === 0 ? (
           <p className="text-sm text-white/50 text-center py-10">
             Belum ada lagu dari {artist} di katalog MallSound.
           </p>
