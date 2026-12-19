@@ -666,7 +666,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                         <BadgeCheck className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       </h4>
                       <p className="text-xs text-white/45 mt-0.5">
-                        Artis • {artist.count} lagu di hasil ini
+                        Artis
                       </p>
                       <button
                         type="button"

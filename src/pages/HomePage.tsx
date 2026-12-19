@@ -589,14 +589,68 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, []);
   const listenAgainTracks = recentTracks.length > 0 ? recentTracks : recommendedListTracks.slice(0, 12);
 
-  // Data seksi artis: anchor + foto + artis mirip (dari katalog).
+  // Foto artis anchor yang tidak ada di katalog lokal (mis. Olivia
+  // Rodrigo): ambil sampul lagu aslinya dari iTunes, cache bersama
+  // halaman Cari. Tanpa ini kartunya kosong huruf saja.
+  const [remoteArtistPhotos, setRemoteArtistPhotos] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('mallsound_artist_photos') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    const anchors = ['Dongker', 'Tenxi', 'Sheila On 7', 'Olivia Rodrigo'];
+    const missing = anchors.filter(
+      (name) => !artistPhotoOf(catalog, name) && !remoteArtistPhotos[name]
+    );
+    if (missing.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      const found: Record<string, string> = {};
+      await Promise.all(
+        missing.map(async (name) => {
+          try {
+            const res = await fetch(
+              `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&country=ID&media=music&entity=song&limit=5`
+            );
+            const data = await res.json();
+            const hit = (data?.results || []).find(
+              (r: { artistName?: string }) =>
+                (r.artistName || '').toLowerCase() === name.toLowerCase()
+            ) || data?.results?.[0];
+            const art = hit?.artworkUrl100 as string | undefined;
+            if (art) found[name] = art.replace(/\d+x\d+bb/, '600x600bb');
+          } catch {}
+        })
+      );
+      if (cancelled || Object.keys(found).length === 0) return;
+      setRemoteArtistPhotos((prev) => {
+        const next = { ...prev, ...found };
+        try {
+          localStorage.setItem('mallsound_artist_photos', JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog]);
+
+  // Data seksi artis: anchor + foto + artis mirip (dari katalog,
+  // foto jatuh ke sampul iTunes bila katalog tidak punya).
   const spotifySections = useMemo(() => {
     const build = (anchor: string, similarCount: number) => {
       const tracks = artistTracksOf(catalog, anchor);
       return {
         anchor,
         tracks,
-        photo: tracks.find((t) => t.coverUrl)?.coverUrl ?? '',
+        photo:
+          tracks.find((t) => t.coverUrl)?.coverUrl ??
+          remoteArtistPhotos[anchor] ??
+          '',
         similar: similarArtistsOf(catalog, anchor, similarCount),
       };
     };
@@ -606,7 +660,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       sheila: build('Sheila On 7', 4),
       olivia: build('Olivia Rodrigo', 4),
     };
-  }, [catalog]);
+  }, [catalog, remoteArtistPhotos]);
 
   // Mulai radio artis: lagu teratas artis itu sebagai seed.
   const startArtistRadio = (artistName: string) => {
@@ -1731,7 +1785,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ol className="space-y-2 text-xs text-white/80">
                   <li className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">1</span>
-                    <span>Ketuk tombol <b>Unduh APK MallSound v1.9.3</b> di bawah.</span>
+                    <span>Ketuk tombol <b>Unduh APK MallSound v1.9.4</b> di bawah.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center shrink-0">2</span>
@@ -1749,7 +1803,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="flex items-center justify-center gap-2.5 p-4 rounded-2xl bg-emerald-500 text-black font-bold text-sm hover:bg-emerald-400 transition-colors"
               >
                 <Download className="w-5 h-5" />
-                <span>Unduh APK MallSound v1.9.3</span>
+                <span>Unduh APK MallSound v1.9.4</span>
               </a>
               <p className="text-[11px] text-white/50 text-center">
                 Android 6.0 ke atas • sekitar 3,7 MB
