@@ -20,8 +20,8 @@ android {
         applicationId = "id.mallsound.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.9.2"
+        versionCode = 24
+        versionName = "1.9.3"
     }
 
     signingConfigs {
